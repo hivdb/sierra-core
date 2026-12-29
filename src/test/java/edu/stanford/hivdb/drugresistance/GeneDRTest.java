@@ -21,11 +21,15 @@ package edu.stanford.hivdb.drugresistance;
 import static org.junit.Assert.*;
 //import static org.mockito.Mockito.*;
 
+import edu.stanford.hivdb.testutils.SampleReads;
+import edu.stanford.hivdb.seqreads.SequenceReads;
+import edu.stanford.hivdb.viruses.Gene;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.TreeSet;
 
 import org.junit.Test;
@@ -56,7 +60,27 @@ public class GeneDRTest {
 	
 	@Test
 	public void testNewFromReads() {
-		
+		DrugResistanceAlgorithm<TestVirus> algorithm = hiv.getLatestDrugResistAlgorithm("HIVDB");
+		SequenceReads<TestVirus> seqReads = new SampleReads("RT")
+			.set(184, "GTG", 800, "ATG", 200)
+			// below the threshold of 10%
+			.set(103, "AAA", 950, "AAC", 50)
+			// not sequenced
+			.remove(181)
+			.build();
+		Map<Gene<TestVirus>, GeneDR<TestVirus>> result = GeneDR.newFromGeneSequenceReads(
+			seqReads.getAllGeneSequenceReads(), algorithm);
+		Gene<TestVirus> rt = hiv.getGene("HIV1RT");
+		assertEquals(Set.of(rt), result.keySet());
+		assertEquals("M184V", result.get(rt).getMutations().getDRMs().join());
+
+		// the same mutation in a sequence gives the same scores
+		GeneDR<TestVirus> expected = new GeneDR<>(rt, hiv.newMutationSet("RT:M184V"), algorithm);
+		assertEquals(60, result.get(rt).getTotalDrugScore(hiv.getDrug("3TC")), 0);
+		assertEquals(expected.getTotalDrugScores(), result.get(rt).getTotalDrugScores());
+		assertEquals(
+			expected.getComments().stream().map(comment -> comment.getText()).collect(Collectors.toList()),
+			result.get(rt).getComments().stream().map(comment -> comment.getText()).collect(Collectors.toList()));
 	}
 	
 	@Test
@@ -330,6 +354,40 @@ public class GeneDRTest {
 		assertTrue(geneDR.hasScoredComboMuts(hiv.getDrug("NVP")));
 
 		assertFalse(geneDR.hasScoredComboMuts(hiv.getDrug("ATV")));
+	}
+
+	@Test
+	public void testDrugWithoutRules() {
+		GeneDR<TestVirus> rt = new GeneDR<>(
+			hiv.getGene("HIV1RT"), hiv.newMutationSet("RT:M184V"), hiv.getDrugResistAlgorithm("HIVDB_9.2"));
+		assertNull(rt.getTotalDrugScore(hiv.getDrug("DPV")));
+		assertNull(rt.getDrugLevel(hiv.getDrug("DPV")));
+		assertNull(rt.getDrugLevelText(hiv.getDrug("DPV")));
+		assertNull(rt.getDrugLevelSIR(hiv.getDrug("DPV")));
+		assertTrue(rt.getMutScores(hiv.getDrug("DPV")).isEmpty());
+		assertTrue(rt.getComboMutScores(hiv.getDrug("DPV")).isEmpty());
+	}
+
+	@Test
+	public void testGeneWithoutRules() {
+		GeneDR<TestVirus> gag = new GeneDR<>(
+			hiv.getGene("HIV1gag"), new MutationSet<>(), hiv.getDrugResistAlgorithm("HIVDB_9.2"));
+		assertTrue(gag.getComments().isEmpty());
+		assertTrue(gag.getDrugSuscs().isEmpty());
+	}
+
+	private static String explain(String algorithm, String mutations, String drug) {
+		return new GeneDR<>(
+			hiv.getGene("HIV1RT"), hiv.newMutationSet(mutations), hiv.getDrugResistAlgorithm(algorithm)
+		).getDrugSusc(hiv.getDrug(drug)).getExplanation();
+	}
+
+	@Test
+	public void testExplanation() {
+		assertEquals("Total score: 60.0\nM184V (60.0)", explain("HIVDB_9.2", "RT:M184V", "3TC"));
+		assertEquals("No rules were triggered", explain("ANRS_34", "", "3TC"));
+		// an algorithm with levels in place of scores
+		assertEquals("184VI (Resistance)", explain("ANRS_34", "RT:M184V", "3TC"));
 	}
 
 }
