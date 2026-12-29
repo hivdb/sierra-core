@@ -35,6 +35,37 @@ public class AssemblyRegionTest {
 	}
 
 	@Test
+	public void testAssembleShorterUTR() {
+		assertEquals("NNGTACGTNN", utrRegion().assemble(utr(13, 18, "GTACGT"), true));
+		assertEquals("NNGTACGTNN", utrRegion().assemble(utr(13, 18, "GTACGT"), false));
+	}
+
+	@Test
+	public void testAssembleLongerUTR() {
+		assertEquals("ACGTACGTAC", utrRegion().assemble(utr(9, 23, "GGACGTACGTACTTT"), true));
+		assertEquals("ACGTACGTAC", utrRegion().assemble(utr(9, 23, "GGACGTACGTACTTT"), false));
+	}
+
+	@Test
+	public void testAssembleShiftedUTR() {
+		assertEquals("ACGTACGTNN", utrRegion().assemble(utr(9, 18, "GGACGTACGT"), true));
+		assertEquals("NNGTACGTAC", utrRegion().assemble(utr(13, 22, "GTACGTACTT"), true));
+	}
+
+	@Test
+	public void testAssembleUTRWithInsertion() {
+		// position 14 has the insertion CC; only the strict alignment has a fixed size
+		assertEquals("NNGTCCACNN", utrRegion().assemble(utr(13, 18, "GTCCACGT"), true));
+		assertEquals("NNGTCCACGTNN", utrRegion().assemble(utr(13, 18, "GTCCACGT"), false));
+	}
+
+	@Test
+	public void testAssembleUTRElsewhere() {
+		assertEquals("NNNNNNNNNN", utrRegion().assemble(utr(1, 10, "ACGTACGTAC"), true));
+		assertEquals("NNNNNNNNNN", utrRegion().assemble(utr(21, 30, "ACGTACGTAC"), false));
+	}
+
+	@Test
 	public void testUTRForGeneRegion() {
 		var region = new SequenceAssemblyRegion<TestVirus>(
 			"PR", AssemblyRegionType.GENE, null, null, TestVirus.getInstance().getGene("HIV1PR"), null);

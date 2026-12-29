@@ -38,7 +38,8 @@ public interface WithSequenceStat<VirusT extends Virus<VirusT>> {
 	}
 
 	default public Long getAmbiguousMutationCount() {
-		return getSequencedMutations().countIf(Mutation::isAmbiguous);
+		// countIf splits mixtures, which loses the codons with B, D, H, V or N
+		return Long.valueOf(getSequencedMutations().getAmbiguousCodons().size());
 	}
 	
 	default public Long getApobecMutationCount() {

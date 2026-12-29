@@ -115,26 +115,27 @@ public abstract class AssemblyRegion<
 				"UntranslatedRegion object passed to Non-UTR AssemblyRegion " + name
 			);
 		}
-		if (utr == null) {
-			return Strings.repeat("N", Math.toIntExact(refEnd - refStart + 1));
+		int size = Math.toIntExact(refEnd - refStart + 1);
+		if (utr == null || utr.getRefStart() > refEnd || utr.getRefEnd() < refStart) {
+			return Strings.repeat("N", size);
 		}
-		int left = Math.toIntExact(refStart - utr.getRefStart());
-		int right = Math.toIntExact(utr.getRefEnd() - refEnd);
-		int trimLeft = left < 0 ? - left : 0;
-		int trimRight = right < 0 ? - right : 0;
-		int addLeft = left > 0 ? left : 0;
-		int addRight = right > 0 ? right : 0;
+		// positive: the UTR starts after / ends before this region
+		int padLeft = Math.toIntExact(utr.getRefStart() - refStart);
+		int padRight = Math.toIntExact(refEnd - utr.getRefEnd());
+		int trimLeft = Math.max(-padLeft, 0);
+		int trimRight = Math.max(-padRight, 0);
+		padLeft = Math.max(padLeft, 0);
+		padRight = Math.max(padRight, 0);
 		String consensus = utr.getConsensus();
 		return (
-			Strings.repeat("N", addLeft) +
-			(strictAlign ?
-				consensus.substring(
-					trimLeft,
-					Math.toIntExact(trimLeft + utr.getRefEnd() - utr.getRefStart() + 1)
-				) :
-				consensus.substring(trimLeft, consensus.length() - trimRight)
+			Strings.repeat("N", padLeft) +
+			consensus.substring(
+				trimLeft,
+				strictAlign ?
+					trimLeft + size - padLeft - padRight :
+					consensus.length() - trimRight
 			) +
-			Strings.repeat("N", addRight)
+			Strings.repeat("N", padRight)
 		);
 	}
 

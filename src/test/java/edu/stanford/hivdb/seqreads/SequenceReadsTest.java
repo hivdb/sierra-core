@@ -540,6 +540,24 @@ public class SequenceReadsTest {
 	}
 
 	@Test
+	public void testPartialUntranslatedRegion() {
+		// must not move the genes, because the subtype is found by position
+		SequenceReads<TestVirus> plain = new SampleReads("PR").build();
+		for (int[] range : new int[][] {{101, 789}, {1, 600}, {101, 600}, {1, 900}}) {
+			int size = range[1] - range[0] + 1;
+			SequenceReads<TestVirus> seqReads = new SampleReads("PR").utrs(
+				new UntranslatedRegion("pre-gag", (long) range[0], (long) range[1], "A".repeat(size))
+			).build();
+			String expected = (
+				"N".repeat(range[0] - 1) +
+				"A".repeat(Math.min(range[1], 789) - range[0] + 1) +
+				plain.getAssembledConsensus(true).substring(Math.min(range[1], 789)));
+			assertEquals(expected, seqReads.getAssembledConsensus(true));
+			assertEquals(plain.getSubtypeText(), seqReads.getSubtypeText());
+		}
+	}
+
+	@Test
 	public void testCutoffs() {
 		SequenceReads<TestVirus> seqReads = new SampleReads("PR").maxMixtureRate(1).minPrevalence(0.2).build();
 		assertEquals(1, seqReads.getMaxMixtureRate(), 0);
