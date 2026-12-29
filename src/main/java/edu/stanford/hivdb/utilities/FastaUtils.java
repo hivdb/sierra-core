@@ -29,14 +29,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
-
-import com.mashape.unirest.http.HttpResponse;
-import com.mashape.unirest.http.Unirest;
-import com.mashape.unirest.http.exceptions.UnirestException;
 
 import edu.stanford.hivdb.sequences.Sequence;
 import net.sf.jfasta.FASTAFileReader;
@@ -114,13 +114,20 @@ public class FastaUtils {
 		String url = "https://www.ebi.ac.uk/ena/browser/api/fasta/";
 		url  = url + String.join(",", accessions);
 		HttpResponse<InputStream> response;
-		try {
-			response = Unirest.get(url)
-				.asBinary();
-		} catch (UnirestException e) {
+		try (
+			HttpClient client = HttpClient.newBuilder()
+				.followRedirects(HttpClient.Redirect.NORMAL)
+				.build()
+		) {
+			response = client.send(
+				HttpRequest.newBuilder(URI.create(url)).build(),
+				HttpResponse.BodyHandlers.ofInputStream());
+			return readStream(response.body());
+		} catch (IOException e) {
 			return Collections.emptyList();
+		} catch (InterruptedException e) {
+			throw new RuntimeException(e);
 		}
-		return readStream(response.getBody());
 	}
 
 	/**

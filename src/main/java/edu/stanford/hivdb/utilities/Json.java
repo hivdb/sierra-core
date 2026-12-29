@@ -22,6 +22,8 @@ package edu.stanford.hivdb.utilities;
 
 import java.io.Reader;
 import java.lang.reflect.Type;
+import java.util.List;
+import java.util.Map;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -57,6 +59,21 @@ public class Json {
 	
 	public static <T> T loads(String json, TypeToken<T> typeToken) {
 		return gson.fromJson(json, typeToken.getType());
+	}
+
+	/**
+	 * Loads a list of generic objects, such as `Gene<VirusT>`. Gson doesn't
+	 * accept a TypeToken which contains a type variable.
+	 */
+	public static <T> List<T> loadList(String json, Class<? super T> itemType) {
+		return gson.fromJson(json, TypeToken.getParameterized(List.class, itemType).getType());
+	}
+
+	/**
+	 * Loads a map from strings to generic objects, see `loadList`.
+	 */
+	public static <T> Map<String, T> loadMap(String json, Class<? super T> valueType) {
+		return gson.fromJson(json, TypeToken.getParameterized(Map.class, String.class, valueType).getType());
 	}
 
 	public static <T> T loads(Reader json, Class<T> type) {

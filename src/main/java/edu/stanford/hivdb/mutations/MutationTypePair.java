@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import com.google.gson.reflect.TypeToken;
 
 import edu.stanford.hivdb.drugs.DrugClass;
 import edu.stanford.hivdb.utilities.AAUtils;
@@ -49,8 +48,7 @@ public class MutationTypePair<VirusT extends Virus<VirusT>> implements WithGene<
 	
 	public static <VirusT extends Virus<VirusT>> List<MutationTypePair<VirusT>> loadJson(String raw, VirusT virusIns) {
 		List<MutationTypePair<VirusT>> mutTypePairs = new ArrayList<>();
-		List<MutationTypePair<VirusT>> mutTypePairList = Json.loads(
-			raw, new TypeToken<List<MutationTypePair<VirusT>>>(){});
+		List<MutationTypePair<VirusT>> mutTypePairList = Json.loadList(raw, MutationTypePair.class);
 		for (MutationTypePair<VirusT> mutTypePair : mutTypePairList) {
 			mutTypePair.virusInstance = virusIns;
 			mutTypePairs.add(mutTypePair);

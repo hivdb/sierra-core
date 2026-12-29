@@ -32,7 +32,6 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
-import com.google.gson.reflect.TypeToken;
 
 import edu.stanford.hivdb.mutations.MutationSet;
 import edu.stanford.hivdb.mutations.MutationType;
@@ -57,8 +56,7 @@ public class DrugClass<VirusT extends Virus<VirusT>> implements Comparable<DrugC
 
 	public static <VirusT extends Virus<VirusT>> Map<String, DrugClass<VirusT>> loadJson(String raw, VirusT virusIns) {
 		Map<String, DrugClass<VirusT>> drugClasses = new LinkedHashMap<>();
-		List<DrugClass<VirusT>> dcList = Json.loads(
-			raw, new TypeToken<List<DrugClass<VirusT>>>(){});
+		List<DrugClass<VirusT>> dcList = Json.loadList(raw, DrugClass.class);
 		for (DrugClass<VirusT> dc : dcList) {
 			dc.virusInstance = virusIns;
 			drugClasses.put(dc.getName(), dc);

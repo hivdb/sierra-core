@@ -22,7 +22,6 @@ package edu.stanford.hivdb.genotypes;
 import java.util.Collections;
 import java.util.List;
 
-import com.google.gson.reflect.TypeToken;
 import com.neovisionaries.i18n.CountryCode;
 
 import edu.stanford.hivdb.utilities.Json;
@@ -44,9 +43,7 @@ public class GenotypeReference<VirusT extends Virus<VirusT>> {
 		//InputStream json = (
 		//	HIVGenotypeReference.class.getClassLoader()
 		//	.getResourceAsStream("HIVGenotypeReferences.json"));
-		List<GenotypeReference<VirusT>> references = Json.loads(
-				raw,
-			    new TypeToken<List<GenotypeReference<VirusT>>>(){});
+		List<GenotypeReference<VirusT>> references = Json.loadList(raw, GenotypeReference.class);
 		for (GenotypeReference<VirusT> ref : references) {
 			ref.virusInstance = virusIns;
 		}

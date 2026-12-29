@@ -27,7 +27,6 @@ import java.util.TreeMap;
 
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
-import com.google.gson.reflect.TypeToken;
 
 import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.Virus;
@@ -44,8 +43,7 @@ public class Drug<VirusT extends Virus<VirusT>> implements Comparable<Drug<Virus
 
 	public static <VirusT extends Virus<VirusT>> Map<String, Drug<VirusT>> loadJson(String raw, VirusT virusIns) {
 		Map<String, Drug<VirusT>> drugMap = new TreeMap<>();
-		List<Drug<VirusT>> drugs = Json.loads(
-			raw, new TypeToken<List<Drug<VirusT>>>() {});
+		List<Drug<VirusT>> drugs = Json.loadList(raw, Drug.class);
 		for (Drug<VirusT> drug : drugs) {
 			drug.virusInstance = virusIns;
 			drugMap.put(drug.getName(), drug);
