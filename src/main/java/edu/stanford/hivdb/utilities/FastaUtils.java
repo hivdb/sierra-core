@@ -30,12 +30,8 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
 
 import edu.stanford.hivdb.sequences.Sequence;
@@ -113,20 +109,10 @@ public class FastaUtils {
 		fetchGenbankLastRun = System.currentTimeMillis();
 		String url = "https://www.ebi.ac.uk/ena/browser/api/fasta/";
 		url  = url + String.join(",", accessions);
-		HttpResponse<InputStream> response;
-		try (
-			HttpClient client = HttpClient.newBuilder()
-				.followRedirects(HttpClient.Redirect.NORMAL)
-				.build()
-		) {
-			response = client.send(
-				HttpRequest.newBuilder(URI.create(url)).build(),
-				HttpResponse.BodyHandlers.ofInputStream());
-			return readStream(response.body());
+		try (InputStream stream = URI.create(url).toURL().openStream()) {
+			return readStream(stream);
 		} catch (IOException e) {
-			return Collections.emptyList();
-		} catch (InterruptedException e) {
-			throw new RuntimeException(e);
+			throw new RuntimeException("Unable to fetch sequences from " + url, e);
 		}
 	}
 
