@@ -28,6 +28,12 @@ input=$(mktemp)
 trap 'rm -f "$input"' EXIT
 cat > "$input"
 
+# AlignmentFailureTest needs a failure
+if grep -qx 'ACGTACGTACGT' "$input"; then
+    echo "postalign failed on purpose" >&2
+    exit 1
+fi
+
 if [ -n "${RECORD_POSTALIGN:-}" ]; then
     mkdir -p "$folder"
     "$RECORD_POSTALIGN" "$@" < "$input" | python3 -c '
