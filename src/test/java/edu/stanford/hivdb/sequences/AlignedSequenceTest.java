@@ -1,0 +1,400 @@
+/*
+
+    Copyright (C) 2017 Stanford HIVDB team
+
+    Sierra is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Sierra is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+package edu.stanford.hivdb.sequences;
+
+import static org.junit.Assert.*;
+
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.Test;
+
+import org.apache.commons.lang3.StringUtils;
+
+import edu.stanford.hivdb.testutils.TestVirus;
+
+import edu.stanford.hivdb.testutils.SampleSequence;
+
+public class AlignedSequenceTest {
+
+	final static TestVirus hiv = TestVirus.getInstance();
+
+	@Test
+	public void testEmptySeq() {
+		Sequence seq = new Sequence("empty", "EMPTY");
+		AlignedSequence<TestVirus> alignedSeq = Aligner.getInstance(hiv).align(seq);
+		assertTrue(alignedSeq.isEmpty());
+		assertEquals(Collections.emptyMap(), alignedSeq.getAlignedGeneSequenceMap());
+		assertEquals(Collections.emptyList(), alignedSeq.getAlignedGeneSequences());
+		assertEquals(null, alignedSeq.getAlignedGeneSequence(hiv.getGene("HIV1PR")));
+		assertEquals(seq, alignedSeq.getInputSequence());
+		assertEquals(Collections.emptyList(), alignedSeq.getAvailableGenes());
+
+		// do twice to test cache
+		assertEquals(1, alignedSeq.getValidationResults().size());
+		assertEquals(1, alignedSeq.getValidationResults().size());
+
+		assertEquals(Collections.emptySet(), alignedSeq.getMutations().getSDRMs());
+		assertEquals(Collections.emptySet(), alignedSeq.getMutations().getSDRMs());
+
+		assertEquals(Collections.emptySet(), alignedSeq.getMutations().getApobecDRMs());
+		assertEquals(Collections.emptySet(), alignedSeq.getMutations().getApobecMutations());
+
+		assertEquals(Collections.emptyList(), alignedSeq.getFrameShifts());
+		assertEquals(Collections.emptyList(), alignedSeq.getFrameShifts());
+
+		assertEquals(null, alignedSeq.getGenotypeResult());
+
+		assertEquals("NA", alignedSeq.getGenotypeText());
+
+		assertEquals(0.0, alignedSeq.getMixtureRate(), 1e-10);
+		assertEquals(0.0, alignedSeq.getMixtureRate(), 1e-10);
+	}
+	
+	@Test
+	public void testReversedCompliment() {
+		SampleSequence sample = new SampleSequence();
+		Sequence seq = sample.getReversedCompliment();
+		AlignedSequence<TestVirus> alignedSeq = Aligner.getInstance(hiv).align(seq);
+		
+		assertEquals("B (0.28%)", alignedSeq.getSubtypeResult().getBestMatch().getDisplay());
+	}
+
+
+	@Test
+	public void testPRnRT() {
+		// partial PR + NNN + partial RT
+		SampleSequence sample = new SampleSequence();
+
+		// PR (nts): 33 to 282
+		sample.addSubstitutionRule(hiv.getGene("HIV1PR"), 282, 297, "");
+		sample.addSubstitutionRule(hiv.getGene("HIV1PR"), 0, 33, "");
+
+		// RT (nts): 123 to 1653
+		//sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 1653, 1680, "");
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 0, 12, "");
+
+		// IN: empty
+		//sample.addSubstitutionRule(hiv.getGene("HIV1IN"), 0, 864, "");
+
+		Sequence seq = sample.getSequence();
+
+		AlignedSequence<TestVirus> alignedSeq = Aligner.getInstance(hiv).align(seq);
+
+		assertEquals(
+			"WARNING: 20 positions were not sequenced or aligned: PR 1-11, " +
+			"95-99; RT 1-4. Of them, 2 are at drug-resistance positions: PR 10-11.",
+			alignedSeq.getValidationResults(List.of("PR", "RT", "IN")).get(0).toString()
+		);
+
+		String alignedSeqStr = alignedSeq.getAssembledAlignment(false);
+
+		// not start with "NNN"
+		assertNotEquals("NNN", alignedSeqStr.substring(0, 3));
+
+		// there should be exactly 9 "NNN" between PR and RT
+		int endPR = 282 - 33;
+		int startRT = 297 - 33 + 12;
+		assertEquals(
+			StringUtils.repeat("NNN", 9),
+			alignedSeqStr.substring(endPR, startRT)
+		);
+		assertNotEquals("NNN", alignedSeqStr.substring(endPR - 3, endPR));
+		
+		assertNotEquals("NNN", alignedSeqStr.substring(startRT, startRT + 3));
+
+		// not end with "NNN"
+		int seqLen = alignedSeqStr.length();
+		assertNotEquals("NNN", alignedSeqStr.substring(seqLen - 3, seqLen));
+	}
+
+	@Test
+	public void testPRnIN() {
+		// partial PR + NNN + partial IN
+		SampleSequence sample = new SampleSequence();
+
+		// PR (nts): 33 to 282
+		sample.addSubstitutionRule(hiv.getGene("HIV1PR"), 282, 297, StringUtils.repeat("N", 15));
+		sample.addSubstitutionRule(hiv.getGene("HIV1PR"), 0, 33, "");
+
+		// RT: empty
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 0, 1680, StringUtils.repeat("N", 1680));
+
+		// IN (nts): 78 to 831
+		sample.addSubstitutionRule(hiv.getGene("HIV1IN"), 831, 864, "");
+		sample.addSubstitutionRule(hiv.getGene("HIV1IN"), 0, 78, StringUtils.repeat("N", 78));
+
+		Sequence seq = sample.getSequence();
+
+		AlignedSequence<TestVirus> alignedSeq = Aligner.getInstance(hiv).align(seq);
+
+		String alignedSeqStr = alignedSeq.getAssembledAlignment(false);
+
+		// not start with "NNN"
+		assertNotEquals(alignedSeqStr.substring(0, 3), "NNN");
+
+		// there should be exactly 5 + 560 + 26 = 591 "NNN" between PR and IN
+		int endPR = 282 - 33;
+		int startIN = 297 - 33 + 1680 + 78;
+
+		assertEquals(
+			StringUtils.repeat("NNN", 591),
+			alignedSeqStr.substring(endPR, startIN));
+		assertNotEquals(
+			alignedSeqStr.substring(endPR - 3, endPR), "NNN");
+		assertNotEquals(
+			alignedSeqStr.substring(startIN, startIN + 3), "NNN");
+
+		// not end with "NNN"
+		int seqLen = alignedSeqStr.length();
+		assertNotEquals(
+			alignedSeqStr.substring(seqLen - 3, seqLen), "NNN");
+	}
+
+	@Test
+	public void testRTnIN() {
+		// partial RT + NNN + partial IN
+		SampleSequence sample = new SampleSequence();
+
+		// PR: Empty
+		sample.addSubstitutionRule(hiv.getGene("HIV1PR"), 0, 297, "");
+
+		// RT (nts): 123 to 1653
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 1653, 1680, "");
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 0, 123, "");
+
+		// IN (nts): 78 to 831
+		sample.addSubstitutionRule(hiv.getGene("HIV1IN"), 831, 864, "");
+		sample.addSubstitutionRule(hiv.getGene("HIV1IN"), 0, 78, "");
+
+		Sequence seq = sample.getSequence();
+
+		AlignedSequence<TestVirus> alignedSeq = Aligner.getInstance(hiv).align(seq);
+
+		String alignedSeqStr = alignedSeq.getAssembledAlignment(false);
+
+		// not start with "NNN"
+		assertNotEquals(alignedSeqStr.substring(0, 3), "NNN");
+
+		// there should be exactly 35 "NNN" between RT and IN
+		int endRT = 1653 - 123;
+		int startIN = 1680 - 123 + 78;
+		assertEquals(
+			alignedSeqStr.substring(endRT, startIN),
+			StringUtils.repeat("NNN", 35));
+		assertNotEquals(
+			alignedSeqStr.substring(endRT - 3, endRT), "NNN");
+		assertNotEquals(
+			alignedSeqStr.substring(startIN, startIN + 3), "NNN");
+
+		// not end with "NNN"
+		int seqLen = alignedSeqStr.length();
+		assertNotEquals(
+			alignedSeqStr.substring(seqLen - 3, seqLen), "NNN");
+	}
+
+	@Test
+	public void testPRnRTnIN() {
+		// partial PR + partial RT + partial IN
+		SampleSequence sample = new SampleSequence();
+
+		// PR (nts): 33 to 282
+		sample.addSubstitutionRule(hiv.getGene("HIV1PR"), 282, 297, "");
+		sample.addSubstitutionRule(hiv.getGene("HIV1PR"), 0, 33, "");
+
+		// RT (nts): 123 to 1653
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 1653, 1680, "");
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 0, 123, "");
+
+		// IN (nts): 78 to 831
+		sample.addSubstitutionRule(hiv.getGene("HIV1IN"), 831, 864, "");
+		sample.addSubstitutionRule(hiv.getGene("HIV1IN"), 0, 78, "");
+
+		Sequence seq = sample.getSequence();
+
+		AlignedSequence<TestVirus> alignedSeq = Aligner.getInstance(hiv).align(seq);
+
+		String alignedSeqStr = alignedSeq.getAssembledAlignment(false);
+
+		// not start with "NNN"
+		assertNotEquals(alignedSeqStr.substring(0, 3), "NNN");
+
+		// there should be exactly 46 "NNN" between PR and RT
+		int endPR = 282 - 33;
+		int startRT = 297 - 33 + 123;
+		assertEquals(
+			alignedSeqStr.substring(endPR, startRT),
+			StringUtils.repeat("NNN", 46));
+		assertNotEquals(
+			alignedSeqStr.substring(endPR - 3, endPR), "NNN");
+		assertNotEquals(
+			alignedSeqStr.substring(startRT, startRT + 3), "NNN");
+
+		// there should be exactly 35 "NNN" between RT and IN
+		int endRT = 1653 + 297 - 33;
+		int startIN = 1680 + 78 + 297 - 33;
+		//System.out.println(alignedGeneSeqs.get(Gene.IN).getOriginalAATripletLine());
+		//System.out.println(alignedGeneSeqs.get(Gene.IN).getOriginalControlLine());
+		//System.out.println(alignedGeneSeqs.get(Gene.IN).getOriginalAlignedNAs());
+		//System.out.println(concatSeqStr);
+		assertEquals(
+			alignedSeqStr.substring(endRT, startIN),
+			StringUtils.repeat("NNN", 35));
+		assertNotEquals(
+			alignedSeqStr.substring(endRT - 3, endRT), "NNN");
+		assertNotEquals(
+			alignedSeqStr.substring(startIN, startIN + 3), "NNN");
+
+		// not end with "NNN"
+		int seqLen = alignedSeqStr.length();
+		assertNotEquals(
+			alignedSeqStr.substring(seqLen - 3, seqLen), "NNN");
+	}
+
+	@Test
+	public void testPROnly() {
+		SampleSequence sample = new SampleSequence();
+
+		// PR (nts): 33 to 282
+		sample.addSubstitutionRule(hiv.getGene("HIV1PR"), 282, 297, "");
+		sample.addSubstitutionRule(hiv.getGene("HIV1PR"), 0, 33, "");
+
+		// RT: empty
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 0, 1680, "");
+
+		// IN: empty
+		sample.addSubstitutionRule(hiv.getGene("HIV1IN"), 0, 864, "");
+
+		Sequence seq = sample.getSequence();
+
+		AlignedSequence<TestVirus> alignedSeq = Aligner.getInstance(hiv).align(seq);
+
+		String alignedSeqStr = alignedSeq.getAssembledAlignment(false);
+
+		// not start with "NNN"
+		assertNotEquals(alignedSeqStr.substring(0, 3), "NNN");
+
+		assertEquals(alignedSeqStr.length(), 282 - 33);
+
+		// not end with "NNN"
+		int seqLen = alignedSeqStr.length();
+		assertNotEquals(
+			alignedSeqStr.substring(seqLen - 3, seqLen), "NNN");
+	}
+
+	@Test
+	public void testRTOnly() {
+		SampleSequence sample = new SampleSequence();
+
+		// PR: empty
+		sample.addSubstitutionRule(hiv.getGene("HIV1PR"), 0, 297, "");
+
+		// RT: 45 to 1626
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 1626, 1680, "");
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 0, 45, "");
+
+		// IN: empty
+		sample.addSubstitutionRule(hiv.getGene("HIV1IN"), 0, 864, "");
+
+		Sequence seq = sample.getSequence();
+
+		AlignedSequence<TestVirus> alignedSeq = Aligner.getInstance(hiv).align(seq);
+
+		String alignedSeqStr = alignedSeq.getAssembledAlignment(false);
+
+		// not start with "NNN"
+		assertNotEquals(alignedSeqStr.substring(0, 3), "NNN");
+
+		assertEquals(alignedSeqStr.length(), 1626 - 45);
+
+		// not end with "NNN"
+		int seqLen = alignedSeqStr.length();
+		assertNotEquals(
+			alignedSeqStr.substring(seqLen - 3, seqLen), "NNN");
+	}
+
+	@Test
+	public void testINOnly() {
+		SampleSequence sample = new SampleSequence();
+
+		// PR: empty
+		sample.addSubstitutionRule(hiv.getGene("HIV1PR"), 0, 297, "");
+
+		// RT: empty
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 0, 1680, "");
+
+		// IN: 12 to 837
+		sample.addSubstitutionRule(hiv.getGene("HIV1IN"), 837, 864, "");
+		sample.addSubstitutionRule(hiv.getGene("HIV1IN"), 0, 12, "");
+
+		Sequence seq = sample.getSequence();
+
+		AlignedSequence<TestVirus> alignedSeq = Aligner.getInstance(hiv).align(seq);
+
+		String alignedSeqStr = alignedSeq.getAssembledAlignment(false);
+
+		// not start with "NNN"
+		assertNotEquals(alignedSeqStr.substring(0, 3), "NNN");
+
+		assertEquals(alignedSeqStr.length(), 837 - 12);
+
+		// not end with "NNN"
+		int seqLen = alignedSeqStr.length();
+		assertNotEquals(
+			alignedSeqStr.substring(seqLen - 3, seqLen), "NNN");
+	}
+
+	@Test
+	public void testSequenceStat() {
+		SampleSequence sample = new SampleSequence();
+		// changed from the end to the start, because the length changes
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 249 * 3, 250 * 3, "GACA");
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 183 * 3, 184 * 3, "ATA");
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 99 * 3, 100 * 3, "HTA");
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 87 * 3, 88 * 3, "TAG");
+		sample.addSubstitutionRule(hiv.getGene("HIV1RT"), 68 * 3, 69 * 3, "ACTAGTAGT");
+		AlignedSequence<TestVirus> seq = Aligner.getInstance(hiv).align(sample.getSequence());
+		AlignedSequence<TestVirus> plain = Aligner.getInstance(hiv).align(new SampleSequence().getSequence());
+
+		// RT is also aligned as a part of pol, so every change is counted twice
+		assertEquals(Long.valueOf(plain.getMutationCount() + 8), seq.getMutationCount());
+		assertEquals(Long.valueOf(plain.getFrameShiftCount() + 2), seq.getFrameShiftCount());
+		assertEquals(plain.getFrameShifts().size() + 2, seq.getFrameShifts().size());
+		assertEquals(Long.valueOf(2), seq.getInsertionCount());
+		assertEquals(Long.valueOf(0), seq.getDeletionCount());
+		assertEquals(Long.valueOf(2), seq.getStopCodonCount());
+		// PR:I18X of the sample sequence
+		assertEquals(Long.valueOf(1), plain.getAmbiguousMutationCount());
+		// RT:W88* and RT:M184I; there is no list for pol
+		assertEquals(Long.valueOf(1), seq.getApobecMutationCount());
+		assertEquals(Long.valueOf(1), seq.getApobecDRMCount());
+		assertTrue(seq.getUnusualMutationCount() > plain.getUnusualMutationCount());
+	}
+
+	@Test
+	public void testMissingSubtype() {
+		AlignedSequence<TestVirus> seq = Aligner.getInstance(hiv).align(new Sequence("empty", "EMPTY"));
+		assertEquals(null, seq.getBestMatchingSubtype());
+		assertEquals("NA", seq.getSubtypeText());
+		assertEquals(0., seq.getMixturePcnt(), 0);
+		assertEquals(Collections.emptyMap(), seq.getDiscardedGenes());
+		assertEquals(Collections.emptyList(), seq.getAlignmentMessages());
+	}
+
+}
