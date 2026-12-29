@@ -29,8 +29,6 @@ import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.util.Strings;
 
-import com.google.common.collect.Lists;
-
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
@@ -181,7 +179,11 @@ public class MultiCodonsMutation<VirusT extends Virus<VirusT>> extends AAMutatio
 			if (delLoc > -1) {
 				fmtAAsSb.deleteCharAt(delLoc);
 			}
-			List<String> fmtAAList = Lists.newArrayList(fmtAAsSb.toString());
+			List<String> fmtAAList = new ArrayList<>();
+			if (fmtAAsSb.length() > 0) {
+				// only an insertion and/or deletion is present when this is empty
+				fmtAAList.add(fmtAAsSb.toString());
+			}
 			if (insLoc > -1) {
 				fmtAAList.add("ins");
 			}
