@@ -17,6 +17,8 @@ import java.util.Map;
 import java.util.TreeMap;
 
 import org.apache.commons.math3.stat.descriptive.DescriptiveStatistics;
+import java.util.stream.Collectors;
+
 import org.junit.Test;
 
 import edu.stanford.hivdb.genotypes.BoundGenotype;
@@ -577,6 +579,20 @@ public class SequenceReadsTest {
 		assertEquals(5000, seqReads.getReadDepthStats().getMax(), 0);
 		assertEquals(3000, seqReads.getReadDepthStatsDRP().getMax(), 0);
 		assertEquals(1000, seqReads.getReadDepthStatsDRP().getMin(), 0);
+	}
+
+	@Test
+	public void testReadDepthWithoutDRPs() {
+		SequenceReads<TestVirus> seqReads = SequenceReads.fromCodonReadsTable(
+			"test", hiv.getMainStrain(),
+			// not a drug-resistance position
+			new SampleReads("PR").getPositionCodonReads().stream().filter(pcr -> pcr.getPosition() == 42)
+				.collect(Collectors.toList()),
+			Collections.emptyList(), 0.02, 0.1, 0L, 100L);
+		assertEquals(1000, seqReads.getReadDepthStats().getMax(), 0);
+		// these were NaN
+		assertEquals(0, seqReads.getReadDepthStatsDRP().getMean(), 0);
+		assertEquals(0, seqReads.getReadDepthStatsDRP().getMax(), 0);
 	}
 
 	@Test

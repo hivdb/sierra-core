@@ -225,10 +225,9 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 	}
 
 	public String getGenotypeText() {
-		if (isEmpty) {
-			return "NA";
-		}
-		return getBestMatchingGenotype().getDisplay();
+		// a virus without genotype references, such as EBV, never has a match
+		BoundGenotype<VirusT> genotype = getBestMatchingGenotype();
+		return genotype == null ? "NA" : genotype.getDisplay();
 	}
 	
 	public String getSubtypeText() {
