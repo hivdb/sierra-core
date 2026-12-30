@@ -35,6 +35,7 @@ import com.google.common.primitives.Ints;
 import edu.stanford.hivdb.drugs.DrugClass;
 import edu.stanford.hivdb.mutations.Mutation;
 import edu.stanford.hivdb.mutations.MutationSet;
+import edu.stanford.hivdb.mutations.StrainModifier;
 import edu.stanford.hivdb.utilities.CodonUtils;
 import edu.stanford.hivdb.viruses.Virus;
 
@@ -51,7 +52,7 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 	// private final int codonNAOffset = 2253;
 
 	private static <VirusT extends Virus<VirusT>> int[][][] buildReferenceMismatchTree(
-		List<GenotypeReference<VirusT>> references, int firstNA, int lastNA
+		List<GenotypeReference<VirusT>> references, int firstNA, int lastNA, boolean skipWildcards
 	) {
 		int seqLen = lastNA - firstNA + 1;
 		int numRefs = references.size();
@@ -71,7 +72,10 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 			int refLen = sequence.length();
 			// build tree for each position
 			for (int i = 0; i < refLen; i ++) {
-				char na = sequence.charAt(i);	
+				char na = sequence.charAt(i);
+				if (skipWildcards && na == StrainModifier.WILDCARD) {
+					continue;
+				}
 				// should search for mismatched refs but not matched
 				int[] inverseNAIndice = getInverseNAIndice(na);
 				for (int naIdx : inverseNAIndice) {
@@ -176,7 +180,8 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		treeFirstNA = firstNA;
 		treeLastNA = lastNA;
 		
-		referenceMismatchTree = buildReferenceMismatchTree(references, firstNA, lastNA);
+		referenceMismatchTree = buildReferenceMismatchTree(
+			references, firstNA, lastNA, virusIns.getGenotypeMinOverlap() != null);
 		
 	}
 	

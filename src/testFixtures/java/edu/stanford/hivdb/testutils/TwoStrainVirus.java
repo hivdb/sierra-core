@@ -22,7 +22,15 @@ public class TwoStrainVirus extends DefaultVirus<TwoStrainVirus> implements Test
 		return Virus.getInstance(TwoStrainVirus.class);
 	}
 
+	private Integer genotypeMinOverlap = null;
+
 	private TwoStrainVirus() {}
+
+	/** Changes a setting, which a test has to set back to null */
+	public void setGenotypeMinOverlap(Integer value) { genotypeMinOverlap = value; }
+
+	@Override
+	public Integer getGenotypeMinOverlap() { return genotypeMinOverlap; }
 
 	@Override
 	public String getFolder() { return "hiv2"; }
