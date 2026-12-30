@@ -379,8 +379,9 @@ public class AlignedSequenceTest {
 		assertEquals(Long.valueOf(2), seq.getInsertionCount());
 		assertEquals(Long.valueOf(0), seq.getDeletionCount());
 		assertEquals(Long.valueOf(2), seq.getStopCodonCount());
-		// PR:I18X of the sample sequence
+		// PR:I18X of the sample sequence, and HTA
 		assertEquals(Long.valueOf(1), plain.getAmbiguousMutationCount());
+		assertEquals(Long.valueOf(3), seq.getAmbiguousMutationCount());
 		// RT:W88* and RT:M184I; there is no list for pol
 		assertEquals(Long.valueOf(1), seq.getApobecMutationCount());
 		assertEquals(Long.valueOf(1), seq.getApobecDRMCount());
