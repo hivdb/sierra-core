@@ -83,6 +83,21 @@ public class ASIResultHandlerTest {
 	}
 	
 	@Test
+	public void testUnknownCommentsAreLeftOut() {
+		// a comment of HIVDB 8.2, which the current comments don't include
+		CommentDefinition unknown = new CommentDefinition("IN_POS118R_Major", "G118R is ...");
+		CommentDefinition known = new CommentDefinition("RT184VI", "M184V/I cause ...");
+		MutationSet<TestVirus> mutations = MutationSet.parseString(hiv.getGene("HIV1RT"), "RT184V");
+		List<BoundComment<TestVirus>> comments = ASIResultHandler.extractMutationComments(
+			hiv, List.of(unknown, known), mutations);
+		assertEquals(1, comments.size());
+		assertEquals("RT184VI", comments.get(0).getName());
+
+		assertEquals(0, ASIResultHandler.extractDrugLevelComments(
+			hiv, getResultComments("ABC", unknown, true)).size());
+	}
+	
+	@Test
 	public void testExtractMutationCommentsForRangeDels() {
 		List<CommentDefinition> defs = new ArrayList<>();
 		CommentDefinition commentDef = new CommentDefinition(

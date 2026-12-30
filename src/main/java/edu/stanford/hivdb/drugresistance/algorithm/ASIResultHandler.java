@@ -248,6 +248,13 @@ public class ASIResultHandler {
 		return asiDrugSuscs;
 	}
 
+	/**
+	 * Finds the mutation comments of an algorithm which apply.
+	 *
+	 * Older and custom algorithms can have comments which the current comments of
+	 * the virus don't include. These are left out, because an ASI file doesn't
+	 * tell their drug class and mutations.
+	 */
 	public static <T extends Virus<T>> List<BoundComment<T>> extractMutationComments(
 		T virusIns, Collection<?> defs, MutationSet<T> muts
 	) {
@@ -268,6 +275,10 @@ public class ASIResultHandler {
 			CommentDefinition cmtDef = (CommentDefinition) def;
 			String commentName = cmtDef.getId();
 			ConditionalComment<T> condComment = condComments.get(commentName);
+			if (condComment == null) {
+				// see the Javadoc
+				continue;
+			}
 			Mutation<T> mut;
 			if (condComment.getConditionType() != ConditionType.MUTATION) {
 				throw new RuntimeException(
@@ -308,6 +319,13 @@ public class ASIResultHandler {
 		return results;
 	}
 	
+	/**
+	 * Finds the drug level comments of an algorithm which apply.
+	 *
+	 * Older and custom algorithms can have comments which the current comments of
+	 * the virus don't include. These are left out, because an ASI file doesn't
+	 * tell their strain and drug class.
+	 */
 	public static <T extends Virus<T>> List<BoundComment<T>> extractDrugLevelComments(
 		T virusIns, Collection<EvaluatedResultCommentRule> resultComments
 	) {
@@ -329,6 +347,10 @@ public class ASIResultHandler {
 				CommentDefinition cmtDef = (CommentDefinition) def;
 				String commentName = cmtDef.getId();
 				ConditionalComment<T> condComment = condComments.get(commentName);
+				if (condComment == null) {
+					// see the Javadoc
+					continue;
+				}
 				Set<String> highlights = drugs.stream()
 					.map(d -> d.getDisplayAbbr())
 					.collect(Collectors.toSet());

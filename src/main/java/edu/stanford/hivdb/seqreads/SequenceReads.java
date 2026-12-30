@@ -25,15 +25,12 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.TreeMap;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
-import java.util.stream.DoubleStream;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.math3.stat.descriptive.DescriptiveStatistics;
-
-import com.google.common.collect.Streams;
 
 import edu.stanford.hivdb.genotypes.BoundGenotype;
 import edu.stanford.hivdb.genotypes.GenotypeResult;
@@ -240,40 +237,26 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		return validationResults;
 	}
 
+	private DescriptiveStatistics getReadDepthStats(Predicate<PositionCodonReads<VirusT>> filter) {
+		double[] readDepths = allGeneSequenceReads.values().stream()
+			.flatMap(gsr -> gsr.getAllPositionCodonReads().stream())
+			.filter(filter)
+			.mapToDouble(pcr -> pcr.getTotalReads())
+			.toArray();
+		// the statistics of no numbers are NaN, which GraphQL can't return
+		return new DescriptiveStatistics(readDepths.length > 0 ? readDepths : new double[] {0, 0, 0});
+	}
+
 	public DescriptiveStatistics getReadDepthStats() {
 		if (readDepthStats == null) {
-			Optional<DoubleStream> readDepthStream = allGeneSequenceReads.values().stream()
-				.map(gsr -> gsr.getAllPositionCodonReads())
-				.map(pcrs -> pcrs.stream().mapToDouble(pcr -> pcr.getTotalReads()))
-				.reduce((a, b) -> Streams.concat(a, b));
-			if (readDepthStream.isPresent()) {
-				double[] readDepthArray = readDepthStream.get().toArray();
-				readDepthStats = new DescriptiveStatistics(readDepthArray);
-			}
-			else {
-				readDepthStats = new DescriptiveStatistics(new double[] {0, 0, 0});
-			}
+			readDepthStats = getReadDepthStats(pcr -> true);
 		}
 		return readDepthStats;
 	}
 	
 	public DescriptiveStatistics getReadDepthStatsDRP() {
 		if (readDepthStatsDRP == null) {
-			Optional<DoubleStream> readDepthStream = allGeneSequenceReads.values().stream()
-				.map(gsr -> gsr.getAllPositionCodonReads())
-				.map(pcrs -> (
-					pcrs.stream()
-					.filter(pcr -> pcr.getGenePosition().isDrugResistancePosition())
-					.mapToDouble(pcr -> pcr.getTotalReads()))
-				)
-				.reduce((a, b) -> Streams.concat(a, b));
-			if (readDepthStream.isPresent()) {
-				double[] readDepthArray = readDepthStream.get().toArray();
-				readDepthStatsDRP = new DescriptiveStatistics(readDepthArray);
-			}
-			else {
-				readDepthStatsDRP = new DescriptiveStatistics(new double[] {0, 0, 0});
-			}
+			readDepthStatsDRP = getReadDepthStats(pcr -> pcr.getGenePosition().isDrugResistancePosition());
 		}
 		return readDepthStatsDRP;
 	}
@@ -406,10 +389,9 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 	}
 
 	public String getSubtypeText() {
-		if (isEmpty()) {
-			return "NA";
-		}
-		return getBestMatchingSubtype().getDisplay();
+		// a virus without genotype references, such as EBV, never has a match
+		BoundGenotype<VirusT> genotype = getBestMatchingSubtype();
+		return genotype == null ? "NA" : genotype.getDisplay();
 	}
 
 }
