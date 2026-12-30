@@ -28,6 +28,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.CompareToBuilder;
 import org.fstrf.stanfordAsiInterpreter.resistance.ASIParsingException;
 import org.fstrf.stanfordAsiInterpreter.resistance.xml.XmlAsiTransformer;
@@ -47,8 +48,40 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 	final private transient String originalLevelSIR;
 	final private transient Map<String, org.fstrf.stanfordAsiInterpreter.resistance.definition.Gene> geneMap;
 
+	/** The XML is not a valid ASI file. The message is for the author of the file. */
+	public static class InvalidAlgorithmException extends RuntimeException {
+
+		private static final long serialVersionUID = 1L;
+
+		private InvalidAlgorithmException(String name, Exception cause) {
+			super(
+				"Invalid ASI XML" + (name == null ? "" : " of algorithm \"" + name + "\"") + getReason(cause),
+				cause);
+		}
+
+		private static String getReason(Throwable exc) {
+			StringBuilder reason = new StringBuilder();
+			for (; exc != null; exc = exc.getCause()) {
+				if (exc instanceof RuntimeException && !(exc instanceof IllegalArgumentException)) {
+					// for example a NullPointerException, which doesn't help the author
+					break;
+				}
+				// the parser adds the name of a Java class to some messages
+				String message = StringUtils.defaultString(exc.getMessage())
+					.replaceAll("\\s*original error: \\S+Exception: ", ", ")
+					.strip();
+				if (reason.indexOf(message) < 0) {
+					reason.append(": ").append(message);
+				}
+			}
+			// a message can have a whole rule, with the error after it
+			return StringUtils.abbreviateMiddle(reason.toString(), " ... ", 1000);
+		}
+
+	}
+
 	private static <VirusT extends Virus<VirusT>> Map<String, org.fstrf.stanfordAsiInterpreter.resistance.definition.Gene> initGeneMap(
-		String xmlText, VirusT virus
+		String name, String xmlText, VirusT virus
 	) {
 		InputStream resource = new ByteArrayInputStream(xmlText.getBytes());
 		Map<?, ?> geneMap;
@@ -56,7 +89,7 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 		try {
 			geneMap = transformer.transform(resource);
 		} catch (Exception e) {
-			throw new ExceptionInInitializerError(e);
+			throw new InvalidAlgorithmException(name, e);
 		}
 		Set<String> absGenes = new HashSet<>(virus.getAbstractGenes());
 		return Collections.unmodifiableMap(geneMap
@@ -71,14 +104,13 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 		);
 	}
 	
-	private static Map<?, ?> getAlgorithmInfo(String xmlText) {
-		InputStream resource = new ByteArrayInputStream(xmlText.getBytes());
+	private static Map<?, ?> getAlgorithmInfo(String name, String xmlText) {
 		XmlAsiTransformer transformer = new XmlAsiTransformer(true);
 		try {
-			Map<?, ?> algInfo = (Map<?, ?>) transformer.getAlgorithmInfo(resource);
-			return algInfo;
-		} catch (ASIParsingException e) {
-			throw new ExceptionInInitializerError(e);
+			InputStream resource = new ByteArrayInputStream(xmlText.getBytes());
+			return transformer.getAlgorithmInfo(resource);
+		} catch (Exception e) {
+			throw new InvalidAlgorithmException(name, e);
 		}
 	}
 	
@@ -94,7 +126,7 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 		String name, String family, String version,
 		String publishDate, VirusT virus, String xmlText
 	) {
-		Map<?, ?> algInfo = getAlgorithmInfo(xmlText);
+		Map<?, ?> algInfo = getAlgorithmInfo(name, xmlText);
 		Map<?, ?> algNVD = (Map<?, ?>) algInfo.get("ALGNAME_ALGVERSION_ALGDATE");
 		Map<?, ?> originalLevel = (Map<?, ?>) algInfo.get("ORDER1_ORIGINAL_SIR");
 		this.name = name == null ? String.format("%s_%s", algNVD.get("ALGNAME"), algNVD.get("ALGVERSION")) : name;
@@ -104,7 +136,7 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 		this.originalLevelText = (String) originalLevel.get("ORIGINAL");
 		this.originalLevelSIR = (String) originalLevel.get("SIR");
 		this.xmlText = xmlText;
-		this.geneMap = initGeneMap(xmlText, virus);
+		this.geneMap = initGeneMap(name, xmlText, virus);
 	}
 	
 	public String getName() {
