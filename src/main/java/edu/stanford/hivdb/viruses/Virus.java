@@ -170,6 +170,17 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 		return 0.11;
 	}
 
+	/**
+	 * Minimum number of bases to compare with a genotype reference which has no
+	 * data for some positions (written as `.`).
+	 *
+	 * These positions are not compared. When fewer bases than this are left, the
+	 * reference doesn't match, because a few bases can be the same by chance.
+	 */
+	public default Integer getGenotypeMinOverlap() {
+		return 100;
+	}
+
 	public default Double getGenotypeMaxFallbackToSecondaryDistanceDiff() {
 		return 0.01;
 	}

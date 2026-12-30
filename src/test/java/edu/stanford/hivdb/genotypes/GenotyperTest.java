@@ -6,6 +6,7 @@ import org.junit.Test;
 
 import edu.stanford.hivdb.testutils.TestSequencesFiles;
 import edu.stanford.hivdb.testutils.TestVirus;
+import edu.stanford.hivdb.testutils.TwoStrainVirus;
 import edu.stanford.hivdb.sequences.AlignedSequence;
 import edu.stanford.hivdb.sequences.Aligner;
 import edu.stanford.hivdb.sequences.Sequence;
@@ -102,4 +103,28 @@ public class GenotyperTest {
 			hiv.getGenotype("X53")
 		);
 	}
+
+	/** Compares with M87138, which has data for only 706 of the 2853 positions */
+	private static double getDistanceToPartialReference(int numCovered) {
+		TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
+		GenotypeReference<TwoStrainVirus> ref = hiv2.getGenotypeReferences().stream()
+			.filter(r -> r.getAccession().equals("M87138")).findFirst().get();
+		// the same sequence, with bases where the reference has none
+		String sequence = ref.getSequence().replace('.', 'A');
+		int firstCovered = ref.getSequence().lastIndexOf('.', 1800) + 1;
+		sequence = sequence.substring(0, firstCovered + numCovered);
+		return hiv2.getGenotyper().compareAll(sequence, ref.getFirstNA()).getAllMatches().stream()
+			.filter(match -> match.getReference() == ref).findFirst().get()
+			.getDistance();
+	}
+
+	@Test
+	public void testReferenceWithoutDataForSomePositions() {
+		// these positions were counted as differences
+		assertEquals(0, getDistanceToPartialReference(500), 1e-10);
+		assertEquals(0, getDistanceToPartialReference(100), 1e-10);
+		// too few bases left to compare
+		assertEquals(1, getDistanceToPartialReference(99), 1e-10);
+	}
+
 }

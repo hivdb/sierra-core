@@ -24,6 +24,7 @@ import java.util.List;
 
 import com.neovisionaries.i18n.CountryCode;
 
+import edu.stanford.hivdb.mutations.StrainModifier;
 import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.Virus;
 
@@ -61,10 +62,32 @@ public class GenotypeReference<VirusT extends Virus<VirusT>> {
 	public BoundGenotype<VirusT> getBoundGenotype(
 			String sequence, int firstNA, int lastNA,
 			List<Integer> discordanceList) {
+		int numUncovered = countUncovered(sequence, firstNA);
 		firstNA = Math.max(firstNA, getFirstNA());
 		lastNA = Math.min(lastNA, getLastNA());
 		return new BoundGenotype<VirusT>(
-			this, sequence, firstNA, lastNA, discordanceList, virusInstance);
+			this, sequence, firstNA, lastNA, discordanceList, numUncovered, virusInstance);
+	}
+
+	/** Counts the bases of a sequence for which this reference has no data */
+	private int countUncovered(String testSequence, int testFirstNA) {
+		int count = 0;
+		int offset = getFirstNA() - testFirstNA;
+		for (
+			int i = sequence.indexOf(StrainModifier.WILDCARD);
+			i > -1;
+			i = sequence.indexOf(StrainModifier.WILDCARD, i + 1)
+		) {
+			int testIdx = offset + i;
+			if (testIdx < 0 || testIdx >= testSequence.length()) {
+				continue;
+			}
+			char na = testSequence.charAt(testIdx);
+			if (na != StrainModifier.WILDCARD && na != 'N') {
+				count ++;
+			}
+		}
+		return count;
 	}
 
 	/** a getter to get current reference's start position in HXB2

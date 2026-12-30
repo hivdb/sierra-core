@@ -45,6 +45,18 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 		String sequence, int firstNA, int lastNA,
 		List<Integer> discordanceList, VirusT virusIns
 	) {
+		this(reference, sequence, firstNA, lastNA, discordanceList, 0, virusIns);
+	}
+
+	/**
+	 * @param numUncovered number of bases which were not compared, because the
+	 * reference has no data for them; see {@link Virus#getGenotypeMinOverlap}
+	 */
+	protected BoundGenotype(
+		GenotypeReference<VirusT> reference,
+		String sequence, int firstNA, int lastNA,
+		List<Integer> discordanceList, int numUncovered, VirusT virusIns
+	) {
 		this.reference = reference;
 		this.sequence = sequence;
 		this.firstNA = firstNA;
@@ -55,9 +67,13 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 		int seqLen = Math.min(
 			sequence.length() - numWildcards - numNs,
 			Math.max(lastNA - firstNA + 1, 0)
-		);
+		) - numUncovered;
 		distance = (double) discordanceList.size() / seqLen;
-		if (Double.isNaN(distance) || Double.isInfinite(distance)) {
+		if (numUncovered > 0 && seqLen < virusIns.getGenotypeMinOverlap()) {
+			// a few bases can be the same by chance
+			distance = 1.;
+		}
+		else if (Double.isNaN(distance) || Double.isInfinite(distance)) {
 			distance = 1.;
 			/* System.out.println(
 				"reference: " + reference.getAccession() +

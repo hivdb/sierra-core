@@ -35,6 +35,7 @@ import com.google.common.primitives.Ints;
 import edu.stanford.hivdb.drugs.DrugClass;
 import edu.stanford.hivdb.mutations.Mutation;
 import edu.stanford.hivdb.mutations.MutationSet;
+import edu.stanford.hivdb.mutations.StrainModifier;
 import edu.stanford.hivdb.utilities.CodonUtils;
 import edu.stanford.hivdb.viruses.Virus;
 
@@ -71,7 +72,11 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 			int refLen = sequence.length();
 			// build tree for each position
 			for (int i = 0; i < refLen; i ++) {
-				char na = sequence.charAt(i);	
+				char na = sequence.charAt(i);
+				if (na == StrainModifier.WILDCARD) {
+					// the reference has no data for this position
+					continue;
+				}
 				// should search for mismatched refs but not matched
 				int[] inverseNAIndice = getInverseNAIndice(na);
 				for (int naIdx : inverseNAIndice) {
