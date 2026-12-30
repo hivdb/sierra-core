@@ -1,1 +1,8 @@
 rootProject.name = 'sierra-core'
+
+// Only used when this repository is built alone. Sierra and the other services
+// include it as a submodule and have their own settings.gradle.
+include 'asi_interpreter'
+project(':asi_interpreter').projectDir = file(
+    System.getenv('ASI_INTERPRETER_DIR') ?: '../asi_interpreter'
+)

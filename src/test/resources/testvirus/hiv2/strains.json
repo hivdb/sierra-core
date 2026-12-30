@@ -1,0 +1,14 @@
+[
+  {
+    "name": "HIV2A",
+    "ordinal": 2,
+    "displayText": "HIV-2 Group A",
+    "absoluteFirstNA": 2084
+  },
+  {
+    "name": "HIV2B",
+    "ordinal": 3,
+    "displayText": "HIV-2 Group B",
+    "absoluteFirstNA": 2609
+  }
+]

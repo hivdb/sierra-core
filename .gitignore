@@ -36,3 +36,5 @@ gradle-app.setting
 
 # Temporarily ignore javadoc folder
 doc
+# Output of the tests
+testResult/

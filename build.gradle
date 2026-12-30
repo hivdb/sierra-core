@@ -35,4 +35,29 @@ dependencies {
     testImplementation 'junit:junit:4.13.2'
 }
 
-check.dependsOn jacocoTestReport
+test {
+    maxHeapSize = '1G'
+    // replays recorded output, see the comments in the script
+    environment 'POSTALIGN_PROGRAM', file('src/test/postalign/replay.sh')
+    inputs.dir 'src/test/postalign'
+}
+
+jacocoTestReport {
+    reports {
+        xml.required = true
+        html.required = true
+    }
+}
+
+jacocoTestCoverageVerification {
+    violationRules {
+        rule {
+            limit {
+                counter = 'LINE'
+                minimum = 0.90
+            }
+        }
+    }
+}
+
+check.dependsOn jacocoTestReport, jacocoTestCoverageVerification
