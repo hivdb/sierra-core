@@ -52,7 +52,7 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 	// private final int codonNAOffset = 2253;
 
 	private static <VirusT extends Virus<VirusT>> int[][][] buildReferenceMismatchTree(
-		List<GenotypeReference<VirusT>> references, int firstNA, int lastNA, boolean skipWildcards
+		List<GenotypeReference<VirusT>> references, int firstNA, int lastNA
 	) {
 		int seqLen = lastNA - firstNA + 1;
 		int numRefs = references.size();
@@ -73,7 +73,8 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 			// build tree for each position
 			for (int i = 0; i < refLen; i ++) {
 				char na = sequence.charAt(i);
-				if (skipWildcards && na == StrainModifier.WILDCARD) {
+				if (na == StrainModifier.WILDCARD) {
+					// the reference has no data for this position
 					continue;
 				}
 				// should search for mismatched refs but not matched
@@ -180,8 +181,7 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		treeFirstNA = firstNA;
 		treeLastNA = lastNA;
 		
-		referenceMismatchTree = buildReferenceMismatchTree(
-			references, firstNA, lastNA, virusIns.getGenotypeMinOverlap() != null);
+		referenceMismatchTree = buildReferenceMismatchTree(references, firstNA, lastNA);
 		
 	}
 	

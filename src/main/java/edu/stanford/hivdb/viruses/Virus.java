@@ -171,17 +171,14 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 	}
 
 	/**
-	 * How to compare a sequence with a genotype reference which has no data for
-	 * some positions (written as `.`).
+	 * Minimum number of bases to compare with a genotype reference which has no
+	 * data for some positions (written as `.`).
 	 *
-	 * By default, every such position counts as a difference. A virus can return
-	 * a number instead. Then these positions are not compared, and a reference
-	 * only matches when at least this number of bases is left to compare.
-	 *
-	 * @return minimum number of compared bases, or null
+	 * These positions are not compared. When fewer bases than this are left, the
+	 * reference doesn't match, because a few bases can be the same by chance.
 	 */
 	public default Integer getGenotypeMinOverlap() {
-		return null;
+		return 100;
 	}
 
 	public default Double getGenotypeMaxFallbackToSecondaryDistanceDiff() {

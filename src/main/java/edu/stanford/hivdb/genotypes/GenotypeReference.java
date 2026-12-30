@@ -62,8 +62,7 @@ public class GenotypeReference<VirusT extends Virus<VirusT>> {
 	public BoundGenotype<VirusT> getBoundGenotype(
 			String sequence, int firstNA, int lastNA,
 			List<Integer> discordanceList) {
-		int numUncovered = virusInstance.getGenotypeMinOverlap() == null ?
-			0 : countUncovered(sequence, firstNA);
+		int numUncovered = countUncovered(sequence, firstNA);
 		firstNA = Math.max(firstNA, getFirstNA());
 		lastNA = Math.min(lastNA, getLastNA());
 		return new BoundGenotype<VirusT>(
