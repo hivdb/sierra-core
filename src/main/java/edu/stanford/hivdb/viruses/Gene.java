@@ -31,7 +31,6 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
-import com.google.gson.reflect.TypeToken;
 
 import edu.stanford.hivdb.drugs.DrugClass;
 import edu.stanford.hivdb.mutations.StrainModifier;
@@ -68,8 +67,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 
 	public static <VirusT extends Virus<VirusT>> Map<String, Gene<VirusT>> loadJson(String raw, VirusT virusIns) {
 		Map<String, Gene<VirusT>> genes = new LinkedHashMap<>();
-		List<Gene<VirusT>> geneList = Json.loads(
-			raw, new TypeToken<List<Gene<VirusT>>>(){});
+		List<Gene<VirusT>> geneList = Json.loadList(raw, Gene.class);
 		for (Gene<VirusT> gene : geneList) {
 			gene.virusInstance = virusIns;
 			genes.put(gene.getName(), gene);

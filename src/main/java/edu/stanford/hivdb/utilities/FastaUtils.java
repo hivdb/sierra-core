@@ -29,14 +29,10 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.List;
-
-import com.mashape.unirest.http.HttpResponse;
-import com.mashape.unirest.http.Unirest;
-import com.mashape.unirest.http.exceptions.UnirestException;
 
 import edu.stanford.hivdb.sequences.Sequence;
 import net.sf.jfasta.FASTAFileReader;
@@ -113,14 +109,11 @@ public class FastaUtils {
 		fetchGenbankLastRun = System.currentTimeMillis();
 		String url = "https://www.ebi.ac.uk/ena/browser/api/fasta/";
 		url  = url + String.join(",", accessions);
-		HttpResponse<InputStream> response;
-		try {
-			response = Unirest.get(url)
-				.asBinary();
-		} catch (UnirestException e) {
-			return Collections.emptyList();
+		try (InputStream stream = URI.create(url).toURL().openStream()) {
+			return readStream(stream);
+		} catch (IOException e) {
+			throw new RuntimeException("Unable to fetch sequences from " + url, e);
 		}
-		return readStream(response.getBody());
 	}
 
 	/**
