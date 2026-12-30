@@ -6,7 +6,7 @@
 # FASTA names are the SHA-512 hashes of the sequences. This script answers with
 # the output that was recorded for each sequence in
 #
-#   src/test/resources/postalign/<name of the reference>/<start of the hash>.json
+#   src/testFixtures/resources/postalign/<name of the reference>/<start of the hash>.json
 #
 # To record the output of new test sequences, set RECORD_POSTALIGN to the path
 # of the real program and run the tests. This also needs minimap2 and python3.
@@ -54,7 +54,7 @@ while IFS= read -r line; do
     hash=$(printf %.16s "${line#>}")
     if [ ! -f "$folder/$hash.json" ]; then
         echo "No postalign output is recorded for the sequence $hash" \
-            "(see src/test/postalign/replay.sh)" >&2
+            "(see src/testFixtures/postalign/replay.sh)" >&2
         exit 1
     fi
     printf %s "$sep"

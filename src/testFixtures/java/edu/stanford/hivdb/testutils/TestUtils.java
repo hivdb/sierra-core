@@ -10,7 +10,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-import org.apache.commons.io.IOUtils;
 
 import edu.stanford.hivdb.utilities.Json;
 
@@ -39,7 +38,7 @@ public class TestUtils {
 
 	public static String readTestResourceToString(String resPath) throws IOException {
 		InputStream stream = readTestResource(resPath);
-		return IOUtils.toString(stream, StandardCharsets.UTF_8);
+		return new String(stream.readAllBytes(), StandardCharsets.UTF_8);
 	}
 	
 	public static InputStream readTestResource(String filePath) throws FileNotFoundException {

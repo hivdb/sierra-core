@@ -1,5 +1,6 @@
 plugins {
     id "org.gradle.java"
+    id "org.gradle.java-test-fixtures"
     id "org.gradle.jacoco"
     id "org.gradle.eclipse"
 }
@@ -38,8 +39,8 @@ dependencies {
 test {
     maxHeapSize = '1G'
     // replays recorded output, see the comments in the script
-    environment 'POSTALIGN_PROGRAM', file('src/test/postalign/replay.sh')
-    inputs.dir 'src/test/postalign'
+    environment 'POSTALIGN_PROGRAM', file('src/testFixtures/postalign/replay.sh')
+    inputs.dir 'src/testFixtures/postalign'
 }
 
 jacocoTestReport {
