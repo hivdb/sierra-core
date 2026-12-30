@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Creates src/test/resources/testvirus from the data of hivfacts.
+"""Creates src/testFixtures/resources/testvirus from the data of hivfacts.
 
 Usage: reduce_hivfacts.py HIVFACTS_DIR
 

@@ -6,8 +6,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.*;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -20,10 +23,18 @@ import edu.stanford.hivdb.testutils.TestUtils;
 public class FastaUtilsTest {
 
     @Test
-    public void readFileTest() {
-    	ClassLoader classLoader = getClass().getClassLoader();
-    	String path  = classLoader.getResource(TestSequencesProperties.SMALL.toString()).getPath();
-    	assertTrue(FastaUtils.readFile(path) instanceof List);
+    public void readFileTest() throws IOException {
+		InputStream stream = TestSequencesFiles.getTestSequenceInputStream(TestSequencesProperties.SMALL);
+		Path file = Files.createTempFile("sequences", ".fasta");
+		try {
+			Files.write(file, stream.readAllBytes());
+			List<Sequence> expected = FastaUtils.readStream(
+				TestSequencesFiles.getTestSequenceInputStream(TestSequencesProperties.SMALL));
+			assertFalse(expected.isEmpty());
+			assertEquals(expected, FastaUtils.readFile(file.toString()));
+		} finally {
+			Files.delete(file);
+		}
     }
     
     @Test(expected = RuntimeException.class)

@@ -11,4 +11,4 @@ The files are a frozen, reduced copy of hivfacts (commit 7cd1521a):
 
 Many expected values depend on these files, so don't replace them when hivfacts
 changes. The current data is tested in the sierra repository.
-`src/test/scripts/reduce_hivfacts.py` created them.
+`src/testFixtures/scripts/reduce_hivfacts.py` created them.
