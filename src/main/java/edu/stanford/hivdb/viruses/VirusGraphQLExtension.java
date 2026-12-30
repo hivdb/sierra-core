@@ -1,16 +1,21 @@
 package edu.stanford.hivdb.viruses;
 
 import graphql.schema.GraphQLCodeRegistry;
-import graphql.schema.GraphQLObjectType;
 
+/** Adds fields to the GraphQL schema for a single virus */
 public interface VirusGraphQLExtension {
 
+	/** Data fetchers of the added fields, and of any others to be replaced */
 	public default GraphQLCodeRegistry getExtendedCodonRegistry() {
 		return GraphQLCodeRegistry.newCodeRegistry().build();
 	}
-	
-	public default GraphQLObjectType.Builder extendObjectBuilder(String objectName, GraphQLObjectType.Builder builder) {
-		return builder;
+
+	/**
+	 * Additional types in the GraphQL schema definition language. Fields are
+	 * added to existing types with, for example, `extend type SequenceAnalysis`.
+	 */
+	public default String getExtendedSchema() {
+		return "";
 	}
-	
+
 }
