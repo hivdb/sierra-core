@@ -275,20 +275,13 @@ public class Sequence {
 	}
 
 	/**
-	 * Returns the sequence as it was submitted: this one, unless it was repaired.
-	 */
-	Sequence getSubmitted() {
-		return source == null ? this : source;
-	}
-
-	/**
 	 * Returns how a sequence was repaired of which parts were joined
 	 * incorrectly.
 	 *
 	 * @return the parts of the input sequence in their correct order; empty if
 	 * the sequence was not repaired
 	 */
-	List<SequencePart> getRepairedParts() {
+	public List<SequencePart> getRepairedParts() {
 		return repairedParts;
 	}
 
@@ -300,7 +293,7 @@ public class Sequence {
 		Sequence s = (Sequence) o;
 		if (source != null || s.source != null) {
 			// a repaired sequence still is the sequence which was submitted
-			return getSubmitted().equals(s.getSubmitted());
+			return (source == null ? this : source).equals(s.source == null ? s : s.source);
 		}
 		if (!s.isReversed.equals(this.isReversed)) {
 			s = s.reverseCompliment();

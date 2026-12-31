@@ -45,7 +45,6 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 
 	private final Strain<VirusT> strain;
 	private final Sequence inputSequence;
-	private final List<SequencePart> repairedParts;
 	private final List<AlignmentMessage> alignmentMessages;
 
 	private List<ValidationResult> validationResults;
@@ -80,8 +79,7 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 			final Map<Gene<VirusT>, String> discardedGenes,
 			final boolean sequenceReversed,
 			final List<AlignmentMessage> alignmentMessages) {
-		inputSequence = unalignedSequence.getSubmitted();
-		repairedParts = unalignedSequence.getRepairedParts();
+		inputSequence = unalignedSequence;
 		this.strain = strain;
 		this.virusInstance = strain.getVirusInstance();
 		this.alignedGeneSequenceMap = alignedGeneSequenceMap;
@@ -150,23 +148,13 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 	}
 
 	/**
-	 * Returns the input sequence. If parts of it were joined incorrectly, this
-	 * is the sequence as it was submitted, so that its text and its hashes can be
-	 * matched. The positions of the aligned genes refer to the repaired sequence,
-	 * see {@link #getRepairedParts()}.
+	 * Returns the input sequence to which the positions of the aligned genes
+	 * refer: turned around if it was a reverse complement, or repaired if parts
+	 * of it were joined incorrectly (see {@link Sequence#getRepairedParts()}).
+	 * Its text and hashes then differ from the submitted sequence.
 	 */
 	public Sequence getInputSequence() {
 		return inputSequence;
-	}
-
-	/**
-	 * Returns how the input sequence was repaired before the alignment.
-	 *
-	 * @return the parts of the input sequence in their correct order; empty if
-	 * the sequence was not repaired
-	 */
-	public List<SequencePart> getRepairedParts() {
-		return repairedParts;
 	}
 
 	public List<Gene<VirusT>> getAvailableGenes() {

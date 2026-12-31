@@ -76,12 +76,7 @@ public class MisassemblyTest {
 		AlignedSequence<TestVirus> seq = aligner.align(input);
 		assertEquals(List.of(false), aligner.runs);
 		assertEquals(input, seq.getInputSequence());
-		if (!seq.isReverseComplement()) {
-			// the text and the hashes are those of the submitted sequence
-			assertEquals(input.getSequence(), seq.getInputSequence().getSequence());
-			assertEquals(input.getSHA512(), seq.getInputSequence().getSHA512());
-			assertEquals(input.getMD5(), seq.getInputSequence().getMD5());
-		}
+		assertEquals(SAMPLE, seq.getInputSequence().getSequence());
 		assertEquals(List.of(warnings), validate(seq));
 		assertEquals(List.of(), seq.getAlignmentMessages());
 		AlignedSequence<TestVirus> expected = Aligner.getInstance(virus).align(new SampleSequence().getSequence());
@@ -96,7 +91,7 @@ public class MisassemblyTest {
 	public void testCorrectSequence() {
 		AlignedSequence<TestVirus> seq = assertRepaired(SAMPLE);
 		assertFalse(seq.isReverseComplement());
-		assertEquals(List.of(), seq.getRepairedParts());
+		assertEquals(List.of(), seq.getInputSequence().getRepairedParts());
 	}
 
 	@Test
@@ -109,7 +104,7 @@ public class MisassemblyTest {
 		assertFalse(seq.isReverseComplement());
 		assertEquals(
 			List.of(new SequencePart(1, 1500, false), new SequencePart(1501, 2841, true)),
-			seq.getRepairedParts());
+			seq.getInputSequence().getRepairedParts());
 	}
 
 	@Test
@@ -154,6 +149,26 @@ public class MisassemblyTest {
 			reverse(SAMPLE),
 			"WARNING: This report was derived from the reverse complement of input sequence.");
 		assertTrue(seq.isReverseComplement());
+	}
+
+	/** The positions in the result can be used with the input sequence, as VISTAS does */
+	@Test
+	public void testInputSequenceMatchesPositions() {
+		String expectedSHA512 = new Sequence("", SAMPLE).getSHA512();
+		Sequence joined = new Sequence("test", SAMPLE.substring(1500) + reverse(SAMPLE.substring(0, 1500)));
+		Sequence reversed = new Sequence("test", reverse(SAMPLE));
+		for (AlignedSequence<TestVirus> seq : List.of(
+			aligner(true).align(joined),
+			aligner(true).align(reversed),
+			// has always been turned around
+			aligner(false).align(reversed)
+		)) {
+			AlignedGeneSeq<TestVirus> gene = seq.getAlignedGeneSequence("RT");
+			assertEquals(
+				new SampleSequence().getRT(),
+				seq.getInputSequence().getSequence().substring(gene.getFirstNA() - 1, gene.getLastNA()));
+			assertEquals(expectedSHA512, seq.getInputSequence().getSHA512());
+		}
 	}
 
 	@Test

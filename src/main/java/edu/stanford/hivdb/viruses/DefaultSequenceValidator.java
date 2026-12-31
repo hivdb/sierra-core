@@ -39,6 +39,7 @@ import edu.stanford.hivdb.sequences.AlignedGeneSeq;
 import edu.stanford.hivdb.sequences.AlignedSequence;
 import edu.stanford.hivdb.sequences.SequenceValidator;
 import edu.stanford.hivdb.sequences.GeneRegions;
+import edu.stanford.hivdb.sequences.Sequence;
 import edu.stanford.hivdb.sequences.SequencePart;
 import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.utilities.MyStringUtils;
@@ -105,9 +106,10 @@ public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements S
 	 * @return the warning, or nothing
 	 */
 	public static List<ValidationResult> validateMisassembly(AlignedSequence<?> alignedSequence) {
+		Sequence sequence = alignedSequence.getInputSequence();
 		// the positions which the submitter knows include the N's in front
-		int offset = alignedSequence.getInputSequence().getRemovedLeadingNs();
-		List<SequencePart> parts = alignedSequence.getRepairedParts().stream()
+		int offset = sequence.getRemovedLeadingNs();
+		List<SequencePart> parts = sequence.getRepairedParts().stream()
 			.map(part -> new SequencePart(part.start() + offset, part.end() + offset, part.reverse()))
 			.toList();
 		if (parts.isEmpty()) {
