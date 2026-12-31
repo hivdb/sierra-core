@@ -28,12 +28,13 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -148,31 +149,34 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	private final String assemblyConfigResPath;
 
 	private transient ClassLoader classLoader;
-	private transient Map<String, Strain<T>> strains;
-	private transient Map<String, Gene<T>> genes;
-	private transient Map<String, DrugClass<T>> drugClasses;
-	private transient Map<String, Drug<T>> drugs;
-	private transient Map<DrugClass<T>, MutationSet<T>> drugResistMutations;
-	private transient Map<DrugClass<T>, MutationSet<T>> surveilDrugResistMuts;
-	private transient Map<DrugClass<T>, MutationSet<T>> rxSelectedMutations;
-	private transient MutationSet<T> apobecMutations;
-	private transient MutationSet<T> apobecDRMs;
-	private transient Map<String, AminoAcidPercents<T>> aminoAcidPcnts = new HashMap<>();
-	private transient Map<String, CodonPercents<T>> codonPcnts = new HashMap<>();
-	private transient Map<String, MutationType<T>> mutationTypes;
-	private transient List<MutationTypePair<T>> mutationTypePairs;
-	private transient Map<Strain<T>, List<String>> mainSubtypes;
-	private transient Map<GenePosition<T>, List<MutationPrevalence<T>>> mutPrevalenceMap = new HashMap<>();
-	private transient Map<Strain<T>, Map<Gene<T>, Map<String, Integer[]>>> allAAPcntsNumPatients = new HashMap<>();
-	private transient Map<String, Genotype<T>> allGenotypes;
-	private transient List<GenotypeReference<T>> allGenotypeReferences;
-	private transient Genotyper<T> genotyper;
-	private transient List<DrugResistanceAlgorithm<T>> drugResistAlgs;
-	private transient Map<String, DrugResistanceAlgorithm<T>> drugResistAlgLookup;
-	private transient ConditionalComments<T> condComments;
-	private transient AlignmentConfig<T> alignmentConfig;
-	private transient Map<Strain<T>, SequenceReadsAssembler<T>> seqReadsAssemblers;
-	private transient Map<Strain<T>, SequenceAssembler<T>> sequenceAssemblers;
+	// These are loaded when they are first used, maybe by several requests at the
+	// same time. The init methods are synchronized and load only once, because
+	// strains, genes, drugs etc. are compared by reference.
+	private transient volatile Map<String, Strain<T>> strains;
+	private transient volatile Map<String, Gene<T>> genes;
+	private transient volatile Map<String, DrugClass<T>> drugClasses;
+	private transient volatile Map<String, Drug<T>> drugs;
+	private transient volatile Map<DrugClass<T>, MutationSet<T>> drugResistMutations;
+	private transient volatile Map<DrugClass<T>, MutationSet<T>> surveilDrugResistMuts;
+	private transient volatile Map<DrugClass<T>, MutationSet<T>> rxSelectedMutations;
+	private transient volatile MutationSet<T> apobecMutations;
+	private transient volatile MutationSet<T> apobecDRMs;
+	private final transient Map<String, AminoAcidPercents<T>> aminoAcidPcnts = new ConcurrentHashMap<>();
+	private final transient Map<String, CodonPercents<T>> codonPcnts = new ConcurrentHashMap<>();
+	private transient volatile Map<String, MutationType<T>> mutationTypes;
+	private transient volatile List<MutationTypePair<T>> mutationTypePairs;
+	private transient volatile Map<Strain<T>, List<String>> mainSubtypes;
+	private final transient Map<GenePosition<T>, List<MutationPrevalence<T>>> mutPrevalenceMap = new ConcurrentHashMap<>();
+	private final transient Map<Strain<T>, Map<Gene<T>, Map<String, Integer[]>>> allAAPcntsNumPatients = new ConcurrentHashMap<>();
+	private transient volatile Map<String, Genotype<T>> allGenotypes;
+	private transient volatile List<GenotypeReference<T>> allGenotypeReferences;
+	private transient volatile Genotyper<T> genotyper;
+	private transient volatile List<DrugResistanceAlgorithm<T>> drugResistAlgs;
+	private transient volatile Map<String, DrugResistanceAlgorithm<T>> drugResistAlgLookup;
+	private transient volatile ConditionalComments<T> condComments;
+	private transient volatile AlignmentConfig<T> alignmentConfig;
+	private transient volatile Map<Strain<T>, SequenceReadsAssembler<T>> seqReadsAssemblers;
+	private transient volatile Map<Strain<T>, SequenceAssembler<T>> sequenceAssemblers;
 
 	/**
 	 * Creates the loader of a virus.
@@ -269,6 +273,23 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	protected abstract String getAlignConfigResPath();
 	protected abstract String getAssemblyConfigResPath();
 
+	/**
+	 * Returns a cached value. If several requests need a new value at the same
+	 * time, each one loads it, and all of them get the same instance. Nothing is
+	 * locked, because loading one value can need another one.
+	 */
+	private static <K, V> V getOrLoad(Map<K, V> cache, K key, Supplier<V> loader) {
+		V value = cache.get(key);
+		if (value == null) {
+			value = loader.get();
+			V known = cache.putIfAbsent(key, value);
+			if (known != null) {
+				value = known;
+			}
+		}
+		return value;
+	}
+
 	private MutationSet<T> loadMutationSetFromRes(String resPath, Collection<Strain<T>> strains) {
 		String raw = loadResource(resPath, classLoader, "[]");
 		return (
@@ -299,12 +320,18 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		return Collections.unmodifiableMap(mutationsMap);
 	}
 
-	private void initCondComments() {
+	private synchronized void initCondComments() {
+		if (condComments != null) {
+			return;
+		}
 		String raw = loadResource(condCommentsResPath, classLoader, "[]");
 		this.condComments = new ConditionalComments<>(raw, virus);
 	}
 
-	private void initMainSubtypes() {
+	private synchronized void initMainSubtypes() {
+		if (mainSubtypes != null) {
+			return;
+		}
 		String raw = loadResource(mainSubtypesResPath, classLoader, "{}");
 		Map<String, List<String>> subtypes = Json.loads(raw, new TypeToken<Map<String, List<String>>>() {});
 		Map<Strain<T>, List<String>> mainSubtypes = new LinkedHashMap<>();
@@ -316,37 +343,58 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		this.mainSubtypes = Collections.unmodifiableMap(mainSubtypes);
 	}
 
-	private void initMutationTypes() {
+	private synchronized void initMutationTypes() {
+		if (mutationTypes != null) {
+			return;
+		}
 		String raw = loadResource(mutTypesResPath, classLoader, null);
 		mutationTypes = MutationType.loadJson(raw, virus);
 	}
 
-	private void initMutationTypePairs() {
+	private synchronized void initMutationTypePairs() {
+		if (mutationTypePairs != null) {
+			return;
+		}
 		String raw = loadResource(mutTypePairsResPath, classLoader, "[]");
 		mutationTypePairs = MutationTypePair.loadJson(raw, virus);
 	}
 
-	private void initStrains() {
+	private synchronized void initStrains() {
+		if (strains != null) {
+			return;
+		}
 		String raw = loadResource(strainsResPath, classLoader, null);
 		this.strains = Strain.loadJson(raw, virus);
 	}
 
-	private void initGenes() {
+	private synchronized void initGenes() {
+		if (genes != null) {
+			return;
+		}
 		String raw = loadResource(genesResPath, classLoader, null);
 		this.genes = Gene.loadJson(raw, virus);
 	}
 
-	private void initDrugClasses() {
+	private synchronized void initDrugClasses() {
+		if (drugClasses != null) {
+			return;
+		}
 		String raw = loadResource(drugClassesResPath, classLoader, "[]");
 		this.drugClasses = DrugClass.loadJson(raw, virus);
 	}
 
-	private void initDrugs() {
+	private synchronized void initDrugs() {
+		if (drugs != null) {
+			return;
+		}
 		String raw = loadResource(drugsResPath, classLoader, "[]");
 		this.drugs = Drug.loadJson(raw, virus);
 	}
 
-	private void initDrugResistAlgs() {
+	private synchronized void initDrugResistAlgs() {
+		if (drugResistAlgs != null) {
+			return;
+		}
 		String raw = loadResource(algorithmsIndexPath, classLoader, "[]");
 		Map<String, List<List<String>>> algs = Json.loads(
 			raw, new TypeToken<Map<String, List<List<String>>>>(){}.getType());
@@ -369,37 +417,59 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 				algMap.put(alg.getEnumCompatName(), alg);
 			}
 		}
-		this.drugResistAlgs = Collections.unmodifiableList(algList);
 		this.drugResistAlgLookup = Collections.unmodifiableMap(algMap);
+		// the last one, the getters check it
+		this.drugResistAlgs = Collections.unmodifiableList(algList);
 	}
 
-	private void initGenotypes() {
+	private synchronized void initGenotypes() {
+		if (allGenotypes != null) {
+			return;
+		}
 		String raw = loadResource(genotypesRespath, classLoader, "{}");
 		this.allGenotypes = Genotype.loadJson(raw, virus);
 	}
 
-	private void initGenotypeReferences() {
+	private synchronized void initGenotypeReferences() {
+		if (allGenotypeReferences != null) {
+			return;
+		}
 		String raw = loadResource(genotypeReferencesResPath, classLoader, "[]");
 		this.allGenotypeReferences = GenotypeReference.loadJson(raw, virus);
 	}
 
-	private void initDrugResistMutations() {
+	private synchronized void initDrugResistMutations() {
+		if (drugResistMutations != null) {
+			return;
+		}
 		drugResistMutations = loadMutationSetByDrugClassFromRes(drmsResPath, getStrains());
 	}
 
-	private void initSurveilDrugResistMuts() {
+	private synchronized void initSurveilDrugResistMuts() {
+		if (surveilDrugResistMuts != null) {
+			return;
+		}
 		surveilDrugResistMuts = loadMutationSetByDrugClassFromRes(sdrmsResPath, getStrains());
 	}
 
-	private void initApobecMutations() {
+	private synchronized void initApobecMutations() {
+		if (apobecMutations != null) {
+			return;
+		}
 		apobecMutations = loadMutationSetFromRes(apobecsResPath, getStrains());
 	}
 
-	private void initApobecDRMs() {
+	private synchronized void initApobecDRMs() {
+		if (apobecDRMs != null) {
+			return;
+		}
 		apobecDRMs = loadMutationSetFromRes(apobecDRMsResPath, getStrains());
 	}
 
-	private void initRxSelectedMutations() {
+	private synchronized void initRxSelectedMutations() {
+		if (rxSelectedMutations != null) {
+			return;
+		}
 		this.rxSelectedMutations = loadMutationSetByDrugClassFromRes(tsmsResPath, getStrains());
 	}
 
@@ -784,12 +854,10 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		}
 		String resourceName = String.format(aaPcntsResPath, treatment, subtype);
 		String resourceKey = String.format("%s::%s", resourceName, strain.getName());
-		if (!aminoAcidPcnts.containsKey(resourceKey)) {
-			aminoAcidPcnts.put(resourceKey, new AminoAcidPercents<>(resourceName, virus, strain));
-			// Example of empty Instance:
-			// aminoAcidPcnts.put(resourceName, AminoAcidPercents.newEmptyInstance());
-		}
-		return aminoAcidPcnts.get(resourceKey);
+		return getOrLoad(
+			aminoAcidPcnts, resourceKey,
+			() -> new AminoAcidPercents<>(resourceName, virus, strain)
+		);
 	}
 
 	/**
@@ -801,20 +869,18 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 
 	public CodonPercents<T> getCodonPercents(Strain<T> strain, String treatment, String subtype) {
 		String resourceName = String.format(codonPcntsResPath, treatment, subtype);
-		if (!codonPcnts.containsKey(resourceName)) {
-			codonPcnts.put(resourceName, new CodonPercents<>(resourceName, virus, strain));
-			// Example of emptyInstance:
-			// codonPcnts.put(resourceName, CodonPercents.newEmptyInstance());
-		}
-		return codonPcnts.get(resourceName);
+		return getOrLoad(
+			codonPcnts, resourceName,
+			() -> new CodonPercents<>(resourceName, virus, strain)
+		);
 	}
 
 
 	public List<MutationPrevalence<T>> getMutationPrevalence(GenePosition<T> genePos) {
-		if (!mutPrevalenceMap.containsKey(genePos)) {
-			mutPrevalenceMap.put(genePos, virus.defaultGetMutationPrevalence(genePos));
-		}
-		return new ArrayList<>(mutPrevalenceMap.get(genePos));
+		return new ArrayList<>(getOrLoad(
+			mutPrevalenceMap, genePos,
+			() -> virus.defaultGetMutationPrevalence(genePos)
+		));
 	}
 
 
@@ -835,10 +901,10 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 
 
 	public Map<Gene<T>, Map<String, Integer[]>> getNumPatientsForAAPercents(Strain<T> strain) {
-		if (!allAAPcntsNumPatients.containsKey(strain)) {
-			allAAPcntsNumPatients.put(strain, virus.defaultGetNumPatientsForAAPercents(strain));
-		}
-		return allAAPcntsNumPatients.get(strain);
+		return getOrLoad(
+			allAAPcntsNumPatients, strain,
+			() -> virus.defaultGetNumPatientsForAAPercents(strain)
+		);
 	}
 
 
@@ -874,9 +940,14 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	}
 
 
+	/** Returns the genotyper, which is prepared for the genotype references. */
 	public Genotyper<T> getGenotyper() {
 		if (genotyper == null) {
-			genotyper = new Genotyper<>(virus);
+			synchronized (this) {
+				if (genotyper == null) {
+					genotyper = new Genotyper<>(virus);
+				}
+			}
 		}
 		return genotyper;
 	}
@@ -884,8 +955,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 
 	public AlignmentConfig<T> getAlignmentConfig() {
 		if (alignmentConfig == null) {
-			String raw = loadResource(alignConfigResPath, classLoader, null);
-			alignmentConfig = AlignmentConfig.loadJson(raw, virus);
+			synchronized (this) {
+				if (alignmentConfig == null) {
+					String raw = loadResource(alignConfigResPath, classLoader, null);
+					alignmentConfig = AlignmentConfig.loadJson(raw, virus);
+				}
+			}
 		}
 		return alignmentConfig;
 	}
@@ -893,12 +968,16 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 
 	public Map<Strain<T>, SequenceReadsAssembler<T>> getSeqReadsAssemblers() {
 		if (this.seqReadsAssemblers == null) {
-			String raw = loadResource(assemblyConfigResPath, classLoader, null);
-			Map<Strain<T>, SequenceReadsAssembler<T>> seqReadsAssemblers = SequenceReadsAssembler.loadJson(
-				raw,
-				virus
-			);
-			this.seqReadsAssemblers = seqReadsAssemblers;
+			synchronized (this) {
+				if (this.seqReadsAssemblers == null) {
+					String raw = loadResource(assemblyConfigResPath, classLoader, null);
+					Map<Strain<T>, SequenceReadsAssembler<T>> seqReadsAssemblers = SequenceReadsAssembler.loadJson(
+						raw,
+						virus
+					);
+					this.seqReadsAssemblers = seqReadsAssemblers;
+				}
+			}
 		}
 		return this.seqReadsAssemblers;
 	}
@@ -906,11 +985,15 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 
 	public Map<Strain<T>, SequenceAssembler<T>> getSequenceAssemblers() {
 		if (sequenceAssemblers == null) {
-			String raw = loadResource(assemblyConfigResPath, classLoader, null);
-			Map<Strain<T>, SequenceAssembler<T>> sequenceAssemblers = SequenceAssembler.loadJson(
-				raw,
-				virus);
-			this.sequenceAssemblers = sequenceAssemblers;
+			synchronized (this) {
+				if (sequenceAssemblers == null) {
+					String raw = loadResource(assemblyConfigResPath, classLoader, null);
+					Map<Strain<T>, SequenceAssembler<T>> sequenceAssemblers = SequenceAssembler.loadJson(
+						raw,
+						virus);
+					this.sequenceAssemblers = sequenceAssemblers;
+				}
+			}
 		}
 		return sequenceAssemblers;
 	}

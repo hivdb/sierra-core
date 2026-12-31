@@ -58,6 +58,7 @@ import edu.stanford.hivdb.seqreads.SequenceReads;
 import edu.stanford.hivdb.seqreads.SequenceReadsValidator;
 import edu.stanford.hivdb.sequences.AlignedSequence;
 import edu.stanford.hivdb.sequences.AlignmentConfig;
+import edu.stanford.hivdb.sequences.Aligner;
 import edu.stanford.hivdb.sequences.SequenceAssembler;
 import edu.stanford.hivdb.sequences.SequenceValidator;
 import edu.stanford.hivdb.utilities.AssertUtils;
@@ -71,11 +72,11 @@ import edu.stanford.hivdb.utilities.ValidationResult;
  */
 public interface Virus<VirusT extends Virus<VirusT>> {
 
-	public static final Map<String, Virus<?>> singletons = new HashMap<>();
-	public static final Map<String, Virus<?>> singletonByClassName = new HashMap<>();
-	public static final Map<String, SequenceValidator<?>> sequenceValidators = new HashMap<>();
-	public static final Map<String, MutationsValidator<?>> mutationsValidators = new HashMap<>();
-	public static final Map<String, SequenceReadsValidator<?>> sequenceReadsValidators = new HashMap<>();
+	public static final Map<String, Virus<?>> singletons = Collections.synchronizedMap(new HashMap<>());
+	public static final Map<String, Virus<?>> singletonByClassName = Collections.synchronizedMap(new HashMap<>());
+	public static final Map<String, SequenceValidator<?>> sequenceValidators = Collections.synchronizedMap(new HashMap<>());
+	public static final Map<String, MutationsValidator<?>> mutationsValidators = Collections.synchronizedMap(new HashMap<>());
+	public static final Map<String, SequenceReadsValidator<?>> sequenceReadsValidators = Collections.synchronizedMap(new HashMap<>());
 
 	public static void registerInstance(Virus<?> singleton) {
 		singletons.put(singleton.getName(), singleton);
@@ -568,6 +569,39 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 	}
 
 	public AlignmentConfig<VirusT> getAlignmentConfig();
+
+	/**
+	 * Loads the data which most requests need, so that the first requests after
+	 * a start don't have to wait for it. Services call this when they start.
+	 */
+	public default void preload() {
+		for (Strain<VirusT> strain : getStrains()) {
+			strain.getDrugClasses();
+			strain.getSequenceAssembler();
+			strain.getSequenceReadsAssembler();
+			getMainAminoAcidPercents(strain);
+			getMainSubtypes(strain);
+			for (Gene<VirusT> gene : strain.getGenes()) {
+				gene.getDrugClasses();
+				gene.getMutationTypes();
+				for (int pos = 1; pos <= gene.getAASize(); pos ++) {
+					getMutationPrevalence(new GenePosition<>(gene, pos));
+				}
+			}
+		}
+		getDrugs();
+		getDrugResistAlgorithms();
+		getDrugResistMutations();
+		getSurveilDrugResistMutations();
+		getRxSelectedMutations();
+		getApobecMutations();
+		getApobecDRMs();
+		getMutationTypePairs();
+		getConditionalComments();
+		getGenotypes();
+		getGenotyper();
+		Aligner.getInstance(getMainStrain().getVirusInstance());
+	}
 
 	public default VirusGraphQLExtension getVirusGraphQLExtension() {
 		return DefaultVirusGraphQLExtension.getInstance();

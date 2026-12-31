@@ -6,13 +6,24 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.CyclicBarrier;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import org.junit.Test;
 
 import edu.stanford.hivdb.mutations.Mutation.InvalidMutationException;
 import edu.stanford.hivdb.testutils.TestVirus;
+import edu.stanford.hivdb.testutils.TestVirusDataLoader;
+import edu.stanford.hivdb.testutils.TwoStrainVirus;
 
 public class VirusDataLoaderTest {
 
@@ -93,6 +104,44 @@ public class VirusDataLoaderTest {
 		assertEquals(virus, TestVirus.getInstance());
 		assertTrue(!virus.equals(null));
 		assertEquals("RT", virus.getGeneDisplay(virus.getGene("HIV1RT")));
+	}
+
+	/** Calls a getter in many threads, all of which must get the same object */
+	private static <R> void assertLoadedOnce(Function<TestVirusDataLoader<TestVirus>, R> getter) throws Exception {
+		int numThreads = 8;
+		try (ExecutorService executor = Executors.newFixedThreadPool(numThreads)) {
+			for (int round = 0; round < 5; round ++) {
+				TestVirusDataLoader<TestVirus> loader = TestVirusDataLoader.create(virus, virus);
+				CyclicBarrier barrier = new CyclicBarrier(numThreads);
+				List<Callable<R>> tasks = Collections.nCopies(numThreads, () -> {
+					barrier.await();
+					return getter.apply(loader);
+				});
+				Set<R> results = Collections.newSetFromMap(new IdentityHashMap<>());
+				for (Future<R> future : executor.invokeAll(tasks)) {
+					results.add(future.get());
+				}
+				assertEquals(1, results.size());
+			}
+		}
+	}
+
+	@Test
+	public void testFirstRequestsAtTheSameTime() throws Exception {
+		assertLoadedOnce(loader -> loader.getGene("HIV1RT"));
+		assertLoadedOnce(loader -> loader.getStrain("HIV1"));
+		assertLoadedOnce(loader -> loader.getDrugClass("NRTI"));
+		assertLoadedOnce(loader -> loader.getDrugResistAlgorithm("HIVDB_9.2"));
+		assertLoadedOnce(loader -> loader.getGenotypeReferences());
+		assertLoadedOnce(loader -> loader.getAlignmentConfig());
+		assertLoadedOnce(loader -> loader.getSequenceAssemblers());
+		assertLoadedOnce(loader -> loader.getAminoAcidPercents(virus.getMainStrain(), "all", "all"));
+	}
+
+	@Test
+	public void testPreload() {
+		virus.preload();
+		TwoStrainVirus.getInstance().preload();
 	}
 
 }
