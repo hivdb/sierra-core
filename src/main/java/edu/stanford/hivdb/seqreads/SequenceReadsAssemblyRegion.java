@@ -11,6 +11,7 @@ import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A region of the assembled consensus sequence of a sample. */
 public class SequenceReadsAssemblyRegion<VirusT extends Virus<VirusT>> extends AssemblyRegion<
 	VirusT,
 	GeneSequenceReads<VirusT>,
@@ -34,6 +35,15 @@ public class SequenceReadsAssemblyRegion<VirusT extends Virus<VirusT>> extends A
 		return assemble(geneSeqReads, targetStrain, skipIns, true);
 	}
 
+	/**
+	 * Assembles the consensus sequence of this region.
+	 *
+	 * @param geneSeqReads the reads of the gene of this region, or null
+	 * @param targetStrain the strain to assemble for
+	 * @param skipIns leave out insertions
+	 * @param includeAmbiguousNA use ambiguous bases for mixtures
+	 * @return the consensus sequence; Ns for a region without reads
+	 */
 	public String assemble(
 		GeneSequenceReads<VirusT> geneSeqReads,
 		Strain<VirusT> targetStrain,

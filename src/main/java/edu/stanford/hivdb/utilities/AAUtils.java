@@ -23,6 +23,7 @@ package edu.stanford.hivdb.utilities;
 import java.util.Arrays;
 import java.util.Locale;
 
+/** Helpers for amino acids. */
 public class AAUtils {
 
 	private AAUtils() {}
@@ -73,6 +74,12 @@ public class AAUtils {
 		return aas.toUpperCase(Locale.ROOT);
 	}
 
+	/**
+	 * Writes insertions and deletions as "#" and "~", as HIVDB does.
+	 *
+	 * @param input mutations as text
+	 * @return the text with "#" and "~"
+	 */
 	public static String toHIVDBFormat(String input) {
 		return input
 			.replace("Insertion", "#")
@@ -85,6 +92,12 @@ public class AAUtils {
 			.replace('-', '~');
 	}
 
+	/**
+	 * Writes insertions and deletions as "_" and "-", as Sierra does internally.
+	 *
+	 * @param input mutations as text
+	 * @return the text with "_" and "-"
+	 */
 	public static String toInternalFormat(String input) {
 		return input
 			.replace("Insertion", "_")
@@ -97,6 +110,12 @@ public class AAUtils {
 			.replace('~', '-');
 	}
 
+	/**
+	 * Writes insertions and deletions as "i" and "d", as the ASI format does.
+	 *
+	 * @param input mutations as text
+	 * @return the text with "i" and "d"
+	 */
 	public static String toASIFormat(String input) {
 		return input
 			.replace("Insertion", "i")

@@ -40,6 +40,7 @@ import edu.stanford.hivdb.utilities.MyStringUtils;
 import edu.stanford.hivdb.utilities.ValidationLevel;
 import edu.stanford.hivdb.utilities.ValidationResult;
 
+/** Checks sequence reads: coverage, read depth and mixtures. */
 public class DefaultSequenceReadsValidator<VirusT extends Virus<VirusT>> implements SequenceReadsValidator<VirusT> {
 
 	@Override

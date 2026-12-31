@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 
 import com.google.common.collect.Lists;
 
+/** Helpers for strings. */
 public class MyStringUtils {
 
 	/**

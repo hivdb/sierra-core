@@ -25,10 +25,19 @@ import java.util.NoSuchElementException;
 
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * The results of comparing a sequence with all genotype references, closest
+ * first.
+ */
 public class GenotypeResult<VirusT extends Virus<VirusT>> {
 
 	private List<BoundGenotype<VirusT>> genotypes;
 
+	/**
+	 * Sorts the results by distance.
+	 *
+	 * @param genotypes the result of each reference
+	 */
 	public GenotypeResult(List<BoundGenotype<VirusT>> genotypes) {
 		genotypes.sort((g1, g2) -> {
 			int cmp = g1.getDistance().compareTo(g2.getDistance());
@@ -59,6 +68,12 @@ public class GenotypeResult<VirusT extends Virus<VirusT>> {
 		return genotypes.get(0);
 	}
 
+	/**
+	 * Returns the closest result whose genotype is a parent of the genotype of a result.
+	 *
+	 * @param firstBg the result
+	 * @return the closest result of a parent genotype, or null
+	 */
 	public BoundGenotype<VirusT> getParentFallbackMatch(BoundGenotype<VirusT> firstBg) {
 		try {
 			return genotypes.stream()
@@ -82,6 +97,12 @@ public class GenotypeResult<VirusT extends Virus<VirusT>> {
 		}
 	}
 
+	/**
+	 * Returns the closest result whose genotype is a child of the genotype of a result.
+	 *
+	 * @param firstBg the result
+	 * @return the closest result of a child genotype, or null
+	 */
 	public BoundGenotype<VirusT> getChildFallbackMatch(BoundGenotype<VirusT> firstBg) {
 		try {
 			return genotypes.stream()
@@ -100,6 +121,10 @@ public class GenotypeResult<VirusT extends Virus<VirusT>> {
 		return Collections.unmodifiableList(genotypes);
 	}
 
+	/**
+	 * Returns the closest result, or a fallback to a parent or child genotype if
+	 * the closest one is too distant.
+	 */
 	public BoundGenotype<VirusT> getBestMatch() {
 		BoundGenotype<VirusT> first = getFirstMatch();
 		BoundGenotype<VirusT> parentFb = getParentFallbackMatch(first);

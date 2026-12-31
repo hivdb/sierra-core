@@ -19,6 +19,7 @@
 */
 package edu.stanford.hivdb.comments;
 
+/** What triggers a conditional comment: a mutation, or the levels of drugs. */
 public enum ConditionType {
 	MUTATION, DRUGLEVEL
 }

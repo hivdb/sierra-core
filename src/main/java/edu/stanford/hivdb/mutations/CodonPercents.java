@@ -124,6 +124,14 @@ public class CodonPercents<VirusT extends Virus<VirusT>> {
 			.values());
 	}
 
+	/**
+	 * Returns how often a codon is found at a position.
+	 *
+	 * @param gene the gene
+	 * @param pos the position
+	 * @param codon the codon
+	 * @return the prevalence; a codon without data has a prevalence of zero
+	 */
 	public CodonPercent<VirusT> get(Gene<VirusT> gene, int pos, String codon) {
 		Map<String, CodonPercent<VirusT>> posCodons =
 			codonPcntMap.getOrDefault(new GenePosition<VirusT>(gene, pos), Collections.emptyMap());

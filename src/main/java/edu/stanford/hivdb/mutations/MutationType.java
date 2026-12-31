@@ -32,11 +32,20 @@ import edu.stanford.hivdb.drugs.DrugClass;
 import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A type of mutations, such as major or accessory. */
 public class MutationType<VirusT extends Virus<VirusT>> implements Comparable<MutationType<VirusT>> {
 
 	private final String name;
 	private final Integer ordinal;
 
+	/**
+	 * Reads the mutation types of a virus from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the mutation types by name
+	 */
 	public static <VirusT extends Virus<VirusT>> Map<String, MutationType<VirusT>> loadJson(String raw, VirusT virusIns) {
 		Map<String, MutationType<VirusT>> mutTypes = new LinkedHashMap<>();
 		List<MutationType<VirusT>> mutTypeList = Json.loadList(raw, MutationType.class);
@@ -69,6 +78,12 @@ public class MutationType<VirusT extends Virus<VirusT>> implements Comparable<Mu
 		return name.toLowerCase(Locale.ROOT).equals("other");
 	}
 
+	/**
+	 * Returns the name of the type for a drug class, such as "PI Major" or "RT Other".
+	 *
+	 * @param drugClass the drug class
+	 * @return the name
+	 */
 	public String getFullName(DrugClass<VirusT> drugClass) {
 		if (name.equals("Other")) {
 			return String.format("%s Other", drugClass.getAbstractGene());

@@ -22,12 +22,23 @@ package edu.stanford.hivdb.utilities;
 import org.apache.commons.lang3.concurrent.Computable;
 import org.apache.commons.lang3.concurrent.Memoizer;
 
+/**
+ * Computes values by name once and keeps them.
+ *
+ * @param <O> the type of the values
+ */
 public class SimpleMemoizer<O> extends Memoizer<String, O> {
 
 	public SimpleMemoizer(Computable<String, O> computable) {
 		super(computable);
 	}
 
+	/**
+	 * Returns the value of a name, computing it the first time.
+	 *
+	 * @param name the name
+	 * @return the value
+	 */
 	public O get(String name) {
 		try {
 			return super.compute(name);

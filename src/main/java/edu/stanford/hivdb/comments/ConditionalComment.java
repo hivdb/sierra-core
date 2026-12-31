@@ -33,6 +33,7 @@ import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
+/** A comment of the algorithm with the condition which triggers it. */
 public class ConditionalComment<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
 	protected final Strain<VirusT> strain;
 	private final String commentName;
@@ -75,6 +76,10 @@ public class ConditionalComment<VirusT extends Virus<VirusT>> implements WithGen
 		return getMutationLookup().get(genePos);
 	}
 
+	/**
+	 * Returns the positions and amino acids which trigger this comment, or null
+	 * if the comment is triggered by drug levels.
+	 */
 	public Map<GenePosition<VirusT>, String> getMutationLookup() {
 		if (conditionType != ConditionType.MUTATION) {
 			return null;
@@ -98,6 +103,10 @@ public class ConditionalComment<VirusT extends Virus<VirusT>> implements WithGen
 		return mutLookup;
 	}
 
+	/**
+	 * Returns the drugs and levels which trigger this comment; empty if the
+	 * comment is triggered by a mutation.
+	 */
 	public Map<Drug<VirusT>, List<Integer>> getDrugLevels() {
 		Map<Drug<VirusT>, List<Integer>> drugLevels = new LinkedHashMap<>();
 		if (conditionType != ConditionType.DRUGLEVEL) {
@@ -125,6 +134,10 @@ public class ConditionalComment<VirusT extends Virus<VirusT>> implements WithGen
 		return drugLevels;
 	}
 
+	/**
+	 * Describes the drug levels which trigger this comment, such as
+	 * "ABC: 3, 4 + 3TC: 5".
+	 */
 	public String getDrugLevelsText() {
 		StringBuilder text = new StringBuilder();
 		Map<Drug<VirusT>, List<Integer>> drugLevels = getDrugLevels();

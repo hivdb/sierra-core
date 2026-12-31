@@ -39,6 +39,10 @@ import edu.stanford.hivdb.mutations.Mutation;
 import edu.stanford.hivdb.mutations.MutationSet;
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * The susceptibility to one drug that an algorithm gives: the score, the
+ * level and the partial scores of mutations.
+ */
 public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASIDrugSusc<VirusT>>, Serializable {
 
 	private static final long serialVersionUID = 6192833587557227063L;
@@ -52,6 +56,19 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 	private final String statement;
 	private final boolean triggered;
 
+	/**
+	 * Creates a drug susceptibility; the score is rounded to two decimals.
+	 *
+	 * @param drug the drug
+	 * @param algorithm the algorithm
+	 * @param score the total score, or null
+	 * @param level the level
+	 * @param levelText the text of the level
+	 * @param sir susceptible, intermediate or resistant
+	 * @param partialScores the score of each mutation or combination of mutations
+	 * @param statement the rule of the algorithm which gave the level, if any
+	 * @param triggered whether a rule gave the level
+	 */
 	public ASIDrugSusc(
 		Drug<VirusT> drug,
 		DrugResistanceAlgorithm<VirusT> algorithm,
@@ -130,6 +147,7 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 		return levelText;
 	}
 
+	/** Explains how the level was reached: the partial scores, or the rule. */
 	public String getExplanation() {
 		String explanation = "";
 
@@ -189,6 +207,7 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 		return statement;
 	}
 
+	/** Whether a single mutation has a partial score. */
 	public Boolean hasSingleMutPartialScore() {
 		return (
 			partialScores
@@ -213,6 +232,7 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 		);
 	}
 
+	/** Whether a combination of mutations has a partial score. */
 	public Boolean hasMultiMutsPartialScore() {
 		return (
 			partialScores

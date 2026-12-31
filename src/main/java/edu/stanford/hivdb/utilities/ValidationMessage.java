@@ -1,5 +1,6 @@
 package edu.stanford.hivdb.utilities;
 
+/** A validation message: its level and its text template. */
 public interface ValidationMessage {
 
 	public ValidationLevel getLevel();

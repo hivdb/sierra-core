@@ -7,6 +7,10 @@ import edu.stanford.hivdb.mutations.Mutation;
 import edu.stanford.hivdb.mutations.MutationSet;
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * Objects with the statistics of a sequence: mutations, frame shifts and
+ * unusual mutations.
+ */
 public interface WithSequenceStat<VirusT extends Virus<VirusT>> {
 
 	public MutationSet<VirusT> getSequencedMutations();

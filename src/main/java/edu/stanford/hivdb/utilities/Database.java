@@ -27,13 +27,27 @@ import java.sql.SQLException;
 import java.sql.ResultSet;
 import java.sql.PreparedStatement;
 
+/** Access to a SQL database. */
 public interface Database {
 
+	/**
+	 * A function which may throw an SQLException.
+	 *
+	 * @param <T> the type of the argument
+	 * @param <R> the type of the result
+	 */
 	@FunctionalInterface
 	public static interface FunctionThrowsSQLException<T, R> {
 		R apply(T t) throws SQLException;
 	}
 
+	/**
+	 * A function of two arguments which may throw an SQLException.
+	 *
+	 * @param <T> the type of the first argument
+	 * @param <U> the type of the second argument
+	 * @param <R> the type of the result
+	 */
 	@FunctionalInterface
 	public static interface BiFunctionThrowsSQLException<T, U, R> {
 		R apply(T t, U u) throws SQLException;

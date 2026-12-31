@@ -32,8 +32,10 @@ import edu.stanford.hivdb.mutations.PositionCodonReads;
 import edu.stanford.hivdb.seqreads.SequenceReadsHistogram.AggregationOption;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A histogram of sites by the number of reads of their codons. */
 public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 
+	/** Objects which give a histogram by the number of reads of their codons. */
 	public static interface WithSequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 
 		public SequenceReadsHistogramByCodonReads<VirusT> getHistogramByCodonReads(
@@ -42,6 +44,7 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 
 	}
 
+	/** A bin of the histogram: the sites with at least a number of reads. */
 	public static class HistogramByCodonReadsBin {
 		public final Long cutoff;
 		public final Integer count;
@@ -127,6 +130,7 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 		return result;
 	}
 
+	/** Returns the histogram of the sites which are not unusual. */
 	public List<HistogramByCodonReadsBin> getUsualSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -138,6 +142,7 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 		}
 	}
 
+	/** Returns the histogram of the unusual sites. */
 	public List<HistogramByCodonReadsBin> getUnusualSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -148,6 +153,7 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 		}
 	}
 
+	/** Returns the histogram of the unusual sites which are APOBEC mutations. */
 	public List<HistogramByCodonReadsBin> getUnusualApobecSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -158,6 +164,7 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 		}
 	}
 
+	/** Returns the histogram of the unusual sites which are not APOBEC mutations. */
 	public List<HistogramByCodonReadsBin> getUnusualNonApobecSites() {
 		switch (aggregatesBy) {
 			case Position:

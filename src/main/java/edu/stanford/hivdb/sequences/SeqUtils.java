@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 
 // TODO: all static method should be move to class Sequence
 
+/** Helpers for nucleotide sequences. */
 public class SeqUtils {
 
 	private static final Set<Integer> RYMWKS_CODES;
@@ -76,6 +77,12 @@ public class SeqUtils {
 			.replace(pos, pos + 3, replacementText).toString();
 	}
 
+	/**
+	 * Removes the bases after the last whole codon.
+	 *
+	 * @param seq the sequence
+	 * @return the sequence with a length that is a multiple of three
+	 */
 	public static String trimDownstreamNAs (String seq) {
 		int bleed = seq.length() % 3;
 		if (bleed > 0) {
@@ -85,6 +92,12 @@ public class SeqUtils {
 	}
 
 	// Trims nucleotides that are not multiples of 3
+	/**
+	 * Removes the bases before the first whole codon, counted from the end.
+	 *
+	 * @param seq the sequence
+	 * @return the sequence with a length that is a multiple of three
+	 */
 	public static String trimUpstreamNAs (String seq) {
 		int bleed = seq.length() % 3;
 		if (bleed > 0) {

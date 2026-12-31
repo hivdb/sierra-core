@@ -28,6 +28,10 @@ import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
+/**
+ * A comment of the algorithm (or of the virus) which a mutation or a drug
+ * level of a sequence triggered.
+ */
 public class BoundComment<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
 	private final Strain<VirusT> strain;
 	private final DrugClass<VirusT> drugClass;
@@ -37,6 +41,17 @@ public class BoundComment<VirusT extends Virus<VirusT>> implements WithGene<Viru
 	private final Collection<String> highlightText;
 	private final Mutation<VirusT> mutation;
 
+	/**
+	 * Creates a comment which a mutation, or a condition without a mutation, triggered.
+	 *
+	 * @param strain the strain of the gene
+	 * @param commentName the name of the comment, as in the algorithm
+	 * @param drugClass the drug class of the comment
+	 * @param commentType the type of the comment
+	 * @param comment the text of the comment
+	 * @param highlightText the parts of the sequence to highlight, such as mutations
+	 * @param mutation the mutation which triggered the comment, or null
+	 */
 	public BoundComment(
 			Strain<VirusT> strain, String commentName,
 			DrugClass<VirusT> drugClass, CommentType commentType,
@@ -56,6 +71,10 @@ public class BoundComment<VirusT extends Virus<VirusT>> implements WithGene<Viru
 	public String getText() { return comment; }
 	public Collection<String> getHighlightText() { return highlightText; }
 	public Mutation<VirusT> getBoundMutation() { return mutation; }
+	/**
+	 * Returns the amino acids of the triggering mutation, or null if no mutation
+	 * triggered the comment.
+	 */
 	public String getTriggeredAAs() {
 		if (mutation != null) {
 			return mutation.getDisplayAAs();

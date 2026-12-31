@@ -38,16 +38,18 @@ import edu.stanford.hivdb.viruses.Virus;
  *
  * @author Philip Tzou
  *
- * @param <VirusT>
+ * @param <VirusT> the virus
  */
 public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 
 	private static double MIN_LOG10_LOWER_LIMIT = -100d;
 
+	/** What a site of the histogram is: a codon, an amino acid or a position. */
 	public static enum AggregationOption {
 		Codon, AminoAcid, Position;
 	}
 
+	/** Objects which give a histogram of the prevalence of their codon reads. */
 	public static interface WithSequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 
 		public SequenceReadsHistogram<VirusT> getHistogram(
@@ -66,6 +68,7 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 
 	}
 
+	/** A bin of a histogram. */
 	public static class HistogramBin {
 		public final Double log10Percent;
 		public final Double binWidth;
@@ -96,6 +99,16 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 	private final Boolean cumulative;
 	private final AggregationOption aggregatesBy;
 
+	/**
+	 * Creates a histogram with bins of equal width on the log10 scale.
+	 *
+	 * @param allGeneSequenceReads the reads of the genes
+	 * @param pcntLowerLimit the lowest prevalence, from 0 to 1
+	 * @param pcntUpperLimit the highest prevalence, from 0 to 1
+	 * @param numBins the number of bins
+	 * @param cumulative whether each bin also counts the sites of the bins above it
+	 * @param aggregatesBy what a site is
+	 */
 	public SequenceReadsHistogram(
 		List<GeneSequenceReads<VirusT>> allGeneSequenceReads,
 		double pcntLowerLimit, double pcntUpperLimit, int numBins,
@@ -116,6 +129,16 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 		this.binSteps = binSteps;
 	}
 
+	/**
+	 * Creates a histogram with given bins.
+	 *
+	 * @param allGeneSequenceReads the reads of the genes
+	 * @param pcntLowerLimit the lowest prevalence, from 0 to 1
+	 * @param pcntUpperLimit the highest prevalence, from 0 to 1
+	 * @param binTicks the lower bound of each bin, as a prevalence
+	 * @param cumulative whether each bin also counts the sites of the bins above it
+	 * @param aggregatesBy what a site is
+	 */
 	public SequenceReadsHistogram(
 		List<GeneSequenceReads<VirusT>> allGeneSequenceReads,
 		double pcntLowerLimit, double pcntUpperLimit, Double[] binTicks,
@@ -203,6 +226,7 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 		return result;
 	}
 
+	/** Returns the histogram of the sites which are not unusual. */
 	public List<HistogramBin> getUsualSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -214,6 +238,13 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 		}
 	}
 
+	/**
+	 * Returns the histogram of the sites which are not unusual for some patients.
+	 *
+	 * @param treatment the treatment of the patients of the prevalence data
+	 * @param subtype the subtype of the prevalence data
+	 * @return the histogram
+	 */
 	public List<HistogramBin> getUsualSites(String treatment, String subtype) {
 		switch (aggregatesBy) {
 			case Position:
@@ -227,6 +258,7 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 
 	}
 
+	/** Returns the histogram of the unusual sites. */
 	public List<HistogramBin> getUnusualSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -237,6 +269,7 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 		}
 	}
 
+	/** Returns the histogram of the unusual sites which are APOBEC mutations. */
 	public List<HistogramBin> getUnusualApobecSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -247,6 +280,7 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 		}
 	}
 
+	/** Returns the histogram of the unusual sites which are not APOBEC mutations. */
 	public List<HistogramBin> getUnusualNonApobecSites() {
 		switch (aggregatesBy) {
 			case Position:

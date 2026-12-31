@@ -22,7 +22,7 @@ package edu.stanford.hivdb.mutations;
 
 import edu.stanford.hivdb.viruses.Virus;
 
-/*
+/**
  * Class representing the frequency of mutations for treated and naive individuals
  * for one particular mutation and subtype.
  */
@@ -50,6 +50,13 @@ public class MutationPrevalence<VirusT extends Virus<VirusT>> {
 		this.percentageTreated = pcntTreated;
 	}
 
+	/**
+	 * Combines the prevalence of an amino acid in untreated and treated patients.
+	 *
+	 * @param subtype the subtype
+	 * @param naiveAAPcnt the prevalence in untreated patients
+	 * @param artAAPcnt the prevalence in treated patients
+	 */
 	public MutationPrevalence(
 		String subtype,
 		AminoAcidPercent<VirusT> naiveAAPcnt,

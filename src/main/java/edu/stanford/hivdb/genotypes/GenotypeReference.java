@@ -28,6 +28,7 @@ import edu.stanford.hivdb.mutations.StrainModifier;
 import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A reference sequence of a genotype. */
 public class GenotypeReference<VirusT extends Virus<VirusT>> {
 
 	private String genotypeName;
@@ -40,6 +41,14 @@ public class GenotypeReference<VirusT extends Virus<VirusT>> {
 	private String sequence;
 	private transient VirusT virusInstance;
 
+	/**
+	 * Reads the genotype references of a virus from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the references
+	 */
 	public static <VirusT extends Virus<VirusT>> List<GenotypeReference<VirusT>> loadJson(String raw, VirusT virusIns) {
 		//InputStream json = (
 		//	HIVGenotypeReference.class.getClassLoader()
@@ -114,6 +123,10 @@ public class GenotypeReference<VirusT extends Virus<VirusT>> {
 		return virusInstance.getGenotype(genotypeName);
 	}
 
+	/**
+	 * Returns the name of the country of the reference, or its code if the code
+	 * is unknown.
+	 */
 	public String getCountry() {
 		CountryCode countryCode = CountryCode.getByCode(country);
 		if (countryCode == null) {

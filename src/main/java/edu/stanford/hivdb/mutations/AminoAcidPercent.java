@@ -26,6 +26,7 @@ import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
+/** How often an amino acid is found at a position. */
 public class AminoAcidPercent<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
 	private final Gene<VirusT> gene;
 	private final Integer position;

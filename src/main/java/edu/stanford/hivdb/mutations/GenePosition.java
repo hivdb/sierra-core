@@ -48,6 +48,14 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 
 	private transient Boolean isDrugResistancePosition;
 
+	/**
+	 * Returns all positions from one position to another, also across genes.
+	 *
+	 * @param <VirusT> the virus
+	 * @param start the first position
+	 * @param end the last position
+	 * @return the positions in order
+	 */
 	public static <VirusT extends Virus<VirusT>> Set<GenePosition<VirusT>> getGenePositionsBetween(
 		final GenePosition<VirusT> start,
 		final GenePosition<VirusT> end
@@ -89,6 +97,14 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 			.collect(Collectors.toCollection(LinkedHashSet::new));
 	}
 
+	/**
+	 * Returns the drug resistance positions from one position to another.
+	 *
+	 * @param <VirusT> the virus
+	 * @param start the first position
+	 * @param end the last position
+	 * @return the positions in order
+	 */
 	public static <VirusT extends Virus<VirusT>> Set<GenePosition<VirusT>> getDRGenePositionsBetween(
 		final GenePosition<VirusT> start,
 		final GenePosition<VirusT> end
@@ -101,6 +117,15 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 		);
 	}
 
+	/**
+	 * Returns the drug resistance positions of some genes from one position to another.
+	 *
+	 * @param <VirusT> the virus
+	 * @param start the first position
+	 * @param end the last position
+	 * @param includeGenes the abstract genes to include
+	 * @return the positions in order
+	 */
 	public static <VirusT extends Virus<VirusT>> Set<GenePosition<VirusT>> getDRGenePositionsBetween(
 		final GenePosition<VirusT> start,
 		final GenePosition<VirusT> end,
@@ -132,6 +157,7 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 		return gene.calcAbsoluteNAPosition(position);
 	}
 
+	/** Whether a drug resistance mutation is known at this position. */
 	public boolean isDrugResistancePosition() {
 		if (isDrugResistancePosition == null) {
 			isDrugResistancePosition = (

@@ -19,6 +19,7 @@
 */
 package edu.stanford.hivdb.genotypes;
 
+/** The level of a genotype in the classification tree. */
 public enum GenotypeClassificationLevel {
 	SPECIES,
 	GROUP,

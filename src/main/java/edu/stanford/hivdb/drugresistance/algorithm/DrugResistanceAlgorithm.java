@@ -36,6 +36,7 @@ import org.fstrf.stanfordAsiInterpreter.resistance.xml.XmlAsiTransformer;
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** An algorithm in the ASI format (XML), with the drugs and levels it defines. */
 public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Comparable<DrugResistanceAlgorithm<VirusT>>, Serializable {
 
 	private static final long serialVersionUID = -6177916093946091256L;
@@ -122,6 +123,16 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 		this(name, null, null, null, virus, xmlText);
 	}
 
+	/**
+	 * Reads an algorithm. Missing names and versions are taken from the XML.
+	 *
+	 * @param name the name, or null
+	 * @param family the family, such as "HIVDB", or null
+	 * @param version the version, or null
+	 * @param publishDate the date of publication, or null
+	 * @param virus the virus
+	 * @param xmlText the XML of the algorithm
+	 */
 	public DrugResistanceAlgorithm(
 		String name, String family, String version,
 		String publishDate, VirusT virus, String xmlText
@@ -179,6 +190,7 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 		return xmlText;
 	}
 
+	/** Returns the name in a form that can be the value of a GraphQL enum. */
 	public String getEnumCompatName() {
 		String name = getName().replaceAll("[^_0-9A-Za-z-]", "_");
 		name = name.replace("-stanford", "stanford").replace('-', 'p');

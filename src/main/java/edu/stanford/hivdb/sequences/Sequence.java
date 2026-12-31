@@ -36,6 +36,7 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 import edu.stanford.hivdb.utilities.FastaUtils;
 import net.sf.jfasta.FASTAElement;
 
+/** An input sequence: its header and bases. */
 public class Sequence {
 	private static Map<Character, Character> COMPLEMENT_CODES;
 
@@ -120,7 +121,7 @@ public class Sequence {
 	/**
 	 * Sanitizes the sequence string to remove non-IUPAC characters
 	 *
-	 * @param sequenceText
+	 * @param sequenceText the sequence
 	 * @return the sanitized sequence string
 	 */
 	private String sanitizeSequence(String sequenceText) {

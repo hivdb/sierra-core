@@ -19,4 +19,5 @@
 */
 package edu.stanford.hivdb.drugresistance.algorithm;
 
+/** Susceptible, intermediate, resistant, or unknown. */
 public enum SIREnum { S, I, R, U }

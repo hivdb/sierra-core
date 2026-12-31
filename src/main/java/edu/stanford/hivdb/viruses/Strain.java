@@ -37,6 +37,7 @@ import edu.stanford.hivdb.seqreads.SequenceReadsAssembler;
 import edu.stanford.hivdb.sequences.SequenceAssembler;
 import edu.stanford.hivdb.utilities.Json;
 
+/** A strain of a virus, such as HIV-1. */
 public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<VirusT>> {
 
 	private final String name;
@@ -47,6 +48,14 @@ public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<V
 	private transient VirusT virusInstance;
 	private transient Set<DrugClass<VirusT>> drugClasses;
 
+	/**
+	 * Reads the strains of a virus from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the strains by name, in the order of the file
+	 */
 	public static <VirusT extends Virus<VirusT>> Map<String, Strain<VirusT>> loadJson(String raw, VirusT virusIns) {
 		Map<String, Strain<VirusT>> strains = new LinkedHashMap<>();
 		List<Strain<VirusT>> strainList = Json.loadList(raw, Strain.class);
@@ -103,6 +112,7 @@ public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<V
 		return virusInstance.getGenes(this);
 	}
 
+	/** Returns the drug classes of this strain. */
 	public Set<DrugClass<VirusT>> getDrugClasses() {
 		if (drugClasses == null) {
 			Set<DrugClass<VirusT>> drugClasses = (

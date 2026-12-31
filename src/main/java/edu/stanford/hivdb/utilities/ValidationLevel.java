@@ -20,6 +20,7 @@
 
 package edu.stanford.hivdb.utilities;
 
+/** How serious a validation message is. */
 public enum ValidationLevel {
 	OK, NOTE, WARNING, SEVERE_WARNING, CRITICAL;
 }

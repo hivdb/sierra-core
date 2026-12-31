@@ -27,6 +27,7 @@ import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 import edu.stanford.hivdb.mutations.GenePosition;
 
+/** The read depth of one position. */
 public class OneCodonReadsCoverage<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
 	private final Gene<VirusT> gene;
 	private final long position;
@@ -70,6 +71,7 @@ public class OneCodonReadsCoverage<VirusT extends Virus<VirusT>> implements With
 		return getGenePosition().getAbsoluteNAPosition();
 	}
 
+	/** Returns the fields as a map, for JSON output. */
 	public Map<String, Object> extMap() {
 		Map<String, Object> result = new LinkedHashMap<>();
 		Map<String, Object> geneMap = new LinkedHashMap<>();

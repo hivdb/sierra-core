@@ -37,8 +37,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 
+/** A genotype (or subtype) of a virus. */
 public class Genotype<VirusT extends Virus<VirusT>> {
 
+	/** The part of a recombinant form which belongs to one genotype. */
 	public static class RegionalGenotype<VirusT extends Virus<VirusT>> {
 		private Double proportion;
 		private Integer length;
@@ -100,6 +102,14 @@ public class Genotype<VirusT extends Virus<VirusT>> {
 		int end;
 	}
 
+	/**
+	 * Reads the genotypes of a virus from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the genotypes by name
+	 */
 	public static <VirusT extends Virus<VirusT>> Map<String, Genotype<VirusT>> loadJson(String raw, VirusT virusIns) {
 		// InputStream json = HIVGenotype.class.getClassLoader().getResourceAsStream("HIVGenotypes.json");
 		Map<String, Genotype<VirusT>> genotypes = Json.loadMap(raw, Genotype.class);
@@ -199,6 +209,14 @@ public class Genotype<VirusT extends Virus<VirusT>> {
 		return distance < distanceUpperLimit;
 	}
 
+	/**
+	 * Returns the genotypes in a range of a recombinant form, with their
+	 * proportions. A genotype which is not a recombinant form returns itself.
+	 *
+	 * @param firstNA the first position of the range
+	 * @param lastNA the last position of the range
+	 * @return the genotypes in the range
+	 */
 	public List<RegionalGenotype<VirusT>> getRegionalGenotypes(int firstNA, int lastNA) {
 		Map<Genotype<VirusT>, Pair<Double, Integer>> mapResults = new LinkedHashMap<>();
 		double total = lastNA - firstNA;

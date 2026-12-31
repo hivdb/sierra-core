@@ -23,6 +23,11 @@ import edu.stanford.hivdb.seqreads.SequenceReadsAssembler;
 import edu.stanford.hivdb.sequences.AlignmentConfig;
 import edu.stanford.hivdb.sequences.SequenceAssembler;
 
+/**
+ * A virus whose data are read by a VirusDataLoader.
+ *
+ * @param <VirusT> the virus
+ */
 public abstract class DefaultVirus<VirusT extends DefaultVirus<VirusT>> implements Virus<VirusT> {
 
 	private final VirusDataLoader<VirusT> dataLoader;

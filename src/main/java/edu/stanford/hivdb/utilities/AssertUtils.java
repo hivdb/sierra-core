@@ -22,6 +22,7 @@ package edu.stanford.hivdb.utilities;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 
+/** Checks of arguments which throw an exception with a message. */
 public class AssertUtils {
 
 	/**
@@ -46,6 +47,15 @@ public class AssertUtils {
 		}
 	}
 
+	/**
+	 * Throws an exception of a class if a value is false.
+	 *
+	 * @param <T> the class of the exception
+	 * @param value the value
+	 * @param exceptionClass the class of the exception; it needs a constructor with a message
+	 * @param msg the message, a format string
+	 * @param args the arguments of the format string
+	 */
 	public static <T extends RuntimeException> void
 	isTrue(Boolean value, Class<T> exceptionClass, String msg, Object... args) {
 		if (!value) {

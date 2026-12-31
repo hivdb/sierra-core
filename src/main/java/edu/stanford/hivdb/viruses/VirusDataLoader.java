@@ -68,6 +68,11 @@ import edu.stanford.hivdb.utilities.AAUtils;
 import edu.stanford.hivdb.utilities.AssertUtils;
 import edu.stanford.hivdb.utilities.Json;
 
+/**
+ * Reads the data of a virus from its resource files.
+ *
+ * @param <T> the virus
+ */
 public abstract class VirusDataLoader<T extends Virus<T>> {
 
 	private static final Pattern NON_ASI_AA_PATTERN = Pattern.compile(
@@ -169,6 +174,11 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	private transient Map<Strain<T>, SequenceReadsAssembler<T>> seqReadsAssemblers;
 	private transient Map<Strain<T>, SequenceAssembler<T>> sequenceAssemblers;
 
+	/**
+	 * Creates the loader of a virus.
+	 *
+	 * @param virus the virus
+	 */
 	public VirusDataLoader(T virus) {
 		this.virus = virus;
 		this.mutationPattern = Pattern.compile(
@@ -409,6 +419,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	}
 
 
+	/**
+	 * Returns a strain by name.
+	 *
+	 * @param name the name
+	 * @return the strain
+	 */
 	public Strain<T> getStrain(String name) {
 		if (strains == null) {
 			initStrains();
@@ -420,6 +436,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	}
 
 
+	/**
+	 * Returns the genes of a strain.
+	 *
+	 * @param strain the strain
+	 * @return the genes
+	 */
 	public Collection<Gene<T>> getGenes(Strain<T> strain) {
 		if (genes == null) {
 			initGenes();
@@ -433,6 +455,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	}
 
 
+	/**
+	 * Returns a gene by name, such as "HIV1RT".
+	 *
+	 * @param name the name
+	 * @return the gene
+	 */
 	public Gene<T> getGene(String name) {
 		if (genes == null) {
 			initGenes();
@@ -492,6 +520,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	}
 
 
+	/**
+	 * Returns algorithms by name.
+	 *
+	 * @param algorithmNames the names
+	 * @return the algorithms
+	 */
 	public Collection<DrugResistanceAlgorithm<T>> getDrugResistAlgorithms(Collection<String> algorithmNames) {
 		if (drugResistAlgs == null) {
 			initDrugResistAlgs();
@@ -505,6 +539,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 
 
 
+	/**
+	 * Returns an algorithm by name.
+	 *
+	 * @param name the name
+	 * @return the algorithm
+	 */
 	public DrugResistanceAlgorithm<T> getDrugResistAlgorithm(String name) {
 		if (drugResistAlgs == null) {
 			initDrugResistAlgs();
@@ -516,6 +556,13 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	}
 
 
+	/**
+	 * Returns an algorithm by family and version.
+	 *
+	 * @param family the family
+	 * @param version the version
+	 * @return the algorithm
+	 */
 	public DrugResistanceAlgorithm<T> getDrugResistAlgorithm(String family, String version) {
 		if (drugResistAlgs == null) {
 			initDrugResistAlgs();
@@ -528,7 +575,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 
 	/**
 	 * Extracts gene from mutText string
-	 * @param mutText
+	 * @param mutText a mutation as text, such as "RT:M184V"
 	 * @return a Gene enum object
 	 */
 
@@ -552,7 +599,8 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	/**
 	 * Converts gene and mutText string into a Mutation object
 	 * mutText may or may not have a preceding consensus
-	 * @param gene, mutText
+	 * @param defaultGene the gene, if mutText has none
+	 * @param mutText the mutation as text
 	 * @return a Mutation object
 	 */
 
@@ -637,8 +685,8 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	 *
 	 * All duplicated mutations are removed before returning.
 	 *
-	 * @param defaultGene
-	 * @param fomattedMuts
+	 * @param defaultGene the gene of mutations without a gene
+	 * @param formattedMuts the mutations as text
 	 * @return A list of Mutation objects
 	 */
 
@@ -828,6 +876,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		}
 		return genotyper;
 	}
+/** Returns the alignment configuration. */
 
 	public AlignmentConfig<T> getAlignmentConfig() {
 		if (alignmentConfig == null) {
@@ -836,6 +885,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		}
 		return alignmentConfig;
 	}
+/** Returns the sequence reads assembler of each strain. */
 
 	public Map<Strain<T>, SequenceReadsAssembler<T>> getSeqReadsAssemblers() {
 		if (this.seqReadsAssemblers == null) {
@@ -848,6 +898,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		}
 		return this.seqReadsAssemblers;
 	}
+/** Returns the sequence assembler of each strain. */
 
 	public Map<Strain<T>, SequenceAssembler<T>> getSequenceAssemblers() {
 		if (sequenceAssemblers == null) {
@@ -859,6 +910,11 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		}
 		return sequenceAssemblers;
 	}
+/**
+ * Clears the cached drug resistance mutations, if the server allows it.
+ *
+ * @return true if the cache was cleared
+ */
 
 	public Boolean purgeCache() {
 		// check if purging cache is allowed

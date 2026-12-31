@@ -7,12 +7,20 @@ import java.util.List;
 import com.google.common.base.Strings;
 import com.google.common.collect.Lists;
 
+/**
+ * A region of an assembled sequence: a gene or an untranslated region.
+ *
+ * @param <VirusT> the virus
+ * @param <GeneSeqT> the type of a gene sequence
+ * @param <T> the type of the region
+ */
 public abstract class AssemblyRegion<
 	VirusT extends Virus<VirusT>,
 	GeneSeqT extends WithGene<VirusT>,
 	T extends AssemblyRegion<VirusT, GeneSeqT, T>
 > implements WithGene<VirusT> {
 
+	/** The kind of a region. */
 	public static enum AssemblyRegionType {
 		UNTRANS_REGION, GENE
 	}
@@ -24,6 +32,21 @@ public abstract class AssemblyRegion<
 	private final Gene<VirusT> gene;
 	private final List<Long> trim;
 
+	/**
+	 * Creates a region of a class.
+	 *
+	 * @param <VirusT> the virus
+	 * @param <GeneSeqT> the type of a gene sequence
+	 * @param <T> the type of the region
+	 * @param clazz the class of the region
+	 * @param name the name
+	 * @param type the kind of region
+	 * @param refStart the first position in the reference genome
+	 * @param refEnd the last position in the reference genome
+	 * @param gene the gene of a gene region
+	 * @param trim positions of bases to remove from a gene
+	 * @return the region
+	 */
 	public static <
 		VirusT extends Virus<VirusT>,
 		GeneSeqT extends WithGene<VirusT>,
@@ -62,6 +85,16 @@ public abstract class AssemblyRegion<
 		}
 	}
 
+	/**
+	 * Creates a region.
+	 *
+	 * @param name the name
+	 * @param type the kind of region
+	 * @param refStart the first position in the reference genome
+	 * @param refEnd the last position in the reference genome
+	 * @param gene the gene of a gene region
+	 * @param trim positions of bases to remove from a gene
+	 */
 	public AssemblyRegion(
 		final String name,
 		final AssemblyRegionType type,
@@ -86,6 +119,12 @@ public abstract class AssemblyRegion<
 	public Long getRefStart() { return refStart; }
 	public Long getRefEnd() { return refEnd; }
 
+	/**
+	 * Removes the bases at the trim positions from codons.
+	 *
+	 * @param codonList the codons of the gene
+	 * @return the codons without the trimmed bases
+	 */
 	public List<String> trimCodonList(List<String> codonList) {
 		List<Long> trim = this.trim == null ? Lists.newArrayList() : new ArrayList<>(this.trim);
 		trim.sort(Long::compare);
@@ -109,6 +148,13 @@ public abstract class AssemblyRegion<
 		return codonList;
 	}
 
+	/**
+	 * Assembles an untranslated region from its consensus.
+	 *
+	 * @param utr the untranslated region, or null
+	 * @param strictAlign keep the length of the region in the reference
+	 * @return the sequence of the region; Ns if there is none
+	 */
 	public String assemble(UntranslatedRegion utr, boolean strictAlign) {
 		if (type != AssemblyRegionType.UNTRANS_REGION) {
 			throw new RuntimeException(

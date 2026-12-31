@@ -26,8 +26,17 @@ import java.util.TreeSet;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+/** Helpers for sets. */
 public class MySetUtils {
 
+	/**
+	 * Whether an element of a set matches a predicate.
+	 *
+	 * @param <E> the type of the elements
+	 * @param unfiltered the set
+	 * @param predicate the predicate
+	 * @return true if an element matches
+	 */
 	public static <E> Boolean anyMatch(Set<E> unfiltered, Predicate<? super E> predicate) {
 		return (
 			unfiltered
@@ -36,6 +45,14 @@ public class MySetUtils {
 		);
 	}
 
+	/**
+	 * Returns the elements of a sorted set which match a predicate.
+	 *
+	 * @param <E> the type of the elements
+	 * @param unfiltered the set
+	 * @param predicate the predicate
+	 * @return a new sorted set
+	 */
 	public static <E> SortedSet<E> filter(SortedSet<E> unfiltered, Predicate<? super E> predicate) {
 		return (
 			unfiltered
@@ -45,6 +62,14 @@ public class MySetUtils {
 		);
 	}
 
+	/**
+	 * Returns the elements of a set which match a predicate.
+	 *
+	 * @param <E> the type of the elements
+	 * @param unfiltered the set
+	 * @param predicate the predicate
+	 * @return a new set
+	 */
 	public static <E> Set<E> filter(Set<E> unfiltered, Predicate<? super E> predicate) {
 		return (
 			unfiltered

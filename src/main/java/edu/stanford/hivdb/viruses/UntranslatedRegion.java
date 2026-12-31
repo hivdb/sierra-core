@@ -1,5 +1,6 @@
 package edu.stanford.hivdb.viruses;
 
+/** A region outside of the genes, with its consensus sequence. */
 public class UntranslatedRegion {
 
 	private final String name;

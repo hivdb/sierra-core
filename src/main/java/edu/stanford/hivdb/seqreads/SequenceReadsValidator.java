@@ -25,6 +25,7 @@ import java.util.List;
 import edu.stanford.hivdb.utilities.ValidationResult;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** Checks the reads of a sample, such as their coverage. */
 public interface SequenceReadsValidator<VirusT extends Virus<VirusT>> {
 
 	public List<ValidationResult> validate(SequenceReads<VirusT> seqReads, Collection<String> includeGenes);

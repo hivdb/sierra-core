@@ -43,6 +43,10 @@ import edu.stanford.hivdb.utilities.MyStringUtils;
 import edu.stanford.hivdb.utilities.ValidationLevel;
 import edu.stanford.hivdb.utilities.ValidationResult;
 
+/**
+ * Checks aligned sequences: missing genes, gaps, stop codons, unusual
+ * mutations, APOBEC mutations and frame shifts.
+ */
 public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements SequenceValidator<VirusT> {
 
 	protected DefaultSequenceValidator() {}

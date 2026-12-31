@@ -3,6 +3,7 @@ package edu.stanford.hivdb.viruses;
 import edu.stanford.hivdb.utilities.ValidationLevel;
 import edu.stanford.hivdb.utilities.ValidationMessage;
 
+/** The messages of the default validators. */
 public enum DefaultValidationMessage implements ValidationMessage {
 
 	NoGeneFound(

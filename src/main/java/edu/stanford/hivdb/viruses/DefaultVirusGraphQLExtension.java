@@ -1,5 +1,6 @@
 package edu.stanford.hivdb.viruses;
 
+/** A GraphQL extension that adds nothing. */
 public class DefaultVirusGraphQLExtension implements VirusGraphQLExtension {
 	private static DefaultVirusGraphQLExtension singleton = new DefaultVirusGraphQLExtension();
 

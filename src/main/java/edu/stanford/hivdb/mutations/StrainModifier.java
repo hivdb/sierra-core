@@ -37,11 +37,16 @@ import edu.stanford.hivdb.utilities.AssertUtils;
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * Converts positions and mutations of a gene from one strain to another, by
+ * a CIGAR string.
+ */
 public class StrainModifier {
 
 	public static final Character WILDCARD = '.';
 	public static final Pattern TRIM_WILDCARD_PATTERN = Pattern.compile("(^\\.+|\\.+$)");
 
+	/** The operations of a CIGAR string that are supported. */
 	public static enum CIGARFlag {
 		M("Match"),
 		I("Insertion"),
@@ -59,6 +64,7 @@ public class StrainModifier {
 		}
 	}
 
+	/** Where a position of the source strain goes in the target strain. */
 	public static class PosModifier {
 		private Integer targetPos;
 		private Integer size;
@@ -102,6 +108,7 @@ public class StrainModifier {
 		return targetStrain;
 	}
 
+	/** Returns the CIGAR string as a list of sizes and operations. */
 	public List<Pair<Integer, CIGARFlag>> getCIGAR() {
 		if (this.cigarList == null) {
 			List<Pair<Integer, CIGARFlag>> cigarList = new ArrayList<>();
@@ -116,6 +123,7 @@ public class StrainModifier {
 		return this.cigarList;
 	}
 
+	/** Returns where each position of the source strain goes in the target strain. */
 	public Map<Integer, PosModifier> getPosModifiers() {
 		if (this.posModifierMap == null) {
 			List<Pair<Integer, CIGARFlag>> cigarList = getCIGAR();
@@ -155,6 +163,12 @@ public class StrainModifier {
 	}
 
 	// TODO: do we really need modify alignedSites?
+	/**
+	 * Converts aligned sites to the positions of the target strain.
+	 *
+	 * @param srcAlignedSites the aligned sites of the source strain
+	 * @return the aligned sites of the target strain
+	 */
 	public List<AlignedSite> modifyAlignedSites(List<AlignedSite> srcAlignedSites) {
 		Map<Integer, PosModifier> posModifiers = getPosModifiers();
 		List<AlignedSite> targetAlignedSites = new ArrayList<>();
@@ -221,6 +235,15 @@ public class StrainModifier {
 		return targetMutations;
 	}
 
+	/**
+	 * Converts a position to the target strain.
+	 *
+	 * @param <VirusS> the virus of the source strain
+	 * @param <VirusT> the virus of the target strain
+	 * @param srcGPos the position
+	 * @param targetGene the gene of the target strain
+	 * @return the position in the target strain
+	 */
 	public <VirusS extends Virus<VirusS>, VirusT extends Virus<VirusT>>
 	GenePosition<VirusT> modifyGenePosition(
 		GenePosition<VirusS> srcGPos, Gene<VirusT> targetGene
@@ -235,6 +258,17 @@ public class StrainModifier {
 		return new GenePosition<>(targetGene, tgtPos);
 	}
 
+	/**
+	 * Converts mutations to the target strain. Insertions and deletions follow
+	 * the CIGAR string.
+	 *
+	 * @param <VirusS> the virus of the source strain
+	 * @param <VirusT> the virus of the target strain
+	 * @param srcGene the gene of the mutations
+	 * @param targetGene the gene of the target strain
+	 * @param srcMutations the mutations
+	 * @return the mutations in the target strain
+	 */
 	public <VirusS extends Virus<VirusS>, VirusT extends Virus<VirusT>>
 	MutationSet<VirusT> modifyMutationSet(
 		Gene<VirusS> srcGene, Gene<VirusT> targetGene, MutationSet<VirusS> srcMutations

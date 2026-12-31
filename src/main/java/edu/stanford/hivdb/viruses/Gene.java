@@ -40,6 +40,7 @@ import edu.stanford.hivdb.mutations.MutationType;
 import edu.stanford.hivdb.utilities.AssertUtils;
 import edu.stanford.hivdb.utilities.Json;
 
+/** A gene of a strain of a virus. */
 public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<VirusT>> {
 
 	private final String name;
@@ -57,6 +58,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 	private transient Set<MutationType<VirusT>> mutationTypeObjs;
 	private transient Set<DrugClass<VirusT>> drugClasses;
 
+	/** A position outside of the gene. */
 	public static class GenePositionOutOfBoundsException extends StringIndexOutOfBoundsException {
 		private static final long serialVersionUID = -516232082875492853L;
 
@@ -66,6 +68,14 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 	}
 
 
+	/**
+	 * Reads the genes of a virus from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the genes by name, in the order of the file
+	 */
 	public static <VirusT extends Virus<VirusT>> Map<String, Gene<VirusT>> loadJson(String raw, VirusT virusIns) {
 		Map<String, Gene<VirusT>> genes = new LinkedHashMap<>();
 		List<Gene<VirusT>> geneList = Json.loadList(raw, Gene.class);
@@ -119,6 +129,12 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		return refRanges;
 	}
 
+	/**
+	 * Returns the position in the reference genome of the first base of a codon.
+	 *
+	 * @param aaPos the position of the codon in the gene
+	 * @return the position in the reference genome
+	 */
 	public int calcAbsoluteNAPosition(Integer aaPos) {
 		int minRelNAPos0 = 0;
 		int maxRelNAPos0;
@@ -161,6 +177,12 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		return getTargetStrainGene(targetStrain);
 	}
 
+	/**
+	 * Returns this gene in another strain.
+	 *
+	 * @param targetStrain the strain
+	 * @return the gene
+	 */
 	public Gene<VirusT> getTargetStrainGene(Strain<VirusT> targetStrain) {
 		if (getStrain() == targetStrain) {
 			return this;
@@ -184,6 +206,12 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		return refSequence.length() * 3;
 	}
 
+	/**
+	 * Returns the reference amino acid at a position.
+	 *
+	 * @param pos the position
+	 * @return the amino acid
+	 */
 	public Character getRefChar(int pos) {
 		try {
 			return refSequence.charAt(pos - 1);
@@ -227,6 +255,12 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		return getTargetStrainModifier(targetStrain.getName());
 	}
 
+	/**
+	 * Returns the modifier which converts positions of this gene to another strain.
+	 *
+	 * @param targetStrainText the name of the strain
+	 * @return the modifier
+	 */
 	public StrainModifier getTargetStrainModifier(String targetStrainText) {
 		if (strainModifierMap == null) {
 			Map<String, StrainModifier> strainModifierMap = (
@@ -253,6 +287,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		);
 	}
 
+	/** Returns the drug classes of this gene. */
 	public Set<DrugClass<VirusT>> getDrugClasses() {
 		if (drugClasses == null) {
 			Strain<VirusT> strain = getStrain();
@@ -271,6 +306,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		return drugClasses;
 	}
 
+	/** Returns the mutation types of this gene. */
 	public Set<MutationType<VirusT>> getMutationTypes() {
 		if (mutationTypeObjs == null) {
 			Set<MutationType<VirusT>> mutationTypeObjs = (
@@ -283,6 +319,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		return mutationTypeObjs;
 	}
 
+	/** Returns the mutation type for mutations of no other type. */
 	public MutationType<VirusT> getOtherMutationType() {
 		for (MutationType<VirusT> mutType : getMutationTypes()) {
 			if (mutType.isOther()) {
@@ -294,6 +331,13 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		);
 	}
 
+	/**
+	 * Returns the positions of a range, limited to the gene.
+	 *
+	 * @param startPos the first position
+	 * @param endPos the last position
+	 * @return the positions
+	 */
 	public Collection<GenePosition<VirusT>> getGenePositionsBetween(int startPos, int endPos) {
 		Set<GenePosition<VirusT>> genePositions = new LinkedHashSet<>();
 		startPos = Math.max(startPos, 1);

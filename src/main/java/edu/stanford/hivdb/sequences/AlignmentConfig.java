@@ -14,11 +14,23 @@ import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * How the sequences of a virus are aligned: the method, and the settings of
+ * each fragment of the genome.
+ */
 public class AlignmentConfig<VirusT extends Virus<VirusT>> {
 
 	private final AlignmentMethod method;
 	private final Map<String, Map<String, ?>> fragmentConfig;
 
+	/**
+	 * Reads the alignment configuration from its JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the configuration
+	 */
 	public static <VirusT extends Virus<VirusT>> AlignmentConfig<VirusT> loadJson(String raw, VirusT virusIns) {
 		Map<String, ?> configMap = Json.loads(raw, new TypeToken<LinkedHashMap<String, ?>>(){});
 		AlignmentMethod method = AlignmentMethod.valueOf((String) configMap.get("method"));
@@ -93,6 +105,13 @@ public class AlignmentConfig<VirusT extends Virus<VirusT>> {
 		return method;
 	}
 
+	/**
+	 * Returns a setting of each fragment.
+	 *
+	 * @param <T> the type of the setting
+	 * @param fieldName the name of the setting
+	 * @return the setting of each fragment; null if a fragment has none
+	 */
 	@SuppressWarnings("unchecked")
 	public <T> Map<String, T> getConfigField(String fieldName) {
 		Map<String, T> resultMap = new TreeMap<>();

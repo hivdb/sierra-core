@@ -10,6 +10,14 @@ import java.util.TreeMap;
 import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.AssemblyRegion.AssemblyRegionType;
 
+/**
+ * Assembles a sequence for a strain from regions: genes and untranslated regions.
+ *
+ * @param <VirusT> the virus
+ * @param <GeneSeqT> the type of a gene sequence
+ * @param <RegionT> the type of a region
+ * @param <T> the type of the assembler
+ */
 public abstract class Assembler<
 	VirusT extends Virus<VirusT>,
 	GeneSeqT extends WithGene<VirusT>,
@@ -17,6 +25,19 @@ public abstract class Assembler<
 	T
 > {
 
+	/**
+	 * Reads the assemblers of each strain from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param <GeneSeqT> the type of a gene sequence
+	 * @param <RegionT> the type of a region
+	 * @param <T> the type of the assembler
+	 * @param myClass the class of the assembler
+	 * @param regionClass the class of a region
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the assembler of each strain
+	 */
 	public static <
 		VirusT extends Virus<VirusT>,
 		GeneSeqT extends WithGene<VirusT>,
@@ -78,6 +99,18 @@ public abstract class Assembler<
 		return results;
 	}
 
+	/**
+	 * Creates an assembler of a class.
+	 *
+	 * @param <VirusT> the virus
+	 * @param <GeneSeqT> the type of a gene sequence
+	 * @param <RegionT> the type of a region
+	 * @param <T> the type of the assembler
+	 * @param myClass the class of the assembler
+	 * @param strain the strain
+	 * @param regions the regions
+	 * @return the assembler
+	 */
 	public static <
 		VirusT extends Virus<VirusT>,
 		GeneSeqT extends WithGene<VirusT>,

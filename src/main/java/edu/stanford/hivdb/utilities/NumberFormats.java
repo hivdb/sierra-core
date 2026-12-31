@@ -20,6 +20,7 @@
 
 package edu.stanford.hivdb.utilities;
 
+/** Helpers to format numbers. */
 public class NumberFormats {
 
 	private NumberFormats() {}

@@ -29,6 +29,10 @@ import edu.stanford.hivdb.mutations.MutationsValidator;
 import edu.stanford.hivdb.utilities.ValidationLevel;
 import edu.stanford.hivdb.utilities.ValidationResult;
 
+/**
+ * Checks input mutations: stop codons, unusual mutations, frame shifts and
+ * supported genes.
+ */
 public class DefaultMutationsValidator<VirusT extends Virus<VirusT>> implements MutationsValidator<VirusT> {
 
 	@Override

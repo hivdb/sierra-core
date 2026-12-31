@@ -33,6 +33,7 @@ import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
+/** The mutation type of an amino acid at a position, for a drug class. */
 public class MutationTypePair<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
 	private final String strain;
 	private final String gene;
@@ -46,6 +47,14 @@ public class MutationTypePair<VirusT extends Virus<VirusT>> implements WithGene<
 	private transient String name;
 	private transient VirusT virusInstance;
 
+	/**
+	 * Reads the mutation types of positions from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the pairs
+	 */
 	public static <VirusT extends Virus<VirusT>> List<MutationTypePair<VirusT>> loadJson(String raw, VirusT virusIns) {
 		List<MutationTypePair<VirusT>> mutTypePairs = new ArrayList<>();
 		List<MutationTypePair<VirusT>> mutTypePairList = Json.loadList(raw, MutationTypePair.class);
@@ -114,6 +123,10 @@ public class MutationTypePair<VirusT extends Virus<VirusT>> implements WithGene<
 		return getMutObj().containsSharedAA(targetMut);
 	}
 
+	/**
+	 * Returns the name of the type, with the drug class unless the type is the
+	 * drug class itself.
+	 */
 	public String getName() {
 		if (name == null) {
 			StringBuilder typeStr = new StringBuilder();

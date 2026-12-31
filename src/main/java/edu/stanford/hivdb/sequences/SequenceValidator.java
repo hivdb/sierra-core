@@ -25,6 +25,7 @@ import java.util.List;
 import edu.stanford.hivdb.utilities.ValidationResult;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** Checks an aligned sequence, such as its quality. */
 public interface SequenceValidator<VirusT extends Virus<VirusT>> {
 
 	public List<ValidationResult> validate(AlignedSequence<VirusT> alignedSeq, Collection<String> includeGenes);

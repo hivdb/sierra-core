@@ -39,6 +39,7 @@ import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A drug class of a virus, such as NRTI. */
 public class DrugClass<VirusT extends Virus<VirusT>> implements Comparable<DrugClass<VirusT>> {
 
 	private final String name;
@@ -54,6 +55,14 @@ public class DrugClass<VirusT extends Virus<VirusT>> implements Comparable<DrugC
 	private transient Set<MutationType<VirusT>> mutationTypeObjects;
 	private transient Collection<Drug<VirusT>> allDrugs;
 
+	/**
+	 * Reads the drug classes of a virus from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the drug classes by name, in the order of the file
+	 */
 	public static <VirusT extends Virus<VirusT>> Map<String, DrugClass<VirusT>> loadJson(String raw, VirusT virusIns) {
 		Map<String, DrugClass<VirusT>> drugClasses = new LinkedHashMap<>();
 		List<DrugClass<VirusT>> dcList = Json.loadList(raw, DrugClass.class);
@@ -136,6 +145,7 @@ public class DrugClass<VirusT extends Virus<VirusT>> implements Comparable<DrugC
 		return strainObjs.contains(strain);
 	}
 
+	/** Returns the mutation types of the drug class, such as major and accessory. */
 	public Set<MutationType<VirusT>> getMutationTypes() {
 		if (mutationTypeObjects == null) {
 			Set<MutationType<VirusT>> mutationTypeObjects = (

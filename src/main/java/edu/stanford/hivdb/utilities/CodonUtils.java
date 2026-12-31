@@ -238,6 +238,12 @@ public class CodonUtils {
 		return aa;
 	}
 
+	/**
+	 * Writes amino acids as their three-letter names.
+	 *
+	 * @param aas the amino acids
+	 * @return the three-letter names joined
+	 */
 	public static String translateToTripletAA(String aas) {
 		if (aas == null || aas.isEmpty()) {
 			return "";
@@ -306,6 +312,12 @@ public class CodonUtils {
 		return maxMatchedControlString;
 	}
 
+	/**
+	 * Returns the codons of an amino acid.
+	 *
+	 * @param aa the amino acid
+	 * @return the codons
+	 */
 	public static List<String> translateAA(char aa) {
 		List<String> result = aminoAcidToCodonsMap.get("" + aa);
 		if (result == null) {

@@ -46,6 +46,10 @@ import edu.stanford.hivdb.seqreads.SequenceReadsHistogramByCodonReads.WithSequen
 import edu.stanford.hivdb.utilities.ValidationResult;
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * The reads of a sample (NGS data): the codon reads of each gene, with the
+ * cutoffs used to call mutations.
+ */
 public class SequenceReads<VirusT extends Virus<VirusT>>
 implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodonReads<VirusT> {
 
@@ -64,6 +68,20 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 	private transient List<ValidationResult> validationResults;
 	private transient Map<String, UntranslatedRegion> utrLookup;
 
+	/**
+	 * Creates the reads of a sample from a table of codon reads.
+	 *
+	 * @param <VirusT> the virus
+	 * @param name the name of the sample
+	 * @param strain the strain
+	 * @param allReads the codon reads of all positions
+	 * @param untranslatedRegions the consensus of regions outside the genes
+	 * @param maxMixtureRate the highest proportion of mixtures, from 0 to 1
+	 * @param minPrevalence the lowest prevalence of a codon, from 0 to 1
+	 * @param minCodonReads the lowest number of reads of a codon
+	 * @param minPositionReads the lowest number of reads of a position
+	 * @return the reads of the sample
+	 */
 	public static <VirusT extends Virus<VirusT>> SequenceReads<VirusT> fromCodonReadsTable(
 			final String name,
 			final Strain<VirusT> strain, List<PositionCodonReads<VirusT>> allReads,
@@ -146,6 +164,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 			.collect(Collectors.toList());
 	}
 
+	/** Returns the untranslated regions by name. */
 	public Map<String, UntranslatedRegion> getUntranslatedRegionLookup() {
 		if (utrLookup == null) {
 			utrLookup = (
@@ -157,6 +176,12 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		return utrLookup;
 	}
 
+	/**
+	 * Assembles the consensus sequence of the sample, without ambiguous bases.
+	 *
+	 * @param strictAlign put gaps where the consensus has deletions, and leave out insertions
+	 * @return the consensus sequence
+	 */
 	public String getAssembledUnambiguousConsensus(boolean strictAlign) {
 		return (
 			strain
@@ -170,6 +195,12 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		);
 	}
 
+	/**
+	 * Assembles the consensus sequence of the sample, with ambiguous bases for mixtures.
+	 *
+	 * @param strictAlign put gaps where the consensus has deletions, and leave out insertions
+	 * @return the consensus sequence
+	 */
 	public String getAssembledConsensus(boolean strictAlign) {
 		return (
 			strain
@@ -191,6 +222,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		return getAssembledConsensus(false).replaceAll("(^N+|N+$)", "");
 	}
 
+	/** Returns the number of positions with reads, in all genes. */
 	public Integer getSize() {
 		int totalSize = 0;
 		for (Gene<VirusT> gene : allGeneSequenceReads.keySet()) {
@@ -229,6 +261,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		);
 	}
 
+	/** Checks the reads (quality and coverage) of all genes. */
 	public List<ValidationResult> getValidationResults() {
 		if (validationResults == null) {
 			Virus<VirusT> virusIns = strain.getVirusInstance();
@@ -261,6 +294,12 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		return readDepthStatsDRP;
 	}
 
+	/**
+	 * Returns the reads of some genes, in the given order.
+	 *
+	 * @param genes the names of the genes
+	 * @return the reads of the genes that have reads
+	 */
 	public List<GeneSequenceReads<VirusT>> getAllGeneSequenceReads(Collection<String> genes) {
 		return Collections.unmodifiableList(
 			genes.stream()
@@ -283,6 +322,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		return new ArrayList<>(allGeneSequenceReads.keySet());
 	}
 
+	/** Returns the consensus of all genes joined, with dots for positions without reads. */
 	public String getConcatenatedSeq() {
 		if (concatenatedSeq == null) {
 			StringBuilder concatSeq = new StringBuilder();
@@ -338,6 +378,13 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 	}
 
 
+	/**
+	 * Returns the mutations with codons above the thresholds.
+	 *
+	 * @param minPrevalence the lowest proportion of a codon
+	 * @param minCodonReads the lowest number of reads of a codon
+	 * @return the mutations
+	 */
 	public MutationSet<VirusT> getMutations(final double minPrevalence, final long minCodonReads) {
 		if (!isEmpty()) {
 			return allGeneSequenceReads.values().stream()
@@ -349,6 +396,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		}
 	}
 
+	/** Returns the mutations with codons above the cutoffs of this sample. */
 	public MutationSet<VirusT> getMutations() {
 		if (mutations == null) {
 			mutations = getMutations(
@@ -367,6 +415,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		return getMutations().countIf(mut -> mut.isUnusual() && !mut.isUnsequenced());
 	}
 
+	/** Returns the subtype of the consensus sequence. */
 	public GenotypeResult<VirusT> getSubtypeResult() {
 		if (!isEmpty() && subtypeResult == null) {
 			// TODO: this will break if there are multiple strains

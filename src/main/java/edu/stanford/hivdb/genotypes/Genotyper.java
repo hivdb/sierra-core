@@ -40,6 +40,7 @@ import edu.stanford.hivdb.mutations.StrainModifier;
 import edu.stanford.hivdb.utilities.CodonUtils;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** Compares sequences with the genotype references of a virus. */
 public class Genotyper<VirusT extends Virus<VirusT>> {
 
 	private static final Pattern LEFT_SKIP_N = Pattern.compile("^(N*)");
@@ -155,6 +156,11 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		}
 	}
 
+	/**
+	 * Prepares the genotype references of a virus for comparison.
+	 *
+	 * @param virusIns the virus
+	 */
 	public Genotyper(VirusT virusIns) {
 		virusInstance = virusIns;
 
@@ -288,6 +294,14 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		return discordanceListPerRef;
 	}
 
+	/**
+	 * Compares a sequence with all genotype references. Leading and trailing Ns
+	 * are not compared.
+	 *
+	 * @param sequence the sequence, aligned to the reference genome
+	 * @param firstNA the position of the first base of the sequence
+	 * @return the results
+	 */
 	public GenotypeResult<VirusT> compareAll(String sequence, int firstNA) {
 		int lastNA = firstNA + sequence.length() - 1;
 

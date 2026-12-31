@@ -31,6 +31,7 @@ import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
+/** A mutation at one position of a gene. */
 public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutation<VirusT>>, Cloneable, WithGene<VirusT> {
 
 	/**
@@ -51,10 +52,10 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	/**
 	 * Compare two mutations by gene, position and aas.
 	 *
-	 * @param <VirusT>
-	 * @param mutA
-	 * @param mutB
-	 * @return int
+	 * @param <VirusT> the virus
+	 * @param mutA a mutation
+	 * @param mutB another mutation
+	 * @return a negative number, zero or a positive number, as in Comparable
 	 */
 	public static <VirusT extends Virus<VirusT>> int compare(Mutation<VirusT> mutA, Mutation<VirusT> mutB) {
 		return mutA.compareTo(mutB);
@@ -349,7 +350,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	/**
 	 * Checks if the mutation is considered unusual
 	 *
-	 * @param aaPcnts
+	 * @param aaPcnts the prevalence of amino acids to judge by
 	 * @return true if the mutation is considered unusual
 	 */
 	public boolean isUnusual(AminoAcidPercents<VirusT> aaPcnts);
@@ -357,8 +358,8 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	/**
 	 * Checks if the mutation is considered unusual
 	 *
-	 * @param treatment
-	 * @param subtype
+	 * @param treatment the treatment of the patients of the prevalence data, such as "art"
+	 * @param subtype the subtype of the prevalence data, such as "all"
 	 * @return true if the mutation is considered unusual
 	 */
 	public boolean isUnusual(String treatment, String subtype);

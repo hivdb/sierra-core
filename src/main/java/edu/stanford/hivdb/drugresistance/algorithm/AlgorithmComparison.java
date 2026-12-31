@@ -32,6 +32,7 @@ import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.mutations.MutationSet;
 
+/** Runs several algorithms on the same mutations, to compare their results. */
 public class AlgorithmComparison<VirusT extends Virus<VirusT>> {
 
 	protected static <VirusT extends Virus<VirusT>> List<GeneDR<VirusT>> calcGeneDRFromAlgorithms(
@@ -51,6 +52,12 @@ public class AlgorithmComparison<VirusT extends Virus<VirusT>> {
 
 	public List<ASIDrugSusc<VirusT>> getComparisonResults() { return comparisonResults; }
 
+	/**
+	 * Runs the algorithms on each gene of the mutations.
+	 *
+	 * @param allMutations the mutations
+	 * @param algorithms the algorithms
+	 */
 	public AlgorithmComparison (
 		MutationSet<VirusT> allMutations,
 		Collection<DrugResistanceAlgorithm<VirusT>> algorithms

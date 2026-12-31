@@ -31,6 +31,7 @@ import org.apache.commons.lang3.builder.HashCodeBuilder;
 import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A drug of a virus. */
 public class Drug<VirusT extends Virus<VirusT>> implements Comparable<Drug<VirusT>> {
 
 	private final String name;
@@ -41,6 +42,14 @@ public class Drug<VirusT extends Virus<VirusT>> implements Comparable<Drug<Virus
 
 	private transient VirusT virusInstance;
 
+	/**
+	 * Reads the drugs of a virus from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the drugs by name
+	 */
 	public static <VirusT extends Virus<VirusT>> Map<String, Drug<VirusT>> loadJson(String raw, VirusT virusIns) {
 		Map<String, Drug<VirusT>> drugMap = new TreeMap<>();
 		List<Drug<VirusT>> drugs = Json.loadList(raw, Drug.class);
@@ -100,6 +109,7 @@ public class Drug<VirusT extends Virus<VirusT>> implements Comparable<Drug<Virus
 		return fullName;
 	}
 
+	/** Returns the other names of the drug; empty if it has none. */
 	public List<String> getSynonyms() {
 		if (synonyms == null) {
 			return Collections.emptyList();

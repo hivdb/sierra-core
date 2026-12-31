@@ -39,6 +39,7 @@ import edu.stanford.hivdb.viruses.Virus;
  */
 public class MultiCodonsMutation<VirusT extends Virus<VirusT>> extends AAMutation<VirusT> {
 
+	/** The number of reads of one amino acid. */
 	public static class AAReads {
 		private final Character aminoAcid;
 		private final Long numReads;
@@ -88,6 +89,16 @@ public class MultiCodonsMutation<VirusT extends Virus<VirusT>> extends AAMutatio
 		return aaCharReadsMap;
 	}
 
+	/**
+	 * Creates the mutation of a position from its codon reads. Codons below the
+	 * thresholds are left out.
+	 *
+	 * @param <VirusT> the virus
+	 * @param posCodonReads the reads of the position
+	 * @param minPrevalence the lowest proportion of a codon
+	 * @param minCodonReads the lowest number of reads of a codon
+	 * @return the mutation; an unsequenced mutation if no codon passes
+	 */
 	public static <VirusT extends Virus<VirusT>> MultiCodonsMutation<VirusT> fromPositionCodonReads(
 		PositionCodonReads<VirusT> posCodonReads, double minPrevalence, long minCodonReads
 	) {

@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/** Where a position of the gene was found in the input sequence. */
 public class AlignedSite {
 	private final int posAA;
 	private final List<Integer> posNAs;
@@ -65,6 +66,10 @@ public class AlignedSite {
 		);
 	}
 
+	/**
+	 * Returns the position of the last base of the codon in the input sequence,
+	 * if any base was aligned.
+	 */
 	public Optional<Integer> getLastPosNA() {
 		List<Integer> nonNulls = (
 			posNAs

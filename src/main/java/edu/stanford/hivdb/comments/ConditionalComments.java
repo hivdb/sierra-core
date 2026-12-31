@@ -40,6 +40,7 @@ import edu.stanford.hivdb.mutations.GenePosition;
 import edu.stanford.hivdb.mutations.Mutation;
 import edu.stanford.hivdb.utilities.Json;
 
+/** The conditional comments of a virus, looked up by mutation. */
 public class ConditionalComments<VirusT extends Virus<VirusT>> {
 
 	private final Map<String, ConditionalComment<VirusT>> condCommentMap;
@@ -48,6 +49,12 @@ public class ConditionalComments<VirusT extends Virus<VirusT>> {
 
 	private static final String WILDCARD_REGEX = "\\$listMutsIn\\{.+?\\}";
 
+	/**
+	 * Reads the conditional comments from their JSON file.
+	 *
+	 * @param jsonRaw the content of the JSON file
+	 * @param virusIns the virus of the comments
+	 */
 	@SuppressWarnings("unchecked")
 	public ConditionalComments(String jsonRaw, VirusT virusIns) {
 		List<Map<String, Object>> condCommentMaps = Json.loads(jsonRaw, new TypeToken<List<Map<String, Object>>>() {});
@@ -106,6 +113,12 @@ public class ConditionalComments<VirusT extends Virus<VirusT>> {
 		);
 	}
 
+	/**
+	 * Returns the comments which a mutation triggers.
+	 *
+	 * @param mutation the mutation
+	 * @return the comments; empty if the mutation triggers none
+	 */
 	public List<BoundComment<VirusT>> getComments(Mutation<VirusT> mutation) {
 		GenePosition<VirusT> genePos = mutation.getGenePosition();
 		List<BoundComment<VirusT>> comments = new ArrayList<>();

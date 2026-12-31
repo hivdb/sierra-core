@@ -34,6 +34,7 @@ import edu.stanford.hivdb.mutations.MutationSet;
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** The alignment of a gene sequence and its reference, as lines of text for display. */
 public class PrettyPairwise<VirusT extends Virus<VirusT>> {
 
 	private List<String> positionLine = new ArrayList<>();
@@ -48,6 +49,15 @@ public class PrettyPairwise<VirusT extends Virus<VirusT>> {
 	public List<String> getMutationLine() { return mutationLine; }
 
 
+	/**
+	 * Lines up the positions, reference amino acids, aligned bases and mutations.
+	 *
+	 * @param gene the gene
+	 * @param alignedNAs the aligned bases
+	 * @param firstAA the first aligned position
+	 * @param mutations the mutations
+	 * @param frameShifts the frame shifts
+	 */
 	public PrettyPairwise(
 			final Gene<VirusT> gene, final String alignedNAs, final int firstAA,
 			final MutationSet<VirusT> mutations, Collection<FrameShift<VirusT>> frameShifts) {

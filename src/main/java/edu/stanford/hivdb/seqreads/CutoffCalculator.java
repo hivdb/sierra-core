@@ -33,11 +33,16 @@ import edu.stanford.hivdb.mutations.GenePosition;
 import edu.stanford.hivdb.mutations.PositionCodonReads;
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * Finds the cutoffs of sequence reads: the lowest prevalence of a codon that
+ * is counted, so that the mixture rate stays below its limit.
+ */
 public class CutoffCalculator<VirusT extends Virus<VirusT>> {
 
 	public static final Double minKeyPointMixtureRateFoldDiff = 1.1;
 	public static final Double minKeyPointMinPrevalenceRateFoldDiff = 1.1;
 
+	/** A possible cutoff, with the mixture rate it gives. */
 	public static class CutoffKeyPoint {
 		private final Double mixtureRate;
 		private final Double minPrevalence;
@@ -201,6 +206,15 @@ public class CutoffCalculator<VirusT extends Virus<VirusT>> {
 		return Collections.unmodifiableList(cutoffKeyPoints);
 	}
 
+	/**
+	 * Calculates the cutoffs. Values outside their range are replaced by defaults.
+	 *
+	 * @param allReads the codon reads of all positions
+	 * @param maxMixtureRate the highest proportion of mixtures, from 0 to 1
+	 * @param minPrevalence the lowest prevalence of a codon, from 0 to 1
+	 * @param minCodonReads the lowest number of reads of a codon
+	 * @param minPositionReads the lowest number of reads of a position
+	 */
 	public CutoffCalculator(
 		List<PositionCodonReads<VirusT>> allReads,
 		Double maxMixtureRate,

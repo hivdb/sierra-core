@@ -29,6 +29,7 @@ import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
+/** The number of reads of one codon at a position. */
 public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
 	private final String codon;
 	private final long reads;
@@ -47,6 +48,15 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 		return codon.replaceAll("[ ,:;]", "");
 	}
 
+	/**
+	 * Creates the reads of a codon. Spaces and separators in the codon are removed.
+	 *
+	 * @param gene the gene
+	 * @param position the position
+	 * @param codon the codon
+	 * @param reads the number of reads of the codon
+	 * @param totalReads the number of reads at the position
+	 */
 	public CodonReads(
 		final Gene<VirusT> gene, final int position,
 		final String codon, final long reads, final long totalReads
@@ -93,6 +103,10 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 		return !codon.matches("^[ACGT-]*$");
 	}
 
+	/**
+	 * Returns the amino acid of the codon: 'X' for an ambiguous codon, '_' for an
+	 * insertion and '-' for a deletion.
+	 */
 	public Character getAminoAcid() {
 		if (aminoAcid == null) {
 			if (isAmbiguous()) {
@@ -132,6 +146,7 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 		return this.proportion;
 	}
 
+	/** Returns how often the codon is found at this position in the main strain. */
 	public Double getCodonPercent() {
 		if (this.codonPcnt == null) {
 			Double codonPcntNumber;
@@ -164,6 +179,7 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 		return this.codonPcnt;
 	}
 
+	/** Returns how often the amino acid is found at this position in the main strain. */
 	public Double getAAPercent() {
 		if (aaPcnt == null) {
 			AminoAcidPercent<?> aaPcntObj = (

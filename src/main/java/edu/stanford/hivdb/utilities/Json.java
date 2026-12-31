@@ -29,6 +29,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 
+/** Reads and writes JSON with Gson. */
 public class Json {
 
 	private static final Gson gson;
@@ -62,7 +63,7 @@ public class Json {
 	}
 
 	/**
-	 * Loads a list of generic objects, such as `Gene<VirusT>`. Gson doesn't
+	 * Loads a list of generic objects, such as {@code Gene<VirusT>}. Gson doesn't
 	 * accept a TypeToken which contains a type variable.
 	 */
 	public static <T> List<T> loadList(String json, Class<? super T> itemType) {

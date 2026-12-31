@@ -20,6 +20,11 @@
 
 package edu.stanford.hivdb.viruses;
 
+/**
+ * Objects which belong to a gene.
+ *
+ * @param <VirusT> the virus
+ */
 public interface WithGene<VirusT extends Virus<VirusT>> {
 
 	public default Strain<VirusT> getStrain() {

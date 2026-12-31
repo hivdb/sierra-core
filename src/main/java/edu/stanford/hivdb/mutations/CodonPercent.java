@@ -26,6 +26,7 @@ import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
+/** How often a codon is found at a position. */
 public class CodonPercent<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
 	private final Gene<VirusT> gene;
 	private final Integer position;

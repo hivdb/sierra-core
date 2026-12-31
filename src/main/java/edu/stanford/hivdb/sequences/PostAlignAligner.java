@@ -155,8 +155,8 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 	/**
 	 * Uses PostAlign to align HIV sequences.
 	 *
-	 * @param sequences
-	 * @return
+	 * @param sequences the sequences
+	 * @return the output of PostAlign for each fragment
 	 */
 	protected Map<String, List<Map<String, ?>>> execute(Collection<Sequence> sequences) {
 		Map<String, CompletableFuture<List<Map<String, ?>>>> futures = new TreeMap<>();
@@ -274,9 +274,10 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 
 
 	/**
-	 * Process the JSON output of NucAmino
+	 * Process the JSON output of PostAlign
+	 * @param strain - the strain of the reference
 	 * @param sequences - input unaligned sequences
-	 * @param jsonString - string output of NucAmino
+	 * @param jsonObjs - output of PostAlign for each fragment
 	 * @param errors - map of failed sequences and the errors
 	 * @return list of AlignedSequence for all input sequences
 	 */

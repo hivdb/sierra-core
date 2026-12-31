@@ -44,6 +44,7 @@ import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A mutation at one position of a gene, given by its amino acids. */
 public class AAMutation<VirusT extends Virus<VirusT>> implements Mutation<VirusT> {
 
 	private transient AminoAcidPercents<VirusT> mainAAPcnts;
@@ -68,6 +69,12 @@ public class AAMutation<VirusT extends Virus<VirusT>> implements Mutation<VirusT
 	protected transient DrugClass<VirusT> sdrmDrugClass;
 	protected transient DrugClass<VirusT> tsmDrugClass;
 
+	/**
+	 * Replaces the other symbols of insertions and deletions with '_' and '-'.
+	 *
+	 * @param aaChars amino acids
+	 * @return the amino acids with normalized symbols, or null
+	 */
 	public static Set<Character> normalizeAAChars(Set<Character> aaChars) {
 		if (aaChars == null) { return null; }
 		aaChars = new TreeSet<>(aaChars);
@@ -105,6 +112,14 @@ public class AAMutation<VirusT extends Virus<VirusT>> implements Mutation<VirusT
 		this(gene, position, aaChars, DEFAULT_MAX_DISPLAY_AAS);
 	}
 
+	/**
+	 * Creates a mutation.
+	 *
+	 * @param gene the gene
+	 * @param position the position in the gene
+	 * @param aaChars the amino acids
+	 * @param maxDisplayAAs show "X" if there are more amino acids than this
+	 */
 	public AAMutation(Gene<VirusT> gene, int position, Set<Character> aaChars, int maxDisplayAAs) {
 		if (position > gene.getAASize()) {
 			throw new IllegalArgumentException(String.format(

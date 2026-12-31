@@ -17,10 +17,12 @@ import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** Aligns sequences to the reference of a virus. */
 public interface Aligner<VirusT extends Virus<VirusT>> {
 
 	public static final Map<String, Aligner<?>> singletons = new HashMap<>();
 
+	/** A sequence which could not be aligned. */
 	public static class MisAlignedException extends IllegalArgumentException {
 		/**
 		 *
@@ -37,6 +39,14 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 	}
 
 
+	/**
+	 * Returns the aligner of a virus, as set in its alignment configuration.
+	 *
+	 * @param <AlignerT> the type of the aligner
+	 * @param <VirusT> the virus
+	 * @param virusIns the virus
+	 * @return the aligner
+	 */
 	@SuppressWarnings("unchecked")
 	public static <AlignerT extends Aligner<VirusT>, VirusT extends Virus<VirusT>> AlignerT getInstance(VirusT virusIns) {
 		String className = virusIns.getClass().getName();
@@ -125,12 +135,12 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 	}
 
 	/**
-	 * Command parallel align implementation.
+	 * Aligns sequences with the external program, in parallel.
 	 *
-	 * @param sequences
-	 * @param reversingSequence
-	 * @param errors
-	 * @return
+	 * @param sequences the sequences
+	 * @param reversingSequence whether the sequences are reverse complements
+	 * @param errors receives the error messages of each sequence and strain
+	 * @return the aligned sequences
 	 */
 	public Map<Sequence, AlignedSequence<VirusT>> commandParallelAlign(
 		List<Sequence> sequences,
@@ -138,6 +148,16 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 		Map<Sequence, Map<Strain<VirusT>, StringBuilder>> errors
 	);
 
+	/**
+	 * Creates an aligned gene from the report of the aligner.
+	 *
+	 * @param sequence the input sequence
+	 * @param gene the gene
+	 * @param report the report of the aligner for the gene
+	 * @param minMatchPcnt the lowest percent of identity to the reference
+	 * @param minNumOfSites the lowest number of aligned positions
+	 * @return the aligned gene
+	 */
 	public default AlignedGeneSeq<VirusT> geneSeqFromReport(
 		Sequence sequence,
 		Gene<VirusT> gene,
@@ -262,12 +282,12 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 	/**
 	 * Remove only deletion/NNNs from the beginning and the end of alignment
 	 *
-	 * @param sequence
-	 * @param firstAA
-	 * @param lastAA
-	 * @param mutations
-	 * @param frameShifts
-	 * @return
+	 * @param sequence the sequence
+	 * @param firstAA the first aligned position
+	 * @param lastAA the last aligned position
+	 * @param mutations the mutations
+	 * @param frameShifts the frame shifts
+	 * @return the number of positions to trim at the start and at the end
 	 */
 	public default int[] trimGaps(
 		Sequence sequence,
@@ -307,6 +327,14 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 		return new int[]{trimLeft, trimRight};
 	}
 
+	/**
+	 * Keeps the better alignment of each sequence: the one with more aligned
+	 * bases.
+	 *
+	 * @param newAlignments new alignments
+	 * @param knownAlignments the alignments so far; changed by this method
+	 * @return the better alignment of each sequence
+	 */
 	public default Map<Sequence, AlignedSequence<VirusT>> selectBestAlignments(
 		List<AlignedSequence<VirusT>> newAlignments,
 		Map<Sequence, AlignedSequence<VirusT>> knownAlignments

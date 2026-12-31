@@ -23,6 +23,7 @@ package edu.stanford.hivdb.comments;
 import edu.stanford.hivdb.mutations.MutationType;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** Types of comments; the names follow the mutation types and the drug classes. */
 public enum CommentType {
 	// TODO: change this enum to class; the enum elements should be decided by virus
 	Major, Accessory, NRTI, NNRTI, Uncertain, Other, Dosage;

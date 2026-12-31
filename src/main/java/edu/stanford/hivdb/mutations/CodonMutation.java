@@ -30,6 +30,7 @@ import edu.stanford.hivdb.utilities.CodonUtils;
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A mutation given by its codon (triplet) and amino acids. */
 public class CodonMutation<VirusT extends Virus<VirusT>> extends AAMutation<VirusT> {
 
 	private final String aas;
@@ -44,6 +45,15 @@ public class CodonMutation<VirusT extends Virus<VirusT>> extends AAMutation<Viru
 		return aas.toCharArray();
 	}
 
+	/**
+	 * Converts a mutation in the output of the aligner.
+	 *
+	 * @param <VirusT> the virus
+	 * @param gene the gene
+	 * @param aaStart the position of the first amino acid of the gene in the output
+	 * @param mut the mutation in the output
+	 * @return the mutation
+	 */
 	public static <VirusT extends Virus<VirusT>> CodonMutation<VirusT> fromNucAminoMutation(Gene<VirusT> gene, int aaStart, Map<?, ?> mut) {
 		int pos = ((Double) mut.get("Position")).intValue() - aaStart + 1;
 

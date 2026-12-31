@@ -36,6 +36,7 @@ import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
 
+/** The reads of all codons at one position. */
 public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
 
 	private final Gene<VirusT> gene;
@@ -43,6 +44,14 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 	private final long totalReads;
 	private final Map<String, Long> allCodonReads;
 
+	/**
+	 * Creates the reads of a position. Spaces and separators in the codons are removed.
+	 *
+	 * @param gene the gene
+	 * @param position the position
+	 * @param totalReads the number of reads at the position
+	 * @param allCodonReads the number of reads of each codon
+	 */
 	public PositionCodonReads(
 		final Gene<VirusT> gene,
 		final int position,
@@ -78,6 +87,14 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 	public List<CodonReads<VirusT>> getCodonReads() {
 		return getCodonReads(false, 2., -1.);
 	}
+	/**
+	 * Returns the reads of the codons which are not ambiguous.
+	 *
+	 * @param mutationOnly leave out the codons of the reference amino acid
+	 * @param maxProportion leave out codons with a higher proportion
+	 * @param minProportion leave out codons with a lower proportion
+	 * @return the codon reads
+	 */
 	public List<CodonReads<VirusT>> getCodonReads(
 		boolean mutationOnly,
 		double maxProportion,
@@ -101,6 +118,13 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 		);
 	}
 
+	/**
+	 * Returns the reads of the codons which pass both thresholds.
+	 *
+	 * @param minPrevalence the lowest proportion of a codon
+	 * @param minCodonReads the lowest number of reads of a codon
+	 * @return the codon reads
+	 */
 	public List<CodonReads<VirusT>> getCodonReadsUsingThreshold(
 		double minPrevalence, long minCodonReads
 	) {
@@ -113,6 +137,13 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 
 	}
 
+	/**
+	 * Returns the proportion of each codon which passes both thresholds.
+	 *
+	 * @param minPrevalence the lowest proportion of a codon
+	 * @param minCodonReads the lowest number of reads of a codon
+	 * @return the proportion of each codon
+	 */
 	public Map<String, Double> getCodonWithPrevalence(double minPrevalence, long minCodonReads) {
 		return (
 			getCodonReadsUsingThreshold(minPrevalence, minCodonReads)
@@ -129,6 +160,13 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 		return (getCodonConsensusWithIns(codonReads) + "---").substring(0, 3);
 	}
 
+	/**
+	 * Merges codons into one codon with ambiguous bases, keeping insertions.
+	 *
+	 * @param <VirusT> the virus
+	 * @param codonReads the codons
+	 * @return the merged codon, or "NNN" if there are none
+	 */
 	public static <VirusT extends Virus<VirusT>> String getCodonConsensusWithIns(List<CodonReads<VirusT>> codonReads) {
 		List<String> codons = (
 			codonReads
@@ -155,6 +193,13 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 		return (getMajorCodonWithIns(codonReads) + "---").substring(0, 3);
 	}
 
+	/**
+	 * Returns the codon with the most reads, keeping insertions.
+	 *
+	 * @param <VirusT> the virus
+	 * @param codonReads the codons
+	 * @return the codon, or "NNN" if there are none
+	 */
 	public static <VirusT extends Virus<VirusT>> String getMajorCodonWithIns(List<CodonReads<VirusT>> codonReads) {
 		if (codonReads.isEmpty()) {
 			// do not raise error

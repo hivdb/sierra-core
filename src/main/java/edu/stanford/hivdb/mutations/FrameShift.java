@@ -32,7 +32,12 @@ import edu.stanford.hivdb.viruses.WithGene;
 
 import org.apache.commons.lang3.builder.EqualsBuilder;
 
+/**
+ * A frame shift in a gene: an insertion or deletion whose size is not a
+ * multiple of three.
+ */
 public class FrameShift<VirusT extends Virus<VirusT>> implements Comparable<FrameShift<VirusT>>, WithGene<VirusT> {
+	/** Insertion or deletion. */
 	public static enum Type {INSERTION, DELETION}
 	private Gene<VirusT> gene;
 	private int position;
@@ -40,6 +45,13 @@ public class FrameShift<VirusT extends Virus<VirusT>> implements Comparable<Fram
 	private String nas;
 	private Type type;
 
+	/**
+	 * Joins frame shifts as text, or returns "None".
+	 *
+	 * @param <VirusT> the virus
+	 * @param frameShifts the frame shifts
+	 * @return the text
+	 */
 	public static <VirusT extends Virus<VirusT>> String joinFrameShifts(List<FrameShift<VirusT>> frameShifts) {
 		StringBuilder output = new StringBuilder();
 		if (frameShifts.size() == 0) {
@@ -75,6 +87,7 @@ public class FrameShift<VirusT extends Virus<VirusT>> implements Comparable<Fram
 	}
 
 
+	/** Describes the frame shift, such as "10ins2bp_AC" or "10del2bp". */
 	public String getHumanFormat() {
 		String output;
 		if (getType() == Type.INSERTION) {
@@ -97,6 +110,15 @@ public class FrameShift<VirusT extends Virus<VirusT>> implements Comparable<Fram
 		return new FrameShift<>(gene, aaPosition, size, nas, Type.INSERTION);
 	}
 
+	/**
+	 * Converts a frame shift in the output of the aligner.
+	 *
+	 * @param <VirusT> the virus
+	 * @param gene the gene
+	 * @param aaStart the position of the first amino acid of the gene in the output
+	 * @param fs the frame shift in the output
+	 * @return the frame shift
+	 */
 	public static <VirusT extends Virus<VirusT>> FrameShift<VirusT> fromNucAminoFrameShift(Gene<VirusT> gene, int aaStart, Map<?, ?> fs) {
 		return new FrameShift<>(
 			gene,

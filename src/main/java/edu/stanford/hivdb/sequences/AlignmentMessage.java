@@ -2,8 +2,10 @@ package edu.stanford.hivdb.sequences;
 
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
+/** A message of the aligner about a sequence. */
 public class AlignmentMessage implements Comparable<AlignmentMessage> {
 
+	/** How serious a message is. */
 	public enum AlignmentMessageLevel {
 		INFO,
 		WARNING,

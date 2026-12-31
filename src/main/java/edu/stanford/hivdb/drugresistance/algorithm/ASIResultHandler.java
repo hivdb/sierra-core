@@ -58,21 +58,33 @@ import edu.stanford.hivdb.mutations.StrainModifier;
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** Converts the results of the ASI interpreter to drug susceptibilities. */
 public class ASIResultHandler {
 
 	/**
-	 * Convert an ASI EvaluatedDrug to Drug<VirusT>
+	 * Returns the drug of a result of the ASI interpreter.
 	 *
-	 * @param <T>
-	 * @param virusIns
-	 * @param evalDrug
-	 * @return
+	 * @param <T> the virus
+	 * @param virusIns the virus
+	 * @param evalDrug the result of the ASI interpreter for one drug
+	 * @return the drug
 	 */
 	public static final <T extends Virus<T>> Drug<T> convertDrug(T virusIns, EvaluatedDrug evalDrug) {
 		String drugName = evalDrug.getDrug().toString();
 		return virusIns.getDrug(drugName);
 	}
 
+	/**
+	 * Converts the result of the ASI interpreter for one drug. Mutations are
+	 * converted from the strain of the algorithm to the target strain.
+	 *
+	 * @param <T> the virus
+	 * @param virusIns the virus
+	 * @param targetGene the gene of the result
+	 * @param evalDrug the result of the ASI interpreter
+	 * @param algorithm the algorithm
+	 * @return the drug susceptibility
+	 */
 	public static final <T extends Virus<T>> ASIDrugSusc<T> extractDrugSusc(
 		T virusIns,
 		Gene<T> targetGene,
@@ -187,6 +199,16 @@ public class ASIResultHandler {
 		);
 	}
 
+	/**
+	 * Runs an algorithm on the mutations of a gene. The mutations are converted
+	 * to the main strain of the gene first.
+	 *
+	 * @param <T> the virus
+	 * @param srcGene the gene of the mutations
+	 * @param mutations the mutations
+	 * @param algorithm the algorithm
+	 * @return the result of the ASI interpreter, or null if the algorithm has no rules for the gene
+	 */
 	public static final <T extends Virus<T>> EvaluatedGene evalutateGeneMutations(
 		Gene<T> srcGene,
 		MutationSet<T> mutations,
@@ -222,6 +244,15 @@ public class ASIResultHandler {
 		}
 	}
 
+	/**
+	 * Converts the results of the ASI interpreter for all drugs of a gene.
+	 *
+	 * @param <T> the virus
+	 * @param targetGene the gene
+	 * @param evaluatedGene the result of the ASI interpreter, or null
+	 * @param algorithm the algorithm
+	 * @return the drug susceptibilities; empty if there is no result
+	 */
 	public static final <T extends Virus<T>> SortedSet<ASIDrugSusc<T>> extractDrugSuscs(
 		Gene<T> targetGene, EvaluatedGene evaluatedGene, DrugResistanceAlgorithm<T> algorithm
 	) {

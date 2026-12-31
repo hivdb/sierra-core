@@ -42,6 +42,7 @@ import net.sf.jfasta.impl.FASTAElementIterator;
 import net.sf.jfasta.impl.FASTAFileReaderImpl;
 import net.sf.jfasta.impl.FASTAFileWriter;
 
+/** Reads and writes FASTA, and fetches sequences from GenBank. */
 public class FastaUtils {
 
 	private static transient double fetchGenbankLastRun = -1;
@@ -59,8 +60,8 @@ public class FastaUtils {
 	 * at the beginning of the file (or string). Note this method removes
 	 * all comments following the first one.
 	 *
-	 * @param stream
-	 * @return InputStream
+	 * @param stream the FASTA content
+	 * @return the FASTA content without the extra comments
 	 */
 	private static InputStream cleanup(final InputStream stream) {
 		final BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
@@ -167,6 +168,13 @@ public class FastaUtils {
 		return readStream(stream);
 	}
 
+	/**
+	 * Writes sequences as FASTA.
+	 *
+	 * @param sequences the sequences
+	 * @param stream where to write
+	 * @param useSHA512Name use the SHA-512 of each sequence as its name
+	 */
 	public static void writeStream(Collection<Sequence> sequences, OutputStream stream, boolean useSHA512Name) {
 		try (
 			FASTAFileWriter writer = new FASTAFileWriter(stream);
@@ -186,6 +194,13 @@ public class FastaUtils {
 		writeStream(sequences, stream, false);
 	}
 
+	/**
+	 * Writes sequences to a FASTA file.
+	 *
+	 * @param sequences the sequences
+	 * @param filePath the path of the file
+	 * @param useSHA512Name use the SHA-512 of each sequence as its name
+	 */
 	public static void writeFile(Collection<Sequence> sequences, String filePath, boolean useSHA512Name) {
 		File out = new File(filePath);
 		try (

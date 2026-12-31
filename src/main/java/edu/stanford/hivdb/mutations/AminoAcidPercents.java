@@ -148,6 +148,13 @@ public class AminoAcidPercents<VirusT extends Virus<VirusT>> {
 		return get(new GenePosition<>(gene, pos), aa);
 	}
 
+	/**
+	 * Returns how often an amino acid is found at a position.
+	 *
+	 * @param genePos the position
+	 * @param aa the amino acid
+	 * @return the prevalence, or null if the position has no data
+	 */
 	public AminoAcidPercent<VirusT> get(GenePosition<VirusT> genePos, char aa) {
 		Map<Character, AminoAcidPercent<VirusT>> posAAPcnts = aminoAcidPcntMap
 			.getOrDefault(genePos, Collections.emptyMap());
@@ -195,12 +202,12 @@ public class AminoAcidPercents<VirusT extends Virus<VirusT>> {
 	}
 
 	/**
-	 * Finds unusual AAs from given AAs
+	 * Finds the unusual amino acids among some amino acids.
 	 *
-	 * @param gene
-	 * @param pos
-	 * @param aas
-	 * @return Set
+	 * @param gene the gene
+	 * @param pos the position
+	 * @param aas the amino acids
+	 * @return the unusual ones
 	 */
 	public Set<Character> getUnusualAAs(Gene<VirusT> gene, int pos, Collection<Character> aas) {
 		GenePosition<VirusT> gpos = new GenePosition<VirusT>(gene, pos);

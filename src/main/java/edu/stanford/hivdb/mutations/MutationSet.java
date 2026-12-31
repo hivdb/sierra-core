@@ -45,6 +45,10 @@ import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * A sorted set of mutations which cannot be changed. A position has at most
+ * one mutation; mutations at the same position are merged.
+ */
 public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<VirusT>> implements Comparable<MutationSet<VirusT>> {
 
 	private static final String MESSAGE_ON_WRITE =
@@ -60,6 +64,14 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		return loadJsonMap(muts, getGene);
 	}
 
+	/**
+	 * Creates mutations from JSON objects with gene, position and amino acids.
+	 *
+	 * @param <VirusT> the virus
+	 * @param muts the JSON objects
+	 * @param getGene finds a gene by its name
+	 * @return the mutations
+	 */
 	public static <VirusT extends Virus<VirusT>> MutationSet<VirusT> loadJsonMap(
 		List<Map<String, ?>> muts, Function<String, Gene<VirusT>> getGene
 	) {
@@ -100,6 +112,15 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		);
 	}
 
+	/**
+	 * Parses mutations separated by commas, spaces, plus signs or semicolons,
+	 * such as "RT:M184V, K65R".
+	 *
+	 * @param <VirusT> the virus
+	 * @param defaultGene the gene of mutations without a gene
+	 * @param formattedMuts the text, or null
+	 * @return the mutations
+	 */
 	public static <VirusT extends Virus<VirusT>> MutationSet<VirusT> parseString(
 			Gene<VirusT> defaultGene,
 			String formattedMuts
@@ -159,6 +180,15 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		);
 	}
 
+	/**
+	 * Parses mutations with a parser.
+	 *
+	 * @param <VirusT> the virus
+	 * @param defaultGene the gene of mutations without a gene
+	 * @param formattedMuts the mutations as text
+	 * @param mutationParser the parser; null to use the default parser of the virus
+	 * @return the mutations
+	 */
 	public static <VirusT extends Virus<VirusT>> MutationSet<VirusT> parseString(
 		Gene<VirusT> defaultGene,
 		Collection<String> formattedMuts,
@@ -201,6 +231,10 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		this(Arrays.asList(mutations));
 	}
 
+	/**
+	 * Returns the mutations with all their amino acids shown, instead of "X" for
+	 * highly ambiguous ones.
+	 */
 	public MutationSet<VirusT> displayAmbiguities() {
 		List<Mutation<VirusT>> tmpMuts = new ArrayList<>();
 		for (Mutation<VirusT> mut : this) {
@@ -405,6 +439,13 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		return subtractsBy(new MutationSet<>(mutations));
 	}
 
+	/**
+	 * Returns the mutations which match a predicate. Mutations with several amino
+	 * acids are split first, so each amino acid is matched alone.
+	 *
+	 * @param predicate selects mutations
+	 * @return the mutations
+	 */
 	public MutationSet<VirusT> filterBy(Predicate<Mutation<VirusT>> predicate) {
 		return new MutationSet<>(
 			this
@@ -415,6 +456,12 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		);
 	}
 
+	/**
+	 * Returns the mutations which match a predicate, without splitting them.
+	 *
+	 * @param predicate selects mutations
+	 * @return the mutations
+	 */
 	public MutationSet<VirusT> filterByNoSplit(Predicate<Mutation<VirusT>> predicate) {
 		return new MutationSet<>(
 			this
@@ -428,6 +475,13 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		return countIf(Predicates.alwaysTrue());
 	}
 
+	/**
+	 * Counts the mutations which match a predicate. Deletions next to each
+	 * other count as one.
+	 *
+	 * @param predicate selects mutations
+	 * @return the count
+	 */
 	public Long countIf(Predicate<Mutation<VirusT>> predicate) {
 		List<Mutation<VirusT>> muts = this
 			.getSplitted()
@@ -459,6 +513,14 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		return counter;
 	}
 
+	/**
+	 * Groups the mutations which match a predicate.
+	 *
+	 * @param <T> the type of the keys
+	 * @param predicate selects mutations
+	 * @param function gives the key of a mutation
+	 * @return the mutations of each key
+	 */
 	public <T> Map<T, MutationSet<VirusT>> filterAndGroupBy(
 			Predicate<Mutation<VirusT>> predicate, Function<Mutation<VirusT>, T> function) {
 		Map<T, List<Mutation<VirusT>>> tmp = this
@@ -472,6 +534,13 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		return r;
 	}
 
+	/**
+	 * Groups the mutations.
+	 *
+	 * @param <T> the type of the keys
+	 * @param function gives the key of a mutation
+	 * @return the mutations of each key
+	 */
 	public <T> Map<T, MutationSet<VirusT>> groupBy(Function<Mutation<VirusT>, T> function) {
 		Map<T, List<Mutation<VirusT>>> tmp = this
 			.stream()
@@ -777,6 +846,7 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		return selfMut.containsSharedAA(anotherMut.getAAChars(), ignoreRefOrStops);
 	}
 
+	/** Returns the prevalence of each mutation by subtype. */
 	public Map<Mutation<VirusT>, List<MutationPrevalence<VirusT>>> getPrevalences() {
 		if (this.prevalences == null) {
 			Map<Mutation<VirusT>, List<MutationPrevalence<VirusT>>> prevalences = new TreeMap<>();
@@ -788,6 +858,13 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		return this.prevalences;
 	}
 
+	/**
+	 * Joins the mutations as text, or returns "None" if there are none.
+	 *
+	 * @param delimiter the delimiter
+	 * @param mutationToString converts a mutation to text
+	 * @return the text
+	 */
 	public String join(
 			CharSequence delimiter,
 			Function<Mutation<VirusT>, CharSequence> mutationToString) {

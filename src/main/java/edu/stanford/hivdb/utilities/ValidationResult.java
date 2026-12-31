@@ -20,6 +20,7 @@
 
 package edu.stanford.hivdb.utilities;
 
+/** A validation message with its level. */
 public class ValidationResult {
 
 	private final String message;

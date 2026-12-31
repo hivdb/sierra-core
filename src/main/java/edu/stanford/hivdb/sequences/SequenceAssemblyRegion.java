@@ -12,6 +12,7 @@ import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A region of an assembled sequence. */
 public class SequenceAssemblyRegion<VirusT extends Virus<VirusT>> extends AssemblyRegion<
 	VirusT,
 	AlignedGeneSeq<VirusT>,

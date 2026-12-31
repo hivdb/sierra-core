@@ -30,6 +30,10 @@ import edu.stanford.hivdb.genotypes.Genotype.RegionalGenotype;
 import edu.stanford.hivdb.mutations.StrainModifier;
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * The result of comparing a sequence with one genotype reference: the
+ * distance and the discordant positions.
+ */
 public class BoundGenotype<VirusT extends Virus<VirusT>> {
 
 	private String sequence;
@@ -238,6 +242,10 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 		return buf.toString();
 	}
 
+	/**
+	 * Returns the name of the genotype (or the genotypes of a recombinant form)
+	 * without the distance.
+	 */
 	public String getDisplayWithoutDistance() {
 		StringBuffer buf = new StringBuffer();
 		for (Genotype<VirusT> genotype : getDisplayGenotypes()) {
@@ -348,6 +356,14 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 		return null;
 	}
 
+	/**
+	 * Returns this result, or a fallback result if this one is too distant from
+	 * its reference. See fallbackTo for the rules.
+	 *
+	 * @param parentFb the closest result of a parent genotype, or null
+	 * @param childFb the closest result of a child genotype, or null
+	 * @return this result or one of the fallbacks
+	 */
 	public BoundGenotype<VirusT> useOrFallbackTo(
 		BoundGenotype<VirusT> parentFb,
 		BoundGenotype<VirusT> childFb
