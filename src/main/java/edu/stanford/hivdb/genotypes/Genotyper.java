@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 package edu.stanford.hivdb.genotypes;
 
@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -39,6 +40,7 @@ import edu.stanford.hivdb.mutations.StrainModifier;
 import edu.stanford.hivdb.utilities.CodonUtils;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** Compares sequences with the genotype references of a virus. */
 public class Genotyper<VirusT extends Virus<VirusT>> {
 
 	private static final Pattern LEFT_SKIP_N = Pattern.compile("^(N*)");
@@ -67,7 +69,7 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		}
 		for (int refIdx = 0; refIdx < numRefs; refIdx ++) {
 			GenotypeReference<VirusT> ref = references.get(refIdx);
-			String sequence = ref.getSequence().toUpperCase();
+			String sequence = ref.getSequence().toUpperCase(Locale.ROOT);
 			int refOffset = ref.getFirstNA() - firstNA;
 			int refLen = sequence.length();
 			// build tree for each position
@@ -111,7 +113,7 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		}
 		return Ints.toArray(naIndice);
 	}
-	
+
 	private static int[] getInverseNAIndice(char na) {
 		int[] naIndice = getNAIndice(na);
 		List<Integer> inverseNAIndice = new ArrayList<>();
@@ -129,7 +131,7 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		}
 		return Ints.toArray(inverseNAIndice);
 	}
-	
+
 	private static int hasIgnoredCodons(int naPos, Map<Integer, Set<String>> ignoredCodons) {
 		for (int i = 0; i < 3; i ++) {
 			if (ignoredCodons.containsKey(naPos - i)) {
@@ -138,7 +140,7 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		}
 		return -1;
 	}
-	
+
 	private static void appendDiscordance(
 		Map<Integer, List<Integer>> discordanceListPerRef,
 		Map<Integer, List<Integer>> curCodonDiscordancePerRef
@@ -154,20 +156,25 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		}
 	}
 
+	/**
+	 * Prepares the genotype references of a virus for comparison.
+	 *
+	 * @param virusIns the virus
+	 */
 	public Genotyper(VirusT virusIns) {
 		virusInstance = virusIns;
-		
-		List<GenotypeReference<VirusT>> references = virusIns.getGenotypeReferences(); 
-		
+
+		List<GenotypeReference<VirusT>> references = virusIns.getGenotypeReferences();
+
 		Integer firstNA = null, lastNA = null;
-		
+
 		if (references.size() == 0) {
 			treeFirstNA = 0;
 			treeLastNA = 0;
 			referenceMismatchTree = new int[0][0][0];
 			return;
 		}
-		
+
 		for (GenotypeReference<VirusT> ref : references) {
 			int refFirstNA = ref.getFirstNA();
 			int refLastNA = ref.getLastNA();
@@ -180,11 +187,11 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		}
 		treeFirstNA = firstNA;
 		treeLastNA = lastNA;
-		
+
 		referenceMismatchTree = buildReferenceMismatchTree(references, firstNA, lastNA);
-		
+
 	}
-	
+
 	protected Map<Integer, Set<String>> getSDRMCodonMap() {
 		if (this.sdrmCodonMap == null) {
 			Map<DrugClass<VirusT>, MutationSet<VirusT>> sdrmsMap = virusInstance.getSurveilDrugResistMutations();
@@ -200,7 +207,7 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 							sdrmCodonMap.put(absNAPos, Sets.newHashSet());
 						}
 						Set<String> codons = sdrmCodonMap.get(absNAPos);
-						codons.addAll(CodonUtils.translateAA(aa));						
+						codons.addAll(CodonUtils.translateAA(aa));
 					}
 				}
 			}
@@ -216,15 +223,15 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		}
 		return this.sdrmCodonMap;
 	}
-	
+
 	/** compare given sequence with a set of references (provided by mismatchTree)
 	 *
 	 * @param sequence a string of DNA sequence
 	 * @param seqFirstNA starting position of the given sequence
 	 * @param seqLastNA ending position of the given sequence
-	 * 
+	 *
 	 * @return A list of discordance for each given reference
-	 * 
+	 *
 	 */
 	protected Map<Integer, List<Integer>> compareWithSearchTree(
 		String sequence, int seqFirstNA, int seqLastNA
@@ -286,10 +293,18 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		}
 		return discordanceListPerRef;
 	}
-	
+
+	/**
+	 * Compares a sequence with all genotype references. Leading and trailing Ns
+	 * are not compared.
+	 *
+	 * @param sequence the sequence, aligned to the reference genome
+	 * @param firstNA the position of the first base of the sequence
+	 * @return the results
+	 */
 	public GenotypeResult<VirusT> compareAll(String sequence, int firstNA) {
 		int lastNA = firstNA + sequence.length() - 1;
-		
+
 		// don't match leading or trailing N's
 		Matcher leftSkipNMatcher = LEFT_SKIP_N.matcher(sequence);
 		if (leftSkipNMatcher.find()) {
@@ -301,7 +316,7 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 			lastNA -= rightSkipNMatcher.group(1).length();
 			sequence = rightSkipNMatcher.replaceAll("");
 		}
-		
+
 		return compareAll(sequence, firstNA, lastNA);
 	}
 

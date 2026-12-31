@@ -2,20 +2,20 @@
 
 	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.seqreads;
@@ -43,6 +43,7 @@ import edu.stanford.hivdb.seqreads.SequenceReadsHistogram.WithSequenceReadsHisto
 import edu.stanford.hivdb.sequences.GeneRegions;
 import edu.stanford.hivdb.utilities.CodonUtils;
 
+/** The reads of one gene. */
 public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequenceReadsHistogram<VirusT>, WithGene<VirusT> {
 
 	private final Gene<VirusT> gene;
@@ -54,6 +55,13 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 	private transient DescriptiveStatistics readDepthStats;
 	private transient GeneRegions<VirusT> unseqRegions;
 
+	/**
+	 * Creates the reads of a gene.
+	 *
+	 * @param gene the gene
+	 * @param posCodonReads the codon reads of each position
+	 * @param cutoffObj the cutoffs of mixtures and prevalence
+	 */
 	public GeneSequenceReads(
 		final Gene<VirusT> gene,
 		final List<PositionCodonReads<VirusT>> posCodonReads,
@@ -75,12 +83,13 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 		);
 	}
 
-	/** initializes GeneSequence without specify gene
+	/**
+	 * Creates the reads of a gene; the gene is taken from the first position.
 	 *
 	 * Warning: This constructor is only intended to use internally
 	 *
-	 * @param posCodonReads
-	 * @param minPrevalence
+	 * @param posCodonReads the codon reads of each position
+	 * @param cutoffObj the cutoffs of mixtures and prevalence
 	 */
 	protected GeneSequenceReads(
 		final List<PositionCodonReads<VirusT>> posCodonReads,
@@ -97,6 +106,13 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 	public int getSize() { return lastAA - firstAA; }
 	public int getNumPositions() { return posCodonReads.size(); }
 	public List<PositionCodonReads<VirusT>> getAllPositionCodonReads() { return posCodonReads; }
+/**
+ * Returns the mutations with codons above the thresholds.
+ *
+ * @param minPrevalence the lowest proportion of a codon
+ * @param minCodonReads the lowest number of reads of a codon
+ * @return the mutations
+ */
 
 	public MutationSet<VirusT> getMutations(final double minPrevalence, final long minCodonReads) {
 		if (
@@ -105,7 +121,7 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 			mutations == null
 		) {
 			List<Mutation<VirusT>> myMutations = new ArrayList<>();
-			long prevPos = firstAA - 1;
+			long prevPos = firstAA - 1L;
 			for (PositionCodonReads<VirusT> pcr : posCodonReads) {
 				long curPos = pcr.getPosition();
 				for (Long pos = prevPos + 1; pos < curPos; pos ++) {
@@ -133,6 +149,7 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 		}
 		return mutations;
 	}
+/** Returns the median read depth of the positions. */
 
 	public Double getMedianReadDepth() {
 		Median median = new Median();
@@ -173,13 +190,14 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 			pcntLowerLimit / 100, pcntUpperLimit / 100,
 			binTicks, cumulative, aggregatesBy);
 	}
+/** Returns statistics of the read depths of the positions. */
 
 	public DescriptiveStatistics getReadDepthStats() {
 		if (readDepthStats == null) {
 			double[] readDepthArray = posCodonReads.stream()
 				.mapToDouble(pcr -> pcr.getTotalReads())
 				.toArray();
-			
+
 			if (readDepthArray.length > 2) {
 				readDepthStats = new DescriptiveStatistics(readDepthArray);
 			}
@@ -196,7 +214,7 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 			this.cutoffObj.getMinCodonReads()
 		);
 	}
-	
+
 	public Long getMutationCount() {
 		return getMutations().countIf(mut -> !mut.isUnsequenced());
 	}
@@ -208,7 +226,7 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 	/** Returns consensus sequence aligned to reference.
 	 *  All insertions are removed from the result.
 	 *
-	 * @param autoComplete specify <tt>true</tt> to prepend and/or append
+	 * @param autoComplete specify {@code true} to prepend and/or append
 	 * wildcard "." to incomplete sequence
 	 * @return the aligned consensus sequence
 	 */
@@ -223,9 +241,9 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 	/** Returns consensus sequence aligned to reference.
 	 *  All insertions are removed from the result. 1a/1b frameshifts are preserved.
 	 *
-	 * @param threshold specify the minimal prevalence requirement for
+	 * @param pcntThreshold specify the minimal prevalence requirement for
 	 * creating codon consensus
-	 * @param autoComplete specify <tt>true</tt> to prepend and/or append
+	 * @param autoComplete specify {@code true} to prepend and/or append
 	 * wildcard "." to incomplete sequence
 	 * @return the aligned consensus sequence
 	 */
@@ -234,7 +252,7 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 		if (autoComplete) {
 			seq.append(StringUtils.repeat("...", firstAA - 1));
 		}
-		long prevPos = firstAA - 1;
+		long prevPos = firstAA - 1L;
 		for (PositionCodonReads<VirusT> pcr : posCodonReads) {
 			long curPos = pcr.getPosition();
 			if (curPos - prevPos > 1) {
@@ -248,13 +266,13 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 		}
 		return seq.toString();
 	}
-	
+
 	public CutoffCalculator<VirusT> getCutoffObj() { return cutoffObj; }
-	
+
 	/** Returns consensus sequence aligned to subtype B reference without
 	 *  initial and trailing "." for incomplete sequence. All insertions are
 	 *  removed from the result. The result is equivalent to the result of
-	 *  <tt>getAlignedSequence(false)</tt>.
+	 *  {@code getAlignedSequence(false)}.
 	 *
 	 * @return the aligned consensus NA sequence
 	 */

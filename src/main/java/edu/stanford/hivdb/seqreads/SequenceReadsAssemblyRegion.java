@@ -11,6 +11,7 @@ import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A region of the assembled consensus sequence of a sample. */
 public class SequenceReadsAssemblyRegion<VirusT extends Virus<VirusT>> extends AssemblyRegion<
 	VirusT,
 	GeneSequenceReads<VirusT>,
@@ -27,13 +28,22 @@ public class SequenceReadsAssemblyRegion<VirusT extends Virus<VirusT>> extends A
 	) {
 		super(name, type, refStart, refEnd, gene, trim);
 	}
-	
+
 	@Override
 	@Deprecated
 	public String assemble(GeneSequenceReads<VirusT> geneSeqReads, Strain<VirusT> targetStrain, boolean skipIns) {
 		return assemble(geneSeqReads, targetStrain, skipIns, true);
 	}
 
+	/**
+	 * Assembles the consensus sequence of this region.
+	 *
+	 * @param geneSeqReads the reads of the gene of this region, or null
+	 * @param targetStrain the strain to assemble for
+	 * @param skipIns leave out insertions
+	 * @param includeAmbiguousNA use ambiguous bases for mixtures
+	 * @return the consensus sequence; Ns for a region without reads
+	 */
 	public String assemble(
 		GeneSequenceReads<VirusT> geneSeqReads,
 		Strain<VirusT> targetStrain,
@@ -60,7 +70,7 @@ public class SequenceReadsAssemblyRegion<VirusT extends Virus<VirusT>> extends A
 			for (int pos = 1; pos < firstAA; pos ++) {
 				seq.add("NNN");
 			}
-			long prevPos = firstAA - 1;
+			long prevPos = firstAA - 1L;
 			for (PositionCodonReads<VirusT> pcr : posCodonReads) {
 				long curPos = pcr.getPosition();
 				for (long pos = prevPos + 1; pos < curPos; pos ++) {
@@ -91,5 +101,5 @@ public class SequenceReadsAssemblyRegion<VirusT extends Virus<VirusT>> extends A
 		seq = this.trimCodonList(seq);
 		return String.join("", seq);
 	}
-	
+
 }

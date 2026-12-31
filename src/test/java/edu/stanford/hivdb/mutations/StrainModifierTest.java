@@ -22,34 +22,34 @@ import java.util.List;
 import java.util.Map;
 
 public class StrainModifierTest {
-	
-	
-	private final static TestVirus hiv = TestVirus.getInstance();
-	private final static TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
-	
+
+
+	private static final TestVirus hiv = TestVirus.getInstance();
+	private static final TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
+
 	@Test
 	public void testConstructor() {
 		Gene<TwoStrainVirus> gene = hiv2.getGene("HIV2BIN");
-		
+
 		StrainModifier strainModifier = gene.getTargetStrainModifier("HIV2A");
-				
+
 		assertNotNull(strainModifier);
 	}
-	
+
 	@Test
 	public void testGetTargetStrain() {
 		Gene<TwoStrainVirus> gene = hiv2.getGene("HIV2BIN");
-		StrainModifier strainModifier = gene.getTargetStrainModifier("HIV2A");		
-		
+		StrainModifier strainModifier = gene.getTargetStrainModifier("HIV2A");
+
 		assertEquals("HIV2A", strainModifier.getTargetStrain());
 	}
-	
+
 	@Test
 	public void testGetCIGARCase1() {
 		Gene<TwoStrainVirus> gene = hiv2.getGene("HIV2BIN");
-		StrainModifier strainModifier = gene.getTargetStrainModifier("HIV2A");		
+		StrainModifier strainModifier = gene.getTargetStrainModifier("HIV2A");
 		Pair<Integer, CIGARFlag> mod = strainModifier.getCIGAR().get(0);
-		
+
 		assertEquals(293, (int) mod.getLeft());
 		assertEquals(CIGARFlag.M, mod.getRight());
 	}
@@ -57,9 +57,9 @@ public class StrainModifierTest {
 	@Test
 	public void testGetCIGARCase2() {
 		Gene<TwoStrainVirus> gene = hiv2.getGene("HIV2BIN");
-		StrainModifier strainModifier = gene.getTargetStrainModifier("HIV1");		
+		StrainModifier strainModifier = gene.getTargetStrainModifier("HIV1");
 		List<Pair<Integer, CIGARFlag>> cigarList = strainModifier.getCIGAR();
-		
+
 		assertEquals(Lists.newArrayList(
 			Pair.of(272, CIGARFlag.M),
 			Pair.of(2, CIGARFlag.D),
@@ -73,16 +73,16 @@ public class StrainModifierTest {
 	@Test
 	public void testGetCIGARCase3() {
 		Gene<TwoStrainVirus> gene = hiv2.getGene("HIV2ART");
-		StrainModifier strainModifier = gene.getTargetStrainModifier("HIV1");		
+		StrainModifier strainModifier = gene.getTargetStrainModifier("HIV1");
 		List<Pair<Integer, CIGARFlag>> cigarList = strainModifier.getCIGAR();
-		
+
 		assertEquals(Lists.newArrayList(
 			Pair.of(345, CIGARFlag.M),
 			Pair.of(1, CIGARFlag.I),
 			Pair.of(214, CIGARFlag.M)
 		), cigarList);
 	}
-	
+
 	@Test
 	public void testGetPosModifiersCase1() {
 		StrainModifier strainModifier = new StrainModifier("HIV1", "272M2D11M1D5M5D");
@@ -158,7 +158,7 @@ public class StrainModifierTest {
 			assertEquals(CIGARFlag.M, posMod.getFlag());
 		}
 	}
-	
+
 	@Test
 	public void testModifyMutationsCase1() {
 		Gene<TwoStrainVirus> srcGene = hiv2.getGene("HIV2ART");

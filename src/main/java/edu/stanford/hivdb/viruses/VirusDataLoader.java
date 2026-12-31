@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2020 Stanford HIVDB team
+	Copyright (C) 2020 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.viruses;
@@ -21,6 +21,7 @@ package edu.stanford.hivdb.viruses;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -31,6 +32,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -66,6 +68,11 @@ import edu.stanford.hivdb.utilities.AAUtils;
 import edu.stanford.hivdb.utilities.AssertUtils;
 import edu.stanford.hivdb.utilities.Json;
 
+/**
+ * Reads the data of a virus from its resource files.
+ *
+ * @param <T> the virus
+ */
 public abstract class VirusDataLoader<T extends Virus<T>> {
 
 	private static final Pattern NON_ASI_AA_PATTERN = Pattern.compile(
@@ -73,18 +80,18 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	);
 
 	protected static String loadResource(String resPath, ClassLoader classLoader, String absentDefault) {
-		if (resPath != null && resPath.toLowerCase().startsWith("https://")) {
+		if (resPath != null && resPath.toLowerCase(Locale.ROOT).startsWith("https://")) {
 			try {
-				URL url = new URL(resPath);
+				URL url = URI.create(resPath).toURL();
 				HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 				conn.setRequestProperty("Accept-Encoding", "gzip, deflate");
 				InputStream stream;
-    	  if ("gzip".equals(conn.getContentEncoding())) {
-    	     stream = new GZIPInputStream(conn.getInputStream());
-    	  }
-    	  else {
-    	     stream = conn.getInputStream();
-    	  }
+		if ("gzip".equals(conn.getContentEncoding())) {
+			stream = new GZIPInputStream(conn.getInputStream());
+		}
+		else {
+			stream = conn.getInputStream();
+		}
 				return IOUtils.toString(stream, StandardCharsets.UTF_8);
 			} catch (IOException e) {
 				throw new RuntimeException(e);
@@ -167,6 +174,11 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	private transient Map<Strain<T>, SequenceReadsAssembler<T>> seqReadsAssemblers;
 	private transient Map<Strain<T>, SequenceAssembler<T>> sequenceAssemblers;
 
+	/**
+	 * Creates the loader of a virus.
+	 *
+	 * @param virus the virus
+	 */
 	public VirusDataLoader(T virus) {
 		this.virus = virus;
 		this.mutationPattern = Pattern.compile(
@@ -407,6 +419,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	}
 
 
+	/**
+	 * Returns a strain by name.
+	 *
+	 * @param name the name
+	 * @return the strain
+	 */
 	public Strain<T> getStrain(String name) {
 		if (strains == null) {
 			initStrains();
@@ -418,6 +436,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	}
 
 
+	/**
+	 * Returns the genes of a strain.
+	 *
+	 * @param strain the strain
+	 * @return the genes
+	 */
 	public Collection<Gene<T>> getGenes(Strain<T> strain) {
 		if (genes == null) {
 			initGenes();
@@ -431,6 +455,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	}
 
 
+	/**
+	 * Returns a gene by name, such as "HIV1RT".
+	 *
+	 * @param name the name
+	 * @return the gene
+	 */
 	public Gene<T> getGene(String name) {
 		if (genes == null) {
 			initGenes();
@@ -490,6 +520,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	}
 
 
+	/**
+	 * Returns algorithms by name.
+	 *
+	 * @param algorithmNames the names
+	 * @return the algorithms
+	 */
 	public Collection<DrugResistanceAlgorithm<T>> getDrugResistAlgorithms(Collection<String> algorithmNames) {
 		if (drugResistAlgs == null) {
 			initDrugResistAlgs();
@@ -503,6 +539,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 
 
 
+	/**
+	 * Returns an algorithm by name.
+	 *
+	 * @param name the name
+	 * @return the algorithm
+	 */
 	public DrugResistanceAlgorithm<T> getDrugResistAlgorithm(String name) {
 		if (drugResistAlgs == null) {
 			initDrugResistAlgs();
@@ -514,6 +556,13 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	}
 
 
+	/**
+	 * Returns an algorithm by family and version.
+	 *
+	 * @param family the family
+	 * @param version the version
+	 * @return the algorithm
+	 */
 	public DrugResistanceAlgorithm<T> getDrugResistAlgorithm(String family, String version) {
 		if (drugResistAlgs == null) {
 			initDrugResistAlgs();
@@ -526,7 +575,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 
 	/**
 	 * Extracts gene from mutText string
-	 * @param mutText
+	 * @param mutText a mutation as text, such as "RT:M184V"
 	 * @return a Gene enum object
 	 */
 
@@ -535,7 +584,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		Matcher m = mutationPattern.matcher(mutText);
 		if (m.matches()) {
 			try {
-				gene = getGene(mainStrainText + m.group(2).toUpperCase());
+				gene = getGene(mainStrainText + m.group(2).toUpperCase(Locale.ROOT));
 			} catch (NullPointerException e) {
 				throw new Mutation.InvalidMutationException(
 					"Gene is not specified and also not found in the " +
@@ -550,7 +599,8 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	/**
 	 * Converts gene and mutText string into a Mutation object
 	 * mutText may or may not have a preceding consensus
-	 * @param gene, mutText
+	 * @param defaultGene the gene, if mutText has none
+	 * @param mutText the mutation as text
 	 * @return a Mutation object
 	 */
 
@@ -561,7 +611,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 			Gene<T> gene;
 			boolean isASI = m.group(1) == null ? false : m.group(1).equals("__ASI__");
 			try {
-				gene = getGene(mainStrainText + m.group(2).toUpperCase());
+				gene = getGene(mainStrainText + m.group(2).toUpperCase(Locale.ROOT));
 			} catch (NullPointerException e) {
 				if (defaultGene == null) {
 					throw new Mutation.InvalidMutationException(
@@ -635,8 +685,8 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	 *
 	 * All duplicated mutations are removed before returning.
 	 *
-	 * @param defaultGene
-	 * @param fomattedMuts
+	 * @param defaultGene the gene of mutations without a gene
+	 * @param formattedMuts the mutations as text
 	 * @return A list of Mutation objects
 	 */
 
@@ -728,6 +778,10 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	 */
 
 	public AminoAcidPercents<T> getAminoAcidPercents(Strain<T> strain, String treatment, String subtype) {
+		if (aaPcntsResPath == null) {
+			// a virus without prevalence data
+			return AminoAcidPercents.newEmptyInstance();
+		}
 		String resourceName = String.format(aaPcntsResPath, treatment, subtype);
 		String resourceKey = String.format("%s::%s", resourceName, strain.getName());
 		if (!aminoAcidPcnts.containsKey(resourceKey)) {
@@ -826,6 +880,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		}
 		return genotyper;
 	}
+/** Returns the alignment configuration. */
 
 	public AlignmentConfig<T> getAlignmentConfig() {
 		if (alignmentConfig == null) {
@@ -834,6 +889,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		}
 		return alignmentConfig;
 	}
+/** Returns the sequence reads assembler of each strain. */
 
 	public Map<Strain<T>, SequenceReadsAssembler<T>> getSeqReadsAssemblers() {
 		if (this.seqReadsAssemblers == null) {
@@ -846,6 +902,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		}
 		return this.seqReadsAssemblers;
 	}
+/** Returns the sequence assembler of each strain. */
 
 	public Map<Strain<T>, SequenceAssembler<T>> getSequenceAssemblers() {
 		if (sequenceAssemblers == null) {
@@ -857,11 +914,16 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		}
 		return sequenceAssemblers;
 	}
+/**
+ * Clears the cached drug resistance mutations, if the server allows it.
+ *
+ * @return true if the cache was cleared
+ */
 
 	public Boolean purgeCache() {
 		// check if purging cache is allowed
 		try {
-			URL url = new URL(URL_ALLOW_PURGING_CACHE);
+			URL url = URI.create(URL_ALLOW_PURGING_CACHE).toURL();
 			HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 			conn.connect();
 			int code = conn.getResponseCode();

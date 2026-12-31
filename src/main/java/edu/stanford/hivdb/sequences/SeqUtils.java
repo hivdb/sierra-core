@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.sequences;
@@ -26,6 +26,7 @@ import java.util.stream.Collectors;
 
 // TODO: all static method should be move to class Sequence
 
+/** Helpers for nucleotide sequences. */
 public class SeqUtils {
 
 	private static final Set<Integer> RYMWKS_CODES;
@@ -76,6 +77,12 @@ public class SeqUtils {
 			.replace(pos, pos + 3, replacementText).toString();
 	}
 
+	/**
+	 * Removes the bases after the last whole codon.
+	 *
+	 * @param seq the sequence
+	 * @return the sequence with a length that is a multiple of three
+	 */
 	public static String trimDownstreamNAs (String seq) {
 		int bleed = seq.length() % 3;
 		if (bleed > 0) {
@@ -85,6 +92,12 @@ public class SeqUtils {
 	}
 
 	// Trims nucleotides that are not multiples of 3
+	/**
+	 * Removes the bases before the first whole codon, counted from the end.
+	 *
+	 * @param seq the sequence
+	 * @return the sequence with a length that is a multiple of three
+	 */
 	public static String trimUpstreamNAs (String seq) {
 		int bleed = seq.length() % 3;
 		if (bleed > 0) {

@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -51,10 +51,10 @@ import edu.stanford.hivdb.viruses.Virus;
  */
 public class AminoAcidPercents<VirusT extends Virus<VirusT>> {
 
-	final static protected Gson gson = new Gson();
+	protected static final Gson gson = new Gson();
 
-	final private List<AminoAcidPercent<VirusT>> aminoAcidPcnts;
-	final private Map<GenePosition<VirusT>, Map<Character, AminoAcidPercent<VirusT>>> aminoAcidPcntMap = new HashMap<>();
+	private final List<AminoAcidPercent<VirusT>> aminoAcidPcnts;
+	private final Map<GenePosition<VirusT>, Map<Character, AminoAcidPercent<VirusT>>> aminoAcidPcntMap = new HashMap<>();
 
 
 	/**
@@ -104,14 +104,14 @@ public class AminoAcidPercents<VirusT extends Virus<VirusT>> {
 			aminoAcidPcntMap.get(gp).put(aaPcnt.getAA(), aaPcnt);
 		}
 	}
-	
+
 	public static <VirusT extends Virus<VirusT>> AminoAcidPercents<VirusT> newEmptyInstance() {
 		return new AminoAcidPercents<>();
 	}
-	
+
 	/**
 	 * Initialize an empty AminoAcidPercents
-	 * 
+	 *
 	 */
 	private AminoAcidPercents() {
 		aminoAcidPcnts = Collections.emptyList();
@@ -148,6 +148,13 @@ public class AminoAcidPercents<VirusT extends Virus<VirusT>> {
 		return get(new GenePosition<>(gene, pos), aa);
 	}
 
+	/**
+	 * Returns how often an amino acid is found at a position.
+	 *
+	 * @param genePos the position
+	 * @param aa the amino acid
+	 * @return the prevalence, or null if the position has no data
+	 */
 	public AminoAcidPercent<VirusT> get(GenePosition<VirusT> genePos, char aa) {
 		Map<Character, AminoAcidPercent<VirusT>> posAAPcnts = aminoAcidPcntMap
 			.getOrDefault(genePos, Collections.emptyMap());
@@ -193,14 +200,14 @@ public class AminoAcidPercents<VirusT extends Virus<VirusT>> {
 		}
 		return pcntVal;
 	}
-	
+
 	/**
-	 * Finds unusual AAs from given AAs
-	 * 
-	 * @param gene
-	 * @param pos
-	 * @param aas
-	 * @return Set
+	 * Finds the unusual amino acids among some amino acids.
+	 *
+	 * @param gene the gene
+	 * @param pos the position
+	 * @param aas the amino acids
+	 * @return the unusual ones
 	 */
 	public Set<Character> getUnusualAAs(Gene<VirusT> gene, int pos, Collection<Character> aas) {
 		GenePosition<VirusT> gpos = new GenePosition<VirusT>(gene, pos);
@@ -209,7 +216,7 @@ public class AminoAcidPercents<VirusT extends Virus<VirusT>> {
 				AminoAcidPercent<VirusT> aaPcnt = get(gpos, aa);
 				return aaPcnt == null || aaPcnt.isUnusual();
 			})
-			.collect(Collectors.toCollection(TreeSet::new));		
+			.collect(Collectors.toCollection(TreeSet::new));
 	}
 
 	/**
@@ -218,7 +225,7 @@ public class AminoAcidPercents<VirusT extends Virus<VirusT>> {
 	 * @param gene	Gene
 	 * @param pos 	Position
 	 * @param aas	Amino acids
-	 * 
+	 *
 	 * @return true if contains unusual AA
 	 */
 	public Boolean containsUnusualAA(Gene<VirusT> gene, int pos, String aas) {

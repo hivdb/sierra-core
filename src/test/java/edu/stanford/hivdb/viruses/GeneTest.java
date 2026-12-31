@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2020 Stanford HIVDB team
+	Copyright (C) 2020 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.viruses;
@@ -32,13 +32,12 @@ import com.google.common.base.Strings;
 
 import edu.stanford.hivdb.testutils.TestVirus;
 import edu.stanford.hivdb.testutils.TwoStrainVirus;
-import edu.stanford.hivdb.drugs.DrugClass;
 import edu.stanford.hivdb.mutations.StrainModifier;
 
 public class GeneTest {
 
-	private final static TestVirus hiv = TestVirus.getInstance();
-	private final static TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
+	private static final TestVirus hiv = TestVirus.getInstance();
+	private static final TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
 
 	@Rule
 	public ExpectedException expectedEx = ExpectedException.none();
@@ -48,19 +47,19 @@ public class GeneTest {
 		assertNotNull(hiv.getGene("HIV1PR"));
 	}
 
-    @Test
-    public void tesName() {
-        assertEquals(hiv.getGene("HIV1RT").name(), "HIV1RT");
+	@Test
+	public void tesName() {
+		assertEquals(hiv.getGene("HIV1RT").name(), "HIV1RT");
 		assertEquals(hiv2.getGene("HIV2ART").name(), "HIV2ART");
 		assertEquals(hiv2.getGene("HIV2BRT").name(), "HIV2BRT");
-    }
-	
-    @Test
-    public void testGetName() {
-        assertEquals(hiv.getGene("HIV1RT").getName(), "HIV1RT");
+	}
+
+	@Test
+	public void testGetName() {
+		assertEquals(hiv.getGene("HIV1RT").getName(), "HIV1RT");
 		assertEquals(hiv2.getGene("HIV2ART").getName(), "HIV2ART");
 		assertEquals(hiv2.getGene("HIV2BRT").getName(), "HIV2BRT");
-    }
+	}
 
 	@SuppressWarnings("deprecation")
 	@Test
@@ -69,12 +68,12 @@ public class GeneTest {
 		assertEquals(560, hiv.getGene("HIV1RT").getLength());
 		assertEquals(288, hiv.getGene("HIV1IN").getLength());
 	}
-	
+
 	@Test
 	public void testGetAASize() {
 		assertEquals(hiv.getGene("HIV1PR").getAASize(), 99);
 	}
-	
+
 	@Test
 	public void testGetNASize() {
 		assertEquals(297, hiv.getGene("HIV1PR").getNASize());
@@ -87,8 +86,8 @@ public class GeneTest {
 		assertEquals(1677, hiv2.getGene("HIV2BRT").getNASize());
 		assertEquals(888, hiv2.getGene("HIV2BIN").getNASize());
 	}
-	
-	
+
+
 	@Test
 	public void testGetRefChar() {
 		assertSame(hiv.getGene("HIV1PR").getRefChar(4), 'T');
@@ -105,8 +104,8 @@ public class GeneTest {
 	@Test
 	public void testGetStrain() {
 		assertEquals(hiv2.getGene("HIV2APR").getStrain(), hiv2.getStrain("HIV2A"));
-        assertEquals(hiv2.getGene("HIV2BRT").getStrain(), hiv2.getStrain("HIV2B"));
-        assertEquals(hiv2.getGene("HIV2BRT").getStrain(), hiv2.getStrain("HIV2B"));
+		assertEquals(hiv2.getGene("HIV2BRT").getStrain(), hiv2.getStrain("HIV2B"));
+		assertEquals(hiv2.getGene("HIV2BRT").getStrain(), hiv2.getStrain("HIV2B"));
 	}
 
 	@Test
@@ -115,15 +114,15 @@ public class GeneTest {
 		assertEquals("RT", hiv2.getGene("HIV2BRT").getAbstractGene());
 		assertEquals("IN", hiv.getGene("HIV1IN").getAbstractGene());
 	}
-	
+
 	@Test
 	public void testGetTargetStrainModifier() {
 		assertNotNull(hiv.getGene("HIV1PR").getTargetStrainModifier("HIV1"));
 	}
-	
+
 	@Test
 	public void testGetDrugClasses() {
-		assertArrayEquals(hiv.getGene("HIV1PR").getDrugClasses().toArray(), new DrugClass[] {hiv.getDrugClass("PI")});
+		assertArrayEquals(hiv.getGene("HIV1PR").getDrugClasses().toArray(), new Object[] {hiv.getDrugClass("PI")});
 	}
 
 	@Test
@@ -134,9 +133,9 @@ public class GeneTest {
 	}
 
 
-    @Test
-    public void testApplyCodonModifiersForAASeq() {
-    	StrainModifier modifier = hiv.getGene("HIV1PR").getTargetStrainModifier("HIV1");
+	@Test
+	public void testApplyCodonModifiersForAASeq() {
+		StrainModifier modifier = hiv.getGene("HIV1PR").getTargetStrainModifier("HIV1");
 		assertEquals(
 			Strings.repeat(".", 4) + "ABCDEF" + Strings.repeat(".", 89),
 			modifier.modifyAASeq(hiv.getGene("HIV1PR"), "ABCDEF", 5, 10)
@@ -177,7 +176,7 @@ public class GeneTest {
 			Strings.repeat(".", 283) + "ABCDE",
 			modifier.modifyAASeq(hiv2.getGene("HIV2AIN"), "ABCDEFG", 287, 293));
 
-    }
+	}
 
 	@Test
 	public void testapplyCodonModifiersForNASeq() {
@@ -185,7 +184,7 @@ public class GeneTest {
 		assertEquals(
 			Strings.repeat("...", 4) + "AAABBBCCCDDDEEEFFF" + Strings.repeat("...", 89),
 			modifier.modifyNASeq(hiv.getGene("HIV1PR"), "AAABBBCCCDDDEEEFFF", 5, 10));
-		
+
 		modifier = hiv.getGene("HIV1RT").getTargetStrainModifier("HIV1");
 		assertEquals(
 			Strings.repeat("...", 342) + "FFFEEEDDDCCCBBBAAA" + Strings.repeat("...", 212),
@@ -202,13 +201,13 @@ public class GeneTest {
 
 	@Test
 	public void testCompareTo() {
-        assertSame(0, hiv.getGene("HIV1PR").compareTo(hiv.getGene("HIV1PR")));
-        assertEquals(-1, hiv.getGene("HIV1PR").compareTo(hiv.getGene("HIV1RT")));
-        assertEquals(1,  hiv2.getGene("HIV2AIN").compareTo(hiv2.getGene("HIV2APR")));
-        assertEquals(-1, hiv2.getGene("HIV2AIN").compareTo(hiv2.getGene("HIV2BPR")));
-        assertEquals(-1, hiv2.getGene("HIV2AIN").compareTo(hiv2.getGene("HIV2BRT")));
-        assertEquals(-1, hiv2.getGene("HIV2AIN").compareTo(hiv2.getGene("HIV2BIN")));
-        assertEquals(1,  hiv2.getGene("HIV2BRT").compareTo(hiv2.getGene("HIV2APR")));
+		assertSame(0, hiv.getGene("HIV1PR").compareTo(hiv.getGene("HIV1PR")));
+		assertEquals(-1, hiv.getGene("HIV1PR").compareTo(hiv.getGene("HIV1RT")));
+		assertEquals(1,  hiv2.getGene("HIV2AIN").compareTo(hiv2.getGene("HIV2APR")));
+		assertEquals(-1, hiv2.getGene("HIV2AIN").compareTo(hiv2.getGene("HIV2BPR")));
+		assertEquals(-1, hiv2.getGene("HIV2AIN").compareTo(hiv2.getGene("HIV2BRT")));
+		assertEquals(-1, hiv2.getGene("HIV2AIN").compareTo(hiv2.getGene("HIV2BIN")));
+		assertEquals(1,  hiv2.getGene("HIV2BRT").compareTo(hiv2.getGene("HIV2APR")));
 	}
 
 	@Test(expected = NullPointerException.class)
@@ -220,7 +219,7 @@ public class GeneTest {
 	public void testHashCode() {
 		assertEquals(hiv.getGene("HIV1PR").hashCode(), hiv.getGene("HIV1PR").hashCode());
 	}
-	
+
 	@Test
 	public void testCalcAbsoluteNAposition() {
 		assertEquals(2253, hiv.getGene("HIV1PR").calcAbsoluteNAPosition(1));
@@ -233,7 +232,7 @@ public class GeneTest {
 		assertEquals(6044, hiv.getGene("HIV1tat").calcAbsoluteNAPosition(72));
 		assertEquals(8380, hiv.getGene("HIV1tat").calcAbsoluteNAPosition(73));
 		assertEquals(8464, hiv.getGene("HIV1tat").calcAbsoluteNAPosition(101));
-		
+
 		assertEquals(256, hiv2.getGene("HIV2APR").calcAbsoluteNAPosition(1));
 		assertEquals(553, hiv2.getGene("HIV2ART").calcAbsoluteNAPosition(1));
 		assertEquals(2230, hiv2.getGene("HIV2AIN").calcAbsoluteNAPosition(1));
@@ -242,14 +241,14 @@ public class GeneTest {
 		assertEquals(550, hiv2.getGene("HIV2BRT").calcAbsoluteNAPosition(1));
 		assertEquals(2227, hiv2.getGene("HIV2BIN").calcAbsoluteNAPosition(1));
 	}
-	
+
 	@Test
 	public void testCalcAbsoluteNAPositionOutOfBounds() {
 		expectedEx.expect(RuntimeException.class);
 		expectedEx.expectMessage("HIV2ART aaPos out of bound: 560");
 		hiv2.getGene("HIV2ART").calcAbsoluteNAPosition(560);
 	}
-	
+
 	@Test
 	public void testCalcAbsoluteNAPositionOutOfBounds2() {
 		expectedEx.expect(RuntimeException.class);

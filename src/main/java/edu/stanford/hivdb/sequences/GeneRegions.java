@@ -22,8 +22,10 @@ import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
+/** Ranges of positions of a gene. */
 public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
 
+	/** A range of positions. */
 	public static class GeneRegion {
 		private final Long posStart;
 		private final Long posEnd;
@@ -40,7 +42,7 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 		public Long getSize() { return posEnd - posStart + 1; }
 
 		public Long size() { return getSize(); }
-		
+
 		public boolean contains(long position) {
 			return posStart <= position && position <= posEnd;
 		}
@@ -74,14 +76,22 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 		}
 		return new GeneRegions<>(gene, regions);
 	}
-	
-	
+
+
 	public static <T extends Virus<T>> GeneRegions<T> newGeneRegions(Gene<T> gene, long posStart, long posEnd) {
 		List<GeneRegion> regions = new ArrayList<>();
 		regions.add(new GeneRegion(posStart, posEnd));
 		return new GeneRegions<>(gene, regions);
 	}
 
+	/**
+	 * Creates ranges from positions; consecutive positions become one range.
+	 *
+	 * @param <T> the virus
+	 * @param gene the gene
+	 * @param positions the positions
+	 * @return the ranges
+	 */
 	public static <T extends Virus<T>> GeneRegions<T> newGeneRegions(Gene<T> gene, List<Number> positions) {
 		return GeneRegions.unsafeNewGeneRegions(
 			gene,
@@ -90,7 +100,14 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 				.toArray()
 		);
 	}
-	
+
+	/**
+	 * Creates the ranges of each gene from positions.
+	 *
+	 * @param <T> the virus
+	 * @param genePos the positions
+	 * @return the ranges of each gene
+	 */
 	public static <T extends Virus<T>> List<GeneRegions<T>> newListOfGeneRegions(List<GenePosition<T>> genePos) {
 		return genePos
 			.stream()
@@ -109,9 +126,20 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 			))
 			.collect(Collectors.toList());
 	}
-	
+
+	/**
+	 * Returns the ranges of a gene which were not sequenced: unsequenced
+	 * mutations, and long deletions which look like missing sequence.
+	 *
+	 * @param <T> the virus
+	 * @param gene the gene
+	 * @param firstAA the first sequenced position
+	 * @param lastAA the last sequenced position
+	 * @param mutations the mutations
+	 * @return the unsequenced ranges
+	 */
 	public static <T extends Virus<T>> GeneRegions<T> newUnsequencedRegions(Gene<T> gene, long firstAA, long lastAA, MutationSet<T> mutations) {
-		MutationSet<T> geneMuts = mutations.getGeneMutationsNoSplit(gene); 
+		MutationSet<T> geneMuts = mutations.getGeneMutationsNoSplit(gene);
 		final MutationSet<T> definitiveUnseqs = geneMuts.filterByNoSplit(Mutation::isUnsequenced);
 		final List<Pair<Integer, Integer>> consecutiveDels = new ArrayList<>();
 		for (Mutation<T> mut : mutations) {
@@ -135,7 +163,7 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 			.flatMapToInt(pair -> IntStream.range(pair.getLeft(), pair.getRight()))
 			.mapToObj(i -> i)
 			.collect(Collectors.toSet());
-		
+
 		final MutationSet<T> conditionalUnseqs = geneMuts.filterByNoSplit(mut -> {
 			// mutation is considered "conditionally unsequenced"
 			// if its "N" part is adjacent to a "definitively unsequenced" mutation
@@ -164,7 +192,7 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 			return false;
 		});
 		MutationSet<T> unseqs = definitiveUnseqs.mergesWith(conditionalUnseqs);
-		
+
 		return unsafeNewGeneRegions(
 			gene,
 			Streams.concat(
@@ -177,7 +205,7 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 
 	private final Gene<VirusT> gene;
 	private final List<GeneRegion> regions;
-	
+
 	private GeneRegions(final Gene<VirusT> gene, final List<GeneRegion> regions) {
 		this.gene = gene;
 		this.regions = regions;
@@ -188,6 +216,12 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 
 	public List<GeneRegion> getRegions() { return regions; }
 
+	/**
+	 * Whether a position is in one of the ranges.
+	 *
+	 * @param position the position
+	 * @return true if the position is in a range
+	 */
 	public boolean contains(long position) {
 		for (GeneRegion region : regions) {
 			if (region.contains(position)) {
@@ -207,10 +241,10 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 	public boolean contains(GenePosition<VirusT> genePos) {
 		return contains(genePos.getGene(), genePos.getPosition());
 	}
-	
+
 	/**
 	 * Get the amino acid size of all regions.
-	 * 
+	 *
 	 * @return int
 	 */
 	public Long getSize() {

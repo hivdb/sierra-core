@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.viruses;
@@ -37,8 +37,9 @@ import edu.stanford.hivdb.seqreads.SequenceReadsAssembler;
 import edu.stanford.hivdb.sequences.SequenceAssembler;
 import edu.stanford.hivdb.utilities.Json;
 
+/** A strain of a virus, such as HIV-1. */
 public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<VirusT>> {
-	
+
 	private final String name;
 	private final Integer ordinal;
 	private final String displayText;
@@ -47,6 +48,14 @@ public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<V
 	private transient VirusT virusInstance;
 	private transient Set<DrugClass<VirusT>> drugClasses;
 
+	/**
+	 * Reads the strains of a virus from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the strains by name, in the order of the file
+	 */
 	public static <VirusT extends Virus<VirusT>> Map<String, Strain<VirusT>> loadJson(String raw, VirusT virusIns) {
 		Map<String, Strain<VirusT>> strains = new LinkedHashMap<>();
 		List<Strain<VirusT>> strainList = Json.loadList(raw, Strain.class);
@@ -56,7 +65,9 @@ public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<V
 		}
 		return Collections.unmodifiableMap(strains);
 	}
-	
+
+	// lists the fields; the objects are created by Gson
+	@SuppressWarnings("unused")
 	private Strain(
 		String name, Integer ordinal, String displayText,
 		Integer offsetNA
@@ -66,15 +77,15 @@ public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<V
 		this.displayText = displayText;
 		this.absoluteFirstNA = offsetNA;
 	}
-	
+
 	public VirusT getVirusInstance() {
 		return virusInstance;
 	}
-	
+
 	public String name() {
 		return name;
 	}
-	
+
 	public String getName() {
 		return name;
 	}
@@ -82,15 +93,15 @@ public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<V
 	public String getDisplayText() {
 		return displayText;
 	}
-	
+
 	public Integer getAbsoluteFirstNA() {
 		return absoluteFirstNA;
 	}
-	
+
 	public Gene<VirusT> getGene(String name) {
 		return virusInstance.getGene(this.name + name);
 	}
-	
+
 	public Collection<Gene<VirusT>> getGenes(List<String> names) {
 		return names.stream()
 			.map(name -> virusInstance.getGene(this.name + name))
@@ -100,7 +111,8 @@ public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<V
 	public Collection<Gene<VirusT>> getGenes() {
 		return virusInstance.getGenes(this);
 	}
-	
+
+	/** Returns the drug classes of this strain. */
 	public Set<DrugClass<VirusT>> getDrugClasses() {
 		if (drugClasses == null) {
 			Set<DrugClass<VirusT>> drugClasses = (
@@ -114,15 +126,15 @@ public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<V
 		}
 		return drugClasses;
 	}
-	
+
 	public SequenceReadsAssembler<VirusT> getSequenceReadsAssembler() {
 		return virusInstance.getSequenceReadsAssembler(this);
 	}
-	
+
 	public SequenceAssembler<VirusT> getSequenceAssembler() {
 		return virusInstance.getSequenceAssembler(this);
 	}
-	
+
 	@Override
 	public String toString() {
 		return name();
@@ -146,6 +158,6 @@ public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<V
 	public int compareTo(Strain<VirusT> o) {
 		return ordinal.compareTo(o.ordinal);
 	}
-	
+
 
 }

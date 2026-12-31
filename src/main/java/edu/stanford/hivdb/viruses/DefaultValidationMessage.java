@@ -3,8 +3,9 @@ package edu.stanford.hivdb.viruses;
 import edu.stanford.hivdb.utilities.ValidationLevel;
 import edu.stanford.hivdb.utilities.ValidationMessage;
 
+/** The messages of the default validators. */
 public enum DefaultValidationMessage implements ValidationMessage {
-	
+
 	NoGeneFound(
 		ValidationLevel.CRITICAL,
 		"There were no %s genes found, refuse to process."
@@ -89,20 +90,20 @@ public enum DefaultValidationMessage implements ValidationMessage {
 		"choosing a higher mutation detection threshold or a lower nucleotide " +
 		"mixture threshold."
 	);
-	
+
 	public final ValidationLevel level;
 	public final String template;
-	
+
 	DefaultValidationMessage(ValidationLevel level, String template) {
 		this.level = level;
 		this.template = template;
 	}
-	
+
 	@Override
 	public final ValidationLevel getLevel() {
 		return level;
 	}
-	
+
 	@Override
 	public final String getTemplate() {
 		return template;

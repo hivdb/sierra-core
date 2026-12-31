@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 package edu.stanford.hivdb.genotypes;
 
@@ -25,17 +25,26 @@ import java.util.NoSuchElementException;
 
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * The results of comparing a sequence with all genotype references, closest
+ * first.
+ */
 public class GenotypeResult<VirusT extends Virus<VirusT>> {
 
 	private List<BoundGenotype<VirusT>> genotypes;
 
+	/**
+	 * Sorts the results by distance.
+	 *
+	 * @param genotypes the result of each reference
+	 */
 	public GenotypeResult(List<BoundGenotype<VirusT>> genotypes) {
 		genotypes.sort((g1, g2) -> {
 			int cmp = g1.getDistance().compareTo(g2.getDistance());
 			/*
 			 * Comment out due to under certain case it "violates the general contract"
 			 * We should figure out the real reason behind this and fix it
-			 * 
+			 *
 			if (cmp == 0) {
 				List<Genotype<VirusT>> g1Parents = g1.getParentGenotypes();
 				List<Genotype<VirusT>> g2Parents = g2.getParentGenotypes();
@@ -59,6 +68,12 @@ public class GenotypeResult<VirusT extends Virus<VirusT>> {
 		return genotypes.get(0);
 	}
 
+	/**
+	 * Returns the closest result whose genotype is a parent of the genotype of a result.
+	 *
+	 * @param firstBg the result
+	 * @return the closest result of a parent genotype, or null
+	 */
 	public BoundGenotype<VirusT> getParentFallbackMatch(BoundGenotype<VirusT> firstBg) {
 		try {
 			return genotypes.stream()
@@ -82,6 +97,12 @@ public class GenotypeResult<VirusT extends Virus<VirusT>> {
 		}
 	}
 
+	/**
+	 * Returns the closest result whose genotype is a child of the genotype of a result.
+	 *
+	 * @param firstBg the result
+	 * @return the closest result of a child genotype, or null
+	 */
 	public BoundGenotype<VirusT> getChildFallbackMatch(BoundGenotype<VirusT> firstBg) {
 		try {
 			return genotypes.stream()
@@ -95,20 +116,24 @@ public class GenotypeResult<VirusT extends Virus<VirusT>> {
 			return null;
 		}
 	}
-	
+
 	public List<BoundGenotype<VirusT>> getAllMatches() {
 		return Collections.unmodifiableList(genotypes);
 	}
 
+	/**
+	 * Returns the closest result, or a fallback to a parent or child genotype if
+	 * the closest one is too distant.
+	 */
 	public BoundGenotype<VirusT> getBestMatch() {
 		BoundGenotype<VirusT> first = getFirstMatch();
 		BoundGenotype<VirusT> parentFb = getParentFallbackMatch(first);
 		BoundGenotype<VirusT> childFb = getChildFallbackMatch(first);
-		
+
 		if (first == null) {
 			return null;
 		}
-		
+
 		return first.useOrFallbackTo(parentFb, childFb);
 	}
 

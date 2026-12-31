@@ -3,6 +3,7 @@ package edu.stanford.hivdb.genotypes;
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 
 import com.google.gson.Gson;
 
@@ -18,8 +19,8 @@ public class TestSequence {
 			TestSequence.class.getClassLoader()
 			.getResourceAsStream("GenotypeTestSequences/" + fileName));
 		return new Gson().fromJson(
-				new BufferedReader(new InputStreamReader(json)),
-			    TestSequence.class);
+				new BufferedReader(new InputStreamReader(json, StandardCharsets.UTF_8)),
+				TestSequence.class);
 	}
 
 }

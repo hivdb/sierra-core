@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.viruses;
@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -39,6 +40,7 @@ import edu.stanford.hivdb.mutations.MutationType;
 import edu.stanford.hivdb.utilities.AssertUtils;
 import edu.stanford.hivdb.utilities.Json;
 
+/** A gene of a strain of a virus. */
 public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<VirusT>> {
 
 	private final String name;
@@ -56,6 +58,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 	private transient Set<MutationType<VirusT>> mutationTypeObjs;
 	private transient Set<DrugClass<VirusT>> drugClasses;
 
+	/** A position outside of the gene. */
 	public static class GenePositionOutOfBoundsException extends StringIndexOutOfBoundsException {
 		private static final long serialVersionUID = -516232082875492853L;
 
@@ -65,17 +68,25 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 	}
 
 
+	/**
+	 * Reads the genes of a virus from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the genes by name, in the order of the file
+	 */
 	public static <VirusT extends Virus<VirusT>> Map<String, Gene<VirusT>> loadJson(String raw, VirusT virusIns) {
 		Map<String, Gene<VirusT>> genes = new LinkedHashMap<>();
 		List<Gene<VirusT>> geneList = Json.loadList(raw, Gene.class);
 		for (Gene<VirusT> gene : geneList) {
 			gene.virusInstance = virusIns;
 			genes.put(gene.getName(), gene);
-			genes.put(gene.getName().toUpperCase(), gene);
+			genes.put(gene.getName().toUpperCase(Locale.ROOT), gene);
 			if (gene.synonyms != null) {
 				for (String synonym : gene.synonyms) {
 					genes.put(synonym, gene);
-					genes.put(synonym.toUpperCase(), gene);
+					genes.put(synonym.toUpperCase(Locale.ROOT), gene);
 				}
 			}
 		}
@@ -86,9 +97,11 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		return virusInstance;
 	}
 
+	// lists the fields; the objects are created by Gson
+	@SuppressWarnings("unused")
 	private Gene(
 		String name,
-		Integer ordinal, 
+		Integer ordinal,
 		String strain,
 		String abstractGene,
 		String refSequence,
@@ -107,15 +120,21 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		this.synonyms = synonyms;
 		this.refRanges = refRanges;
 	}
-	
+
 	public String name() {
 		return name;
 	}
-	
+
 	public List<List<Integer>> getRefRanges() {
 		return refRanges;
 	}
-	
+
+	/**
+	 * Returns the position in the reference genome of the first base of a codon.
+	 *
+	 * @param aaPos the position of the codon in the gene
+	 * @return the position in the reference genome
+	 */
 	public int calcAbsoluteNAPosition(Integer aaPos) {
 		int minRelNAPos0 = 0;
 		int maxRelNAPos0;
@@ -131,33 +150,39 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 			String.format("%s aaPos out of bound: %d", name, aaPos)
 		);
 	}
-	
+
 	public String getName() {
 		return name;
 	}
-	
+
 	public String getDisplay() {
 		return virusInstance.getGeneDisplay(abstractGene);
 	}
-	
+
 	/**
 	 * Get corresponding gene in main strain.
-	 * 
+	 *
 	 * For example, for HIV2 virus, the main strain is HIV2A.
-	 * Therefore for HIV2BRT, the main strain is HIV2ART. 
-	 * 
+	 * Therefore for HIV2BRT, the main strain is HIV2ART.
+	 *
 	 * @return gene
 	 */
 	public Gene<VirusT> getMainStrainGene() {
 		Strain<VirusT> mainStrain = virusInstance.getMainStrain();
 		return getTargetStrainGene(mainStrain);
 	}
-	
+
 	public Gene<VirusT> getTargetStrainGene(String targetStrainName) {
 		Strain<VirusT> targetStrain = virusInstance.getStrain(targetStrainName);
 		return getTargetStrainGene(targetStrain);
 	}
 
+	/**
+	 * Returns this gene in another strain.
+	 *
+	 * @param targetStrain the strain
+	 * @return the gene
+	 */
 	public Gene<VirusT> getTargetStrainGene(Strain<VirusT> targetStrain) {
 		if (getStrain() == targetStrain) {
 			return this;
@@ -166,21 +191,27 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 			return targetStrain.getGene(getAbstractGene());
 		}
 	}
-	
+
 	@Deprecated
 	public int getLength() {
 		// deprecated, use getAASize instead
 		return refSequence.length();
 	}
-	
+
 	public int getAASize() {
 		return refSequence.length();
 	}
-	
+
 	public int getNASize() {
 		return refSequence.length() * 3;
 	}
-	
+
+	/**
+	 * Returns the reference amino acid at a position.
+	 *
+	 * @param pos the position
+	 * @return the amino acid
+	 */
 	public Character getRefChar(int pos) {
 		try {
 			return refSequence.charAt(pos - 1);
@@ -208,7 +239,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 	public String getAbstractGene() {
 		return abstractGene;
 	}
-	
+
 	/**
 	 * Get StrainModifier where targetStrain=mainStrain
 	 */
@@ -219,11 +250,17 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 	public StrainModifier getTargetStrainModifier(Gene<?> targetGene) {
 		return getTargetStrainModifier(targetGene.getStrain().getName());
 	}
-	
+
 	public StrainModifier getTargetStrainModifier(Strain<?> targetStrain) {
 		return getTargetStrainModifier(targetStrain.getName());
 	}
-	
+
+	/**
+	 * Returns the modifier which converts positions of this gene to another strain.
+	 *
+	 * @param targetStrainText the name of the strain
+	 * @return the modifier
+	 */
 	public StrainModifier getTargetStrainModifier(String targetStrainText) {
 		if (strainModifierMap == null) {
 			Map<String, StrainModifier> strainModifierMap = (
@@ -250,6 +287,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		);
 	}
 
+	/** Returns the drug classes of this gene. */
 	public Set<DrugClass<VirusT>> getDrugClasses() {
 		if (drugClasses == null) {
 			Strain<VirusT> strain = getStrain();
@@ -267,7 +305,8 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		}
 		return drugClasses;
 	}
-	
+
+	/** Returns the mutation types of this gene. */
 	public Set<MutationType<VirusT>> getMutationTypes() {
 		if (mutationTypeObjs == null) {
 			Set<MutationType<VirusT>> mutationTypeObjs = (
@@ -279,7 +318,8 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		}
 		return mutationTypeObjs;
 	}
-	
+
+	/** Returns the mutation type for mutations of no other type. */
 	public MutationType<VirusT> getOtherMutationType() {
 		for (MutationType<VirusT> mutType : getMutationTypes()) {
 			if (mutType.isOther()) {
@@ -291,6 +331,13 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		);
 	}
 
+	/**
+	 * Returns the positions of a range, limited to the gene.
+	 *
+	 * @param startPos the first position
+	 * @param endPos the last position
+	 * @return the positions
+	 */
 	public Collection<GenePosition<VirusT>> getGenePositionsBetween(int startPos, int endPos) {
 		Set<GenePosition<VirusT>> genePositions = new LinkedHashSet<>();
 		startPos = Math.max(startPos, 1);

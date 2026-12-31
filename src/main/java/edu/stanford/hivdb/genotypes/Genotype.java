@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 package edu.stanford.hivdb.genotypes;
 
@@ -37,8 +37,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 
+/** A genotype (or subtype) of a virus. */
 public class Genotype<VirusT extends Virus<VirusT>> {
 
+	/** The part of a recombinant form which belongs to one genotype. */
 	public static class RegionalGenotype<VirusT extends Virus<VirusT>> {
 		private Double proportion;
 		private Integer length;
@@ -91,7 +93,7 @@ public class Genotype<VirusT extends Virus<VirusT>> {
 	private GenotypeClassificationLevel classificationLevel;
 	private Double distanceUpperLimit;
 	private List<CRFRegion> regions;
-	
+
 	private transient VirusT virusInstance;
 
 	private static class CRFRegion {
@@ -100,10 +102,17 @@ public class Genotype<VirusT extends Virus<VirusT>> {
 		int end;
 	}
 
+	/**
+	 * Reads the genotypes of a virus from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the genotypes by name
+	 */
 	public static <VirusT extends Virus<VirusT>> Map<String, Genotype<VirusT>> loadJson(String raw, VirusT virusIns) {
 		// InputStream json = HIVGenotype.class.getClassLoader().getResourceAsStream("HIVGenotypes.json");
-		Map<String, Genotype<VirusT>> genotypes = new LinkedHashMap<>();
-		genotypes = Json.loadMap(raw, Genotype.class);
+		Map<String, Genotype<VirusT>> genotypes = Json.loadMap(raw, Genotype.class);
 		for (Genotype<VirusT> genotype : genotypes.values()) {
 			genotype.virusInstance = virusIns;
 		}
@@ -200,6 +209,14 @@ public class Genotype<VirusT extends Virus<VirusT>> {
 		return distance < distanceUpperLimit;
 	}
 
+	/**
+	 * Returns the genotypes in a range of a recombinant form, with their
+	 * proportions. A genotype which is not a recombinant form returns itself.
+	 *
+	 * @param firstNA the first position of the range
+	 * @param lastNA the last position of the range
+	 * @return the genotypes in the range
+	 */
 	public List<RegionalGenotype<VirusT>> getRegionalGenotypes(int firstNA, int lastNA) {
 		Map<Genotype<VirusT>, Pair<Double, Integer>> mapResults = new LinkedHashMap<>();
 		double total = lastNA - firstNA;

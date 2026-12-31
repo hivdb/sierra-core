@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 package edu.stanford.hivdb.genotypes;
 
@@ -30,6 +30,10 @@ import edu.stanford.hivdb.genotypes.Genotype.RegionalGenotype;
 import edu.stanford.hivdb.mutations.StrainModifier;
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * The result of comparing a sequence with one genotype reference: the
+ * distance and the discordant positions.
+ */
 public class BoundGenotype<VirusT extends Virus<VirusT>> {
 
 	private String sequence;
@@ -92,7 +96,7 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 	 */
 	public String getSequence() {
 		return sequence;
-	};
+	}
 
 	/** get first compared NA position
 	 *
@@ -129,11 +133,11 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 	public String getReferenceAccession() {
 		return reference.getAccession();
 	}
-	
+
 	public String getReferenceCountry() {
 		return reference.getCountry();
 	}
-	
+
 	public Integer getReferenceYear() {
 		return reference.getYear();
 	}
@@ -145,7 +149,7 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 	public Genotype<VirusT> getGenotype() {
 		return reference.getGenotype();
 	}
-	
+
 	public Genotype<VirusT> getSubtype() {
 		return reference.getGenotype();
 	}
@@ -198,7 +202,7 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 		}
 		return displayGenotypes;
 	}
-	
+
 	public List<Genotype<VirusT>> getDisplaySubtypes() {
 		return getDisplayGenotypes();
 	}
@@ -238,6 +242,10 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 		return buf.toString();
 	}
 
+	/**
+	 * Returns the name of the genotype (or the genotypes of a recombinant form)
+	 * without the distance.
+	 */
 	public String getDisplayWithoutDistance() {
 		StringBuffer buf = new StringBuffer();
 		for (Genotype<VirusT> genotype : getDisplayGenotypes()) {
@@ -317,7 +325,7 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 	public List<Genotype<VirusT>> getParentGenotypes() {
 		return getGenotype().getParentGenotypes();
 	}
-	
+
 	protected BoundGenotype<VirusT> fallbackTo(
 		BoundGenotype<VirusT> parentFb,
 		BoundGenotype<VirusT> childFb
@@ -330,7 +338,7 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 		if (
 			parentFbDistDiff < maxDistDiff &&
 			(
-				(parentFbChk &&	!childFbChk) || 
+				(parentFbChk &&	!childFbChk) ||
 				parentFbDistDiff < childFbDistDiff
 			)
 		) {
@@ -348,6 +356,14 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 		return null;
 	}
 
+	/**
+	 * Returns this result, or a fallback result if this one is too distant from
+	 * its reference. See fallbackTo for the rules.
+	 *
+	 * @param parentFb the closest result of a parent genotype, or null
+	 * @param childFb the closest result of a child genotype, or null
+	 * @return this result or one of the fallbacks
+	 */
 	public BoundGenotype<VirusT> useOrFallbackTo(
 		BoundGenotype<VirusT> parentFb,
 		BoundGenotype<VirusT> childFb

@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.utilities;
@@ -29,6 +29,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 
+/** Reads and writes JSON with Gson. */
 public class Json {
 
 	private static final Gson gson;
@@ -44,7 +45,7 @@ public class Json {
 	public static String dumps(Object object) {
 		return gson.toJson(object);
 	}
-	
+
 	public static String dumpsUgly(Object object) {
 		return uglyGson.toJson(object);
 	}
@@ -56,13 +57,13 @@ public class Json {
 	public static <T> T loads(String json, Type type) {
 		return gson.fromJson(json, type);
 	}
-	
+
 	public static <T> T loads(String json, TypeToken<T> typeToken) {
 		return gson.fromJson(json, typeToken.getType());
 	}
 
 	/**
-	 * Loads a list of generic objects, such as `Gene<VirusT>`. Gson doesn't
+	 * Loads a list of generic objects, such as {@code Gene<VirusT>}. Gson doesn't
 	 * accept a TypeToken which contains a type variable.
 	 */
 	public static <T> List<T> loadList(String json, Class<? super T> itemType) {
@@ -83,7 +84,7 @@ public class Json {
 	public static <T> T loads(Reader json, Type type) {
 		return gson.fromJson(json, type);
 	}
-	
+
 	public static <T> T loads(Reader json, TypeToken<T> typeToken) {
 		return gson.fromJson(json, typeToken.getType());
 	}

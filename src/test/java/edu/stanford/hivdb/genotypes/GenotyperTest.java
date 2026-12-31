@@ -12,7 +12,7 @@ import edu.stanford.hivdb.sequences.Aligner;
 import edu.stanford.hivdb.sequences.Sequence;
 
 public class GenotyperTest {
-	
+
 	private static final TestVirus hiv = TestVirus.getInstance();
 
 	@Test
@@ -25,18 +25,18 @@ public class GenotyperTest {
 		assertEquals("KJ485697", primary.getReference().getAccession());
 		assertEquals(65.0 / 2841, primary.getDistance(), 1e-10);
 		assertEquals("B", result.getParentFallbackMatch(primary).getGenotype().getIndexName());
-		
+
 		GenotypeResult<TestVirus> result2 = hiv.getGenotyper().compareAll(
 				seqX51.sequence,
 				seqX51.firstNA);
-		
+
 		BoundGenotype<TestVirus> primary2 = result.getFirstMatch();
 		assertEquals("X51", primary2.getGenotype().getIndexName());
 		assertEquals("KJ485697", primary2.getReference().getAccession());
 		assertEquals(65.0 / 2841, primary2.getDistance(), 1e-10);
 		assertEquals("B", result2.getParentFallbackMatch(primary).getGenotype().getIndexName());
-		
-		
+
+
 		// test boundary cases
 		StringBuffer buf = new StringBuffer(seqX51.sequence);
 		buf.setCharAt(0, 'A');
@@ -85,7 +85,7 @@ public class GenotyperTest {
 		 *   RT67N:GAC=>AAC (2748); RT70R:AAA=>AGA (2758);
 		 *   RT184V:ATG=>GTG (3099); RT219Q:AAA=>CAA (3204)
 		 */
-		
+
 		assertFalse(primary.getDiscordanceList().contains(2748));
 		assertFalse(primary.getDiscordanceList().contains(2758));
 		assertFalse(primary.getDiscordanceList().contains(3099));
@@ -93,7 +93,7 @@ public class GenotyperTest {
 
 		assertEquals(37.0 / 1174, primary.getDistance(), 1e-10);
 	}
-	
+
 	@Test
 	public void testDQ366663() {
 		Sequence seq = TestSequencesFiles.readSequence("DQ366663");

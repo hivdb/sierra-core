@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.drugs;
@@ -39,6 +39,7 @@ import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A drug class of a virus, such as NRTI. */
 public class DrugClass<VirusT extends Virus<VirusT>> implements Comparable<DrugClass<VirusT>> {
 
 	private final String name;
@@ -54,6 +55,14 @@ public class DrugClass<VirusT extends Virus<VirusT>> implements Comparable<DrugC
 	private transient Set<MutationType<VirusT>> mutationTypeObjects;
 	private transient Collection<Drug<VirusT>> allDrugs;
 
+	/**
+	 * Reads the drug classes of a virus from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the drug classes by name, in the order of the file
+	 */
 	public static <VirusT extends Virus<VirusT>> Map<String, DrugClass<VirusT>> loadJson(String raw, VirusT virusIns) {
 		Map<String, DrugClass<VirusT>> drugClasses = new LinkedHashMap<>();
 		List<DrugClass<VirusT>> dcList = Json.loadList(raw, DrugClass.class);
@@ -79,6 +88,8 @@ public class DrugClass<VirusT extends Virus<VirusT>> implements Comparable<DrugC
 		this.strainObjs = Collections.unmodifiableSet(strainObjs);
 	}
 
+	// lists the fields; the objects are created by Gson
+	@SuppressWarnings("unused")
 	private DrugClass(
 		String name, Integer ordinal, String fullName,
 		String abstractGene, List<String> strains,
@@ -134,6 +145,7 @@ public class DrugClass<VirusT extends Virus<VirusT>> implements Comparable<DrugC
 		return strainObjs.contains(strain);
 	}
 
+	/** Returns the mutation types of the drug class, such as major and accessory. */
 	public Set<MutationType<VirusT>> getMutationTypes() {
 		if (mutationTypeObjects == null) {
 			Set<MutationType<VirusT>> mutationTypeObjects = (

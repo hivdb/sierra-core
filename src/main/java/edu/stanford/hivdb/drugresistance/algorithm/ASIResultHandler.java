@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 package edu.stanford.hivdb.drugresistance.algorithm;
 
@@ -58,22 +58,34 @@ import edu.stanford.hivdb.mutations.StrainModifier;
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** Converts the results of the ASI interpreter to drug susceptibilities. */
 public class ASIResultHandler {
-	
+
 	/**
-	 * Convert an ASI EvaluatedDrug to Drug<VirusT>
-	 * 
-	 * @param <T>
-	 * @param virusIns
-	 * @param evalDrug
-	 * @return
+	 * Returns the drug of a result of the ASI interpreter.
+	 *
+	 * @param <T> the virus
+	 * @param virusIns the virus
+	 * @param evalDrug the result of the ASI interpreter for one drug
+	 * @return the drug
 	 */
-	public final static <T extends Virus<T>> Drug<T> convertDrug(T virusIns, EvaluatedDrug evalDrug) {
+	public static final <T extends Virus<T>> Drug<T> convertDrug(T virusIns, EvaluatedDrug evalDrug) {
 		String drugName = evalDrug.getDrug().toString();
 		return virusIns.getDrug(drugName);
 	}
-	
-	public final static <T extends Virus<T>> ASIDrugSusc<T> extractDrugSusc(
+
+	/**
+	 * Converts the result of the ASI interpreter for one drug. Mutations are
+	 * converted from the strain of the algorithm to the target strain.
+	 *
+	 * @param <T> the virus
+	 * @param virusIns the virus
+	 * @param targetGene the gene of the result
+	 * @param evalDrug the result of the ASI interpreter
+	 * @param algorithm the algorithm
+	 * @return the drug susceptibility
+	 */
+	public static final <T extends Virus<T>> ASIDrugSusc<T> extractDrugSusc(
 		T virusIns,
 		Gene<T> targetGene,
 		EvaluatedDrug evalDrug,
@@ -81,7 +93,7 @@ public class ASIResultHandler {
 	) {
 		Gene<T> srcGene = targetGene.getMainStrainGene();
 		StrainModifier strainModifier = srcGene.getTargetStrainModifier(targetGene);
-		
+
 		String drugName = evalDrug.getDrug().toString();
 		Drug<T> drug = virusIns.getDrug(drugName);
 		Map<String, MutationSet<T>> gpMutations = new TreeMap<>();
@@ -135,7 +147,7 @@ public class ASIResultHandler {
 					String gpKey = StringUtils.join(mutations.getPositions(), "+");
 					MutationSet<T> prevMuts = gpMutations.getOrDefault(gpKey, new MutationSet<>());
 					mutations = mutations.mergesWith(prevMuts);
-     
+
 					gpMutations.put(gpKey, mutations);
 					Double newScore = scoredItem.getScore();
 					if (Math.abs(newScore) > 1e-5) {
@@ -145,13 +157,13 @@ public class ASIResultHandler {
 						);
 					}
 				}
-				
+
 			}
 			else if (evaluatedResult instanceof Boolean) {
 				// level rules available
 				Boolean tmpTriggered = (Boolean) evaluatedResult;
 				if (highestTotalScore > Double.NEGATIVE_INFINITY) {
-					/**
+					/*
 					 * don't save level rules for a drug already with scores
 					 *
 					 * The rationale:
@@ -187,7 +199,17 @@ public class ASIResultHandler {
 		);
 	}
 
-	public final static <T extends Virus<T>> EvaluatedGene evalutateGeneMutations(
+	/**
+	 * Runs an algorithm on the mutations of a gene. The mutations are converted
+	 * to the main strain of the gene first.
+	 *
+	 * @param <T> the virus
+	 * @param srcGene the gene of the mutations
+	 * @param mutations the mutations
+	 * @param algorithm the algorithm
+	 * @return the result of the ASI interpreter, or null if the algorithm has no rules for the gene
+	 */
+	public static final <T extends Virus<T>> EvaluatedGene evalutateGeneMutations(
 		Gene<T> srcGene,
 		MutationSet<T> mutations,
 		DrugResistanceAlgorithm<T> algorithm
@@ -222,7 +244,16 @@ public class ASIResultHandler {
 		}
 	}
 
-	public final static <T extends Virus<T>> SortedSet<ASIDrugSusc<T>> extractDrugSuscs(
+	/**
+	 * Converts the results of the ASI interpreter for all drugs of a gene.
+	 *
+	 * @param <T> the virus
+	 * @param targetGene the gene
+	 * @param evaluatedGene the result of the ASI interpreter, or null
+	 * @param algorithm the algorithm
+	 * @return the drug susceptibilities; empty if there is no result
+	 */
+	public static final <T extends Virus<T>> SortedSet<ASIDrugSusc<T>> extractDrugSuscs(
 		Gene<T> targetGene, EvaluatedGene evaluatedGene, DrugResistanceAlgorithm<T> algorithm
 	) {
 		if (evaluatedGene == null) {
@@ -243,7 +274,7 @@ public class ASIResultHandler {
 					asiDrugSuscs.add(drugSusc);
 				}
 			}
-			
+
 		}
 		return asiDrugSuscs;
 	}
@@ -269,7 +300,7 @@ public class ASIResultHandler {
 				mut
 			);
 		}
-		
+
 		List<BoundComment<T>> results = new ArrayList<>();
 		for (Object def : defs) {
 			CommentDefinition cmtDef = (CommentDefinition) def;
@@ -285,10 +316,10 @@ public class ASIResultHandler {
 					String.format("Invalid comment name: %s", commentName)
 				);
 			}
-			
+
 			for (Map.Entry<GenePosition<T>, String> entry : condComment.getMutationLookup().entrySet()) {
 				GenePosition<T> genePos = entry.getKey();
-			
+
 				Mutation<T> matchedMut = mutMap.get(genePos);
 
 				if (matchedMut != null) {
@@ -315,10 +346,10 @@ public class ASIResultHandler {
 			}
 
 		}
-		results.sort((a, b) -> a.getBoundMutation().compareTo(b.getBoundMutation())); 
+		results.sort((a, b) -> a.getBoundMutation().compareTo(b.getBoundMutation()));
 		return results;
 	}
-	
+
 	/**
 	 * Finds the drug level comments of an algorithm which apply.
 	 *
@@ -368,5 +399,5 @@ public class ASIResultHandler {
 		}
 		return results;
 	}
-	
+
 }

@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.drugresistance.algorithm;
@@ -32,6 +32,7 @@ import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.mutations.MutationSet;
 
+/** Runs several algorithms on the same mutations, to compare their results. */
 public class AlgorithmComparison<VirusT extends Virus<VirusT>> {
 
 	protected static <VirusT extends Virus<VirusT>> List<GeneDR<VirusT>> calcGeneDRFromAlgorithms(
@@ -51,6 +52,12 @@ public class AlgorithmComparison<VirusT extends Virus<VirusT>> {
 
 	public List<ASIDrugSusc<VirusT>> getComparisonResults() { return comparisonResults; }
 
+	/**
+	 * Runs the algorithms on each gene of the mutations.
+	 *
+	 * @param allMutations the mutations
+	 * @param algorithms the algorithms
+	 */
 	public AlgorithmComparison (
 		MutationSet<VirusT> allMutations,
 		Collection<DrugResistanceAlgorithm<VirusT>> algorithms
@@ -74,7 +81,7 @@ public class AlgorithmComparison<VirusT extends Virus<VirusT>> {
 	public List<GeneDR<VirusT>> getGeneDR(Gene<VirusT> gene) {
 		return this.geneDRMap.get(gene);
 	}
-	
+
 	public Collection<DrugResistanceAlgorithm<VirusT>> getAlgorithms() {
 		return algorithms;
 	}

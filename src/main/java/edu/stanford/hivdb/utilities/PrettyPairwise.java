@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.utilities;
@@ -34,6 +34,7 @@ import edu.stanford.hivdb.mutations.MutationSet;
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** The alignment of a gene sequence and its reference, as lines of text for display. */
 public class PrettyPairwise<VirusT extends Virus<VirusT>> {
 
 	private List<String> positionLine = new ArrayList<>();
@@ -48,10 +49,19 @@ public class PrettyPairwise<VirusT extends Virus<VirusT>> {
 	public List<String> getMutationLine() { return mutationLine; }
 
 
+	/**
+	 * Lines up the positions, reference amino acids, aligned bases and mutations.
+	 *
+	 * @param gene the gene
+	 * @param alignedNAs the aligned bases
+	 * @param firstAA the first aligned position
+	 * @param mutations the mutations
+	 * @param frameShifts the frame shifts
+	 */
 	public PrettyPairwise(
 			final Gene<VirusT> gene, final String alignedNAs, final int firstAA,
 			final MutationSet<VirusT> mutations, Collection<FrameShift<VirusT>> frameShifts) {
-		int numAAs = (int) alignedNAs.length()/3;
+		int numAAs = alignedNAs.length() / 3;
 		Map<Integer, FrameShift<VirusT>> fsInsMap = (
 			frameShifts.stream()
 			.filter(fs -> fs.isInsertion())
@@ -88,11 +98,11 @@ public class PrettyPairwise<VirusT extends Virus<VirusT>> {
 
 				if (preInsertionAA.length() == 1) {
 					fmtPreInsertionAA = " " + preInsertionAA + " ";
- 				} else if (preInsertionAA.length() == 2) {
- 					fmtPreInsertionAA = preInsertionAA + " ";
- 				} else {
- 					fmtPreInsertionAA = preInsertionAA;
- 				}
+				} else if (preInsertionAA.length() == 2) {
+					fmtPreInsertionAA = preInsertionAA + " ";
+				} else {
+					fmtPreInsertionAA = preInsertionAA;
+				}
 
 				char[] insertedAAs = insertionAAText[1].toCharArray();
 
@@ -130,11 +140,11 @@ public class PrettyPairwise<VirusT extends Virus<VirusT>> {
 				String fmtMutAAs;
 				if (mutAAs.length() == 1) {
 					fmtMutAAs = " " + mutAAs + " ";
- 				} else if (mutAAs.length() == 2) {
- 					fmtMutAAs = mutAAs + " ";
- 				} else {
- 					fmtMutAAs = mutAAs;
- 				}
+				} else if (mutAAs.length() == 2) {
+					fmtMutAAs = mutAAs + " ";
+				} else {
+					fmtMutAAs = mutAAs;
+				}
 				this.mutationLine.add(fmtMutAAs);
 			}
 

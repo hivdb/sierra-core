@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.utilities;
@@ -30,6 +30,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -41,10 +42,11 @@ import net.sf.jfasta.impl.FASTAElementIterator;
 import net.sf.jfasta.impl.FASTAFileReaderImpl;
 import net.sf.jfasta.impl.FASTAFileWriter;
 
+/** Reads and writes FASTA, and fetches sequences from GenBank. */
 public class FastaUtils {
 
 	private static transient double fetchGenbankLastRun = -1;
-	
+
 	private FastaUtils() {}
 
 	/**
@@ -58,11 +60,11 @@ public class FastaUtils {
 	 * at the beginning of the file (or string). Note this method removes
 	 * all comments following the first one.
 	 *
-	 * @param stream
-	 * @return InputStream
+	 * @param stream the FASTA content
+	 * @return the FASTA content without the extra comments
 	 */
 	private static InputStream cleanup(final InputStream stream) {
-		final BufferedReader reader = new BufferedReader(new InputStreamReader(stream));
+		final BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
 		List<String> result = new ArrayList<>();
 		boolean isPrevIdentLine = false;
 
@@ -81,12 +83,12 @@ public class FastaUtils {
 		if (!(resultStr.startsWith(">") || resultStr.isEmpty())) {
 			resultStr = ">UnnamedSequence\n" + resultStr;
 		}
-		return new ByteArrayInputStream(resultStr.getBytes());
+		return new ByteArrayInputStream(resultStr.getBytes(StandardCharsets.UTF_8));
 	}
 
 	/**
 	 * Fetches a list of Genbank nucleotide sequences
-	 * 
+	 *
 	 * IMPORTANT: This function is only designed for unit tests. Use it in
 	 * production will significant reduce the performance and stability.
 	 *
@@ -96,7 +98,7 @@ public class FastaUtils {
 	public static List<Sequence> fetchGenbank(Collection<String> accessions) {
 		if (fetchGenbankLastRun - System.currentTimeMillis() < 1000) {
 			/* Genbank applies threshold to requests from same origin IP.
-			 * 
+			 *
 			 * To avoid errors, this block ensures that the time interval
 			 * between each request must greater than 1000ms.
 			 */
@@ -139,7 +141,7 @@ public class FastaUtils {
 	 * each containing a string of NAs and a header.
 	 * The NAs can be on multiple lines. Each line (absent whitespace) is added to
 	 * the sequence until '&gt;' is encountered
-	 * 
+	 *
 	 * @param stream	File input stream
 	 * @return 			List&lt;Sequence&gt;
 	 */
@@ -162,10 +164,17 @@ public class FastaUtils {
 	}
 
 	public static List<Sequence> readString(String inputString) {
-		InputStream stream = new ByteArrayInputStream(inputString.getBytes());
+		InputStream stream = new ByteArrayInputStream(inputString.getBytes(StandardCharsets.UTF_8));
 		return readStream(stream);
 	}
 
+	/**
+	 * Writes sequences as FASTA.
+	 *
+	 * @param sequences the sequences
+	 * @param stream where to write
+	 * @param useSHA512Name use the SHA-512 of each sequence as its name
+	 */
 	public static void writeStream(Collection<Sequence> sequences, OutputStream stream, boolean useSHA512Name) {
 		try (
 			FASTAFileWriter writer = new FASTAFileWriter(stream);
@@ -180,11 +189,18 @@ public class FastaUtils {
 			throw new RuntimeException(e);
 		}
 	}
-	
+
 	public static void writeStream(Collection<Sequence> sequences, OutputStream stream) {
 		writeStream(sequences, stream, false);
 	}
 
+	/**
+	 * Writes sequences to a FASTA file.
+	 *
+	 * @param sequences the sequences
+	 * @param filePath the path of the file
+	 * @param useSHA512Name use the SHA-512 of each sequence as its name
+	 */
 	public static void writeFile(Collection<Sequence> sequences, String filePath, boolean useSHA512Name) {
 		File out = new File(filePath);
 		try (
@@ -208,7 +224,7 @@ public class FastaUtils {
 	public static void writeFile(Sequence sequence, String filePath, boolean useSHA512Name) {
 		writeFile(List.of(sequence), filePath, useSHA512Name);
 	}
-	
+
 	public static void writeFile(Sequence sequence, String filePath) {
 		writeFile(sequence, filePath, false);
 	}

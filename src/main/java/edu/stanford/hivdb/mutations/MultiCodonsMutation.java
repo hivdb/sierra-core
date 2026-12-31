@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -39,6 +39,7 @@ import edu.stanford.hivdb.viruses.Virus;
  */
 public class MultiCodonsMutation<VirusT extends Virus<VirusT>> extends AAMutation<VirusT> {
 
+	/** The number of reads of one amino acid. */
 	public static class AAReads {
 		private final Character aminoAcid;
 		private final Long numReads;
@@ -88,6 +89,16 @@ public class MultiCodonsMutation<VirusT extends Virus<VirusT>> extends AAMutatio
 		return aaCharReadsMap;
 	}
 
+	/**
+	 * Creates the mutation of a position from its codon reads. Codons below the
+	 * thresholds are left out.
+	 *
+	 * @param <VirusT> the virus
+	 * @param posCodonReads the reads of the position
+	 * @param minPrevalence the lowest proportion of a codon
+	 * @param minCodonReads the lowest number of reads of a codon
+	 * @return the mutation; an unsequenced mutation if no codon passes
+	 */
 	public static <VirusT extends Virus<VirusT>> MultiCodonsMutation<VirusT> fromPositionCodonReads(
 		PositionCodonReads<VirusT> posCodonReads, double minPrevalence, long minCodonReads
 	) {

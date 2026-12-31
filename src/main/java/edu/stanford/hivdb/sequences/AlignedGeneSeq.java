@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.sequences;
@@ -80,7 +80,7 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 	private String mutationListString;
 
 	private transient Map<MutationType<VirusT>, MutationSet<VirusT>> mutationsGroupingByMutType;
-	
+
 	/**
 	 *
 	 * @param sequence			Aligned gene sequence
@@ -92,7 +92,6 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 	 * @param alignedSites		Aligned sequence sites
 	 * @param mutations			Mutations
 	 * @param frameShifts		List&lt;FrameShift&gt;
-	 * @param sequenceReversed	If sequence should be reversed
 	 */
 	public AlignedGeneSeq(
 			Sequence sequence, Gene<VirusT> gene,
@@ -161,7 +160,7 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 		}
 		return aaSize;
 	}
-	
+
 	protected Map<Integer, String> getCodonLookup() {
 		String naSeq = sequence.getSequence();
 
@@ -180,10 +179,16 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 			}
 			allCodons.put(site.getPosAA(), codon.toString());
 		}
-		
+
 		return allCodons;
 	}
-	
+
+	/**
+	 * Returns the codon of each position of the gene; NNN for positions without data.
+	 *
+	 * @param skipIns leave out insertions
+	 * @return the codons
+	 */
 	public List<String> getAlignedCodons(boolean skipIns) {
 		int aaSize = getGene().getAASize();
 		List<String> codons = new ArrayList<>();
@@ -200,7 +205,11 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 		}
 		return codons;
 	}
-	
+
+	/**
+	 * Returns the aligned bases from the first to the last sequenced position,
+	 * without insertions.
+	 */
 	public String getAlignedNAs() {
 		if (this.alignedNAs == null) {
 			List<String> codons = getAlignedCodons(true);
@@ -210,6 +219,7 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 		return this.alignedNAs;
 	} // Need
 
+	/** Returns the aligned bases of the whole gene, without insertions. */
 	public String getAlignedNAsNoTrim() {
 		if (this.alignedNAsNoTrim == null) {
 			List<String> codons = getAlignedCodons(true);
@@ -217,7 +227,7 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 		}
 		return this.alignedNAsNoTrim;
 	} // Need
-	
+
 	public String getAlignedAAs() {
 		return CodonUtils.simpleTranslate(
 			this.getAlignedNAs(), firstAA, gene.getRefSequence());
@@ -233,7 +243,7 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 		StrainModifier strainModifier = gene.getTargetStrainModifier(targetStrain);
 		return strainModifier.modifyNASeq(gene, getAlignedNAs(), firstAA, lastAA);
 	}
-	
+
 	public String getAdjustedAlignedNAsNoTrim(String targetStrain) {
 		StrainModifier strainModifier = gene.getTargetStrainModifier(targetStrain);
 		return strainModifier.modifyNASeq(gene, getAlignedNAsNoTrim(), 1, gene.getAASize());
@@ -257,22 +267,18 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 
 	protected int getNumDiscordantNAs() {
 		int numDiscordantNAs = 0;
-			GeneRegions<VirusT> unseqRegions = getUnsequencedRegions();
+		GeneRegions<VirusT> unseqRegions = getUnsequencedRegions();
 		for (Mutation<VirusT> mut : mutations) {
-			if (mut.isUnsequenced(unseqRegions)) {
-				// NNN doesn't count
-				continue;
-			}
-			else if (mut.isDeletion()) {
+			// NNN doesn't count; a deletion or another mutation counts as three
+			if (!mut.isUnsequenced(unseqRegions)) {
 				numDiscordantNAs += 3;
-			} else {
-				numDiscordantNAs += 3; //CodonTranslation.getMinimalNAChanges(mut.getTriplet(), mut.getConsensus());
 			}
 		}
 		return numDiscordantNAs;
 
 	}
 
+	/** Returns the percent of sequenced bases which equal the reference. */
 	public Double getMatchPcnt() {
 		if (matchPcnt == -1) {
 			GeneRegions<VirusT> unseqRegions = getUnsequencedRegions();
@@ -292,7 +298,7 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 	}
 
 	public MutationSet<VirusT> getMutations() { return mutations; }  // Need
-	
+
 	@Override
 	public MutationSet<VirusT> getSequencedMutations() {
 		if (sequencedMutations == null) {
@@ -305,6 +311,7 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 	@Override
 	public List<FrameShift<VirusT>> getFrameShifts() { return frameShifts; } // Need
 
+	/** Returns the alignment of the sequence and the reference, for display. */
 	public PrettyPairwise<VirusT> getPrettyPairwise() {
 		if (prettyPairwise == null) {
 			prettyPairwise = new PrettyPairwise<>(
@@ -323,6 +330,7 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 		return getSequencedMutations().getAmbiguousCodons();
 	}
 
+	/** Returns the sequenced mutations grouped by their mutation type. */
 	public Map<MutationType<VirusT>, MutationSet<VirusT>> groupMutationsByMutType() {
 		if (mutationsGroupingByMutType == null) {
 			mutationsGroupingByMutType = Collections.unmodifiableMap(
@@ -341,7 +349,7 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 		}
 		return unusualMutations;
 	}
-	
+
 	public MutationSet<VirusT> getUnusualMutationsAtDrugResistancePositions() {
 		return getUnusualMutations().getAtDRPMutations();
 	}
@@ -353,6 +361,10 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 		return sdrms;
 	}
 
+	/**
+	 * Returns the treatment-selected mutations which are not drug resistance
+	 * mutations, by drug class.
+	 */
 	public Map<DrugClass<VirusT>, MutationSet<VirusT>> getNonDrmTsms() {
 		if (nonDrmTsms == null) {
 			MutationSet<VirusT> mutations = getSequencedMutations();
@@ -376,14 +388,14 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 		}
 		return nonDrmTsms;
 	}
-	
+
 	public GeneRegions<VirusT> getUnsequencedRegions() {
 		if (unseqRegions == null) {
 			unseqRegions = GeneRegions.newUnsequencedRegions(gene, firstAA, lastAA, mutations);
 		}
 		return unseqRegions;
 	}
-	
+
 	public GeneRegions<VirusT> getUnsequencedRegions(Gene<VirusT> gene) {
 		if (gene == this.gene) {
 			return getUnsequencedRegions();

@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 package edu.stanford.hivdb.seqreads;
 
@@ -32,40 +32,43 @@ import edu.stanford.hivdb.mutations.PositionCodonReads;
 import edu.stanford.hivdb.seqreads.SequenceReadsHistogram.AggregationOption;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A histogram of sites by the number of reads of their codons. */
 public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 
+	/** Objects which give a histogram by the number of reads of their codons. */
 	public static interface WithSequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
-		
+
 		public SequenceReadsHistogramByCodonReads<VirusT> getHistogramByCodonReads(
 			final Long[] codonReadsCutoffs,
 			final AggregationOption aggregatesBy);
-		
+
 	}
-	
+
+	/** A bin of the histogram: the sites with at least a number of reads. */
 	public static class HistogramByCodonReadsBin {
-		final public Long cutoff;
-		final public Integer count;
+		public final Long cutoff;
+		public final Integer count;
 		// final public String type;
-		
+
 		public HistogramByCodonReadsBin(long cutoff, int count) {
 			this.cutoff = cutoff;
 			this.count = count;
 		}
-		
+
 		public Long getCutoff() {
 			return cutoff;
 		}
-		
+
 		public Integer getCount() {
 			return count;
 		}
 	}
-	
-	final private List<GeneSequenceReads<VirusT>> allGeneSequenceReads;
-	final private Integer numBins;
-	final private Long[] codonReadsCutoffs;
-	final private AggregationOption aggregatesBy;
-	
+
+	private final List<GeneSequenceReads<VirusT>> allGeneSequenceReads;
+	private final Integer numBins;
+	private final Long[] codonReadsCutoffs;
+	private final AggregationOption aggregatesBy;
+
 	public SequenceReadsHistogramByCodonReads(
 		List<GeneSequenceReads<VirusT>> allGeneSequenceReads,
 		Long[] codonReadsCutoffs,
@@ -117,7 +120,7 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 				}
 			}
 		}
-		
+
 		List<HistogramByCodonReadsBin> result = new ArrayList<>();
 		for (int idx = 0; idx < numBins; idx ++) {
 			result.add(new HistogramByCodonReadsBin(
@@ -126,7 +129,8 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 		}
 		return result;
 	}
-	
+
+	/** Returns the histogram of the sites which are not unusual. */
 	public List<HistogramByCodonReadsBin> getUsualSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -137,7 +141,8 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 				return getSites(cr -> !cr.isUnusualByCodon());
 		}
 	}
-	
+
+	/** Returns the histogram of the unusual sites. */
 	public List<HistogramByCodonReadsBin> getUnusualSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -147,7 +152,8 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 				return getSites(cr -> cr.isUnusualByCodon());
 		}
 	}
-	
+
+	/** Returns the histogram of the unusual sites which are APOBEC mutations. */
 	public List<HistogramByCodonReadsBin> getUnusualApobecSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -158,6 +164,7 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 		}
 	}
 
+	/** Returns the histogram of the unusual sites which are not APOBEC mutations. */
 	public List<HistogramByCodonReadsBin> getUnusualNonApobecSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -167,11 +174,11 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 				return getSites(cr -> cr.isUnusualByCodon() && !cr.isApobecMutation());
 		}
 	}
-	
+
 	public List<HistogramByCodonReadsBin> getApobecSites() {
 		return getSites(cr -> cr.isApobecMutation());
 	}
-	
+
 	public List<HistogramByCodonReadsBin> getApobecDrmSites() {
 		return getSites(cr -> cr.isApobecDRM());
 	}
@@ -179,16 +186,16 @@ public class SequenceReadsHistogramByCodonReads<VirusT extends Virus<VirusT>> {
 	public List<HistogramByCodonReadsBin> getStopCodonSites() {
 		return getSites(cr -> cr.hasStop());
 	}
-	
+
 	public List<HistogramByCodonReadsBin> getDrmSites() {
 		return getSites(cr -> cr.isDRM());
 	}
-	
+
 	public Integer getNumPositions() {
 		return (allGeneSequenceReads
 				.stream()
 				.mapToInt(gsr -> gsr.getNumPositions())
 				.sum());
 	}
-		
+
 }

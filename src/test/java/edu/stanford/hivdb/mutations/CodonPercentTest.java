@@ -20,7 +20,7 @@ public class CodonPercentTest {
 
 		assertEquals(hiv.getGene("HIV1PR"), mPR5A.getGene());
 		assertEquals(5, (int) mPR5A.getPosition());
-		assertEquals("GCT", (String) mPR5A.getCodon());
+		assertEquals("GCT", mPR5A.getCodon());
 		assertEquals('A', (char) mPR5A.getAA());
 		assertEquals(5.664567000498482e-06, mPR5A.getPercent(), 1e-18);
 		assertEquals(1, (int) mPR5A.getCount());

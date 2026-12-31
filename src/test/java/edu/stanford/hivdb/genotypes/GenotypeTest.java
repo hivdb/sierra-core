@@ -8,7 +8,7 @@ import edu.stanford.hivdb.genotypes.Genotype.RegionalGenotype;
 import edu.stanford.hivdb.testutils.TestVirus;
 
 public class GenotypeTest {
-	
+
 	private static final TestVirus hiv = TestVirus.getInstance();
 
 	@Test
@@ -16,21 +16,21 @@ public class GenotypeTest {
 		Genotype<TestVirus> typeB = hiv.getGenotype("B");
 		assertEquals(typeB, hiv.getGenotype("B"));
 	}
-	
+
 	@Test
 	public void testGetPrimaryRegionalGenotype() {
 		Genotype<TestVirus> typeB = hiv.getGenotype("B");
 		assertTrue(typeB.getPrimaryRegionalGenotype(2333, 4555) instanceof RegionalGenotype);
 		assertEquals("B (100%)", typeB.getPrimaryRegionalGenotype(1, 1000).toString());
 	}
-	
+
 	@Test
 	public void testGetIndexName() {
 		Genotype<TestVirus> typeX01 = hiv.getGenotype("X01");
 		assertEquals("X01", typeX01.getIndexName());
-		
+
 	}
-	
+
 	@Test
 	public void testGetDisplayName() {
 		Genotype<TestVirus> typeX01 = hiv.getGenotype("X01");
@@ -42,11 +42,11 @@ public class GenotypeTest {
 		Genotype<TestVirus> typeA = hiv.getGenotype("A1");
 		Genotype<TestVirus> typeX01 = hiv.getGenotype("X01");
 		assertEquals(typeA, typeX01.getParentGenotypes().get(0));
-		
-		
+
+
 		assertNull(typeA.getParentGenotypes());
 	}
-	
+
 	@Test
 	public void testCheckDistance() {
 		Genotype<TestVirus> typeA = hiv.getGenotype("A1");
@@ -64,16 +64,16 @@ public class GenotypeTest {
 		Genotype<TestVirus> typeX04 = hiv.getGenotype("X04");
 		assertEquals("CRF04_cpx (100%)", typeX04.getPrimaryRegionalGenotype(2263, 3600).toString());
 		assertEquals("B (100%)", typeB.getPrimaryRegionalGenotype(2333, 4555).toString());
-		
+
 		RegionalGenotype<TestVirus> regional = typeB.getPrimaryRegionalGenotype(2333, 4555);
-		
+
 		assertEquals(typeB, regional.getGenotype());
-		
+
 		assertTrue(regional.getProportion() instanceof Double);
 		assertNotNull(regional.toString());
 	}
-	
-	
+
+
 	@Test
 	public void testHasParentGenotypes() {
 		Genotype<TestVirus> typeB = hiv.getGenotype("B");
@@ -81,13 +81,13 @@ public class GenotypeTest {
 		assertFalse(typeB.hasParentGenotypes());
 		assertTrue(typeX51.hasParentGenotypes());
 	}
-	
+
 	@Test
 	public void testToString() {
 		Genotype<TestVirus> typeB = hiv.getGenotype("B");
 		assertNotNull(typeB.toString());
 	}
-	
+
 	@Test
 	public void testGetClassificationLevel() {
 		Genotype<TestVirus> typeB = hiv.getGenotype("B");

@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2022 Stanford HIVDB team
+	Copyright (C) 2022 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.viruses;
@@ -43,6 +43,10 @@ import edu.stanford.hivdb.utilities.MyStringUtils;
 import edu.stanford.hivdb.utilities.ValidationLevel;
 import edu.stanford.hivdb.utilities.ValidationResult;
 
+/**
+ * Checks aligned sequences: missing genes, gaps, stop codons, unusual
+ * mutations, APOBEC mutations and frame shifts.
+ */
 public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements SequenceValidator<VirusT> {
 
 	protected DefaultSequenceValidator() {}
@@ -106,7 +110,7 @@ public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements S
 				.filter(gp -> !availableGenePositions.contains(gp))
 				.collect(Collectors.toList());
 		long numMissingDRPs = missingDRPs.size();
-		
+
 		String textMissingPositions = StringUtils.join(
 			GeneRegions.newListOfGeneRegions(missingPositions),
 			"; "
@@ -116,7 +120,7 @@ public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements S
 			GeneRegions.newListOfGeneRegions(missingDRPs),
 			"; "
 		);
-		
+
 		if (numMissingDRPs > 1) {
 			results.add(DefaultValidationMessage.MultiplePositionsMissingWithMultipleDRPs.formatWithLevel(
 				numMissingDRPs > 5 ? ValidationLevel.SEVERE_WARNING : ValidationLevel.WARNING,
@@ -180,10 +184,10 @@ public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements S
 					) : gs.getUnsequencedRegions();
 				}
 			));
-			
+
 		Set<GenePosition<VirusT>> needGenePositions = GenePosition
 			.getGenePositionsBetween(leftMost, rightMost, includeGenes);
-		
+
 		// For DRPs, the leftMost must be the begining of the first gene and the rightMost must be the ending of the last gene
 		Set<GenePosition<VirusT>> needDRGenePositions = GenePosition
 			.getDRGenePositionsBetween(leftMost, rightMost, includeGenes);
@@ -199,7 +203,7 @@ public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements S
 					return false;
 				}
 				return true;
-			})	
+			})
 			.collect(Collectors.toSet());
 		return validateNoMissingPositions(
 			needGenePositions,
@@ -231,7 +235,7 @@ public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements S
 				totalIndels ++;
 			}
 			else if (mut.isInsertion()) {
-				totalIndels += Math.round(mut.getInsertedNAs().length() / 3);
+				totalIndels += mut.getInsertedNAs().length() / 3;
 			}
 			else {
 				totalIndels = 0;
@@ -284,7 +288,7 @@ public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements S
 				));
 			}
 		}
-		
+
 		return results;
 	}
 

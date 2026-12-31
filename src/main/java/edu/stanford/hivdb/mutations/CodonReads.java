@@ -2,20 +2,20 @@
 
 	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -29,6 +29,7 @@ import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
+/** The number of reads of one codon at a position. */
 public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
 	private final String codon;
 	private final long reads;
@@ -47,6 +48,15 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 		return codon.replaceAll("[ ,:;]", "");
 	}
 
+	/**
+	 * Creates the reads of a codon. Spaces and separators in the codon are removed.
+	 *
+	 * @param gene the gene
+	 * @param position the position
+	 * @param codon the codon
+	 * @param reads the number of reads of the codon
+	 * @param totalReads the number of reads at the position
+	 */
 	public CodonReads(
 		final Gene<VirusT> gene, final int position,
 		final String codon, final long reads, final long totalReads
@@ -75,24 +85,28 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 	public Character getRefAminoAcid() {
 		return gene.getRefChar(position);
 	}
-	
+
 	public boolean isDelFrameshift() {
 		int naLen = codon.replace("-", "").length();
 		return naLen > 0 && naLen < 3;
 	}
-	
+
 	public boolean isInsertion() {
 		return codon.replace("-", "").length() > 5;
 	}
-	
+
 	public boolean isDeletion() {
 		return codon.length() == 0 || codon.equals("---");
 	}
-	
+
 	public boolean isAmbiguous() {
 		return !codon.matches("^[ACGT-]*$");
 	}
 
+	/**
+	 * Returns the amino acid of the codon: 'X' for an ambiguous codon, '_' for an
+	 * insertion and '-' for a deletion.
+	 */
 	public Character getAminoAcid() {
 		if (aminoAcid == null) {
 			if (isAmbiguous()) {
@@ -132,38 +146,33 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 		return this.proportion;
 	}
 
+	/** Returns how often the codon is found at this position in the main strain. */
 	public Double getCodonPercent() {
 		if (this.codonPcnt == null) {
-			Double codonPcntNumber;
-			CodonPercent<VirusT> codonPcnt;
-			String cleanedCodon = codon;
-			if (codon.length() > 5) {
-				cleanedCodon = "ins";
-			}
-			else if (codon.length() < 3) {
-				cleanedCodon = "del";
-			}
-			try {
-				codonPcnt = (
-					gene.getVirusInstance()
-					.getMainCodonPercents(gene.getStrain())
-					.get(gene, position, cleanedCodon)
-				);
-				if (codonPcnt == null) {
-					codonPcntNumber = .0;
-				}
-				else {
-					codonPcntNumber = codonPcnt.getPercent();
-				}
-			}
-			catch (IllegalArgumentException e) {
-				codonPcntNumber = .0;
-			}
-			this.codonPcnt = codonPcntNumber;
+			this.codonPcnt = getCodonPercent(
+				gene.getVirusInstance().getMainCodonPercents(gene.getStrain()));
 		}
 		return this.codonPcnt;
 	}
 
+	private Double getCodonPercent(CodonPercents<VirusT> codonPcnts) {
+		String cleanedCodon = codon;
+		if (codon.length() > 5) {
+			cleanedCodon = "ins";
+		}
+		else if (codon.length() < 3) {
+			cleanedCodon = "del";
+		}
+		try {
+			CodonPercent<VirusT> codonPcnt = codonPcnts.get(gene, position, cleanedCodon);
+			return codonPcnt == null ? .0 : codonPcnt.getPercent();
+		}
+		catch (IllegalArgumentException e) {
+			return .0;
+		}
+	}
+
+	/** Returns how often the amino acid is found at this position in the main strain. */
 	public Double getAAPercent() {
 		if (aaPcnt == null) {
 			AminoAcidPercent<?> aaPcntObj = (
@@ -182,7 +191,7 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 	}
 
 	public boolean isReference() {
-		return getAminoAcid() == gene.getRefChar(position);
+		return getAminoAcid().equals(gene.getRefChar(position));
 	}
 
 	public boolean isApobecMutation() {
@@ -207,6 +216,18 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 
 	public boolean isUnusualByCodon() {
 		return getCodonPercent() < 0.0001;
+	}
+
+	/**
+	 * Checks if the codon is unusual in the prevalence data of a group of patients.
+	 *
+	 * @param treatment the treatment of the patients, such as "naive"
+	 * @param subtype the subtype of the patients, such as "B"
+	 * @return true if the codon is unusual
+	 */
+	public boolean isUnusualByCodon(String treatment, String subtype) {
+		return getCodonPercent(
+			gene.getVirusInstance().getCodonPercents(gene.getStrain(), treatment, subtype)) < 0.0001;
 	}
 
 	public boolean isDRM() {

@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -37,71 +37,78 @@ import edu.stanford.hivdb.utilities.AssertUtils;
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * Converts positions and mutations of a gene from one strain to another, by
+ * a CIGAR string.
+ */
 public class StrainModifier {
-	
+
 	public static final Character WILDCARD = '.';
 	public static final Pattern TRIM_WILDCARD_PATTERN = Pattern.compile("(^\\.+|\\.+$)");
-	
+
+	/** The operations of a CIGAR string that are supported. */
 	public static enum CIGARFlag {
 		M("Match"),
 		I("Insertion"),
 		D("Deletion");
-		// S, H, =, X, and N are not supported 
+		// S, H, =, X, and N are not supported
 
-		private String fullName; 
-		
+		private final String fullName;
+
 		CIGARFlag(String fullName) {
 			this.fullName = fullName;
 		}
-		
+
 		public String getFullName() {
 			return fullName;
 		}
 	}
-	
+
+	/** Where a position of the source strain goes in the target strain. */
 	public static class PosModifier {
 		private Integer targetPos;
 		private Integer size;
 		private CIGARFlag flag;
-		
+
 		public PosModifier(Integer targetPos, Integer size, CIGARFlag flag) {
 			this.targetPos = targetPos;
 			this.size = size;
 			this.flag = flag;
 		}
-		
+
 		public Integer getTargetPos() {
 			return targetPos;
 		}
-		
+
 		public Integer getSize() {
 			return size;
 		}
-		
+
 		public CIGARFlag getFlag() {
 			return flag;
 		}
 	}
 
 	private static final Pattern CIGAR_PATTERN = Pattern.compile("(\\d+)([MID])");
-	
+
 	private String targetStrain;
 	private final String cigar;
 
 	private transient List<Pair<Integer, CIGARFlag>> cigarList;
 	private transient Map<Integer, PosModifier> posModifierMap;
-	
+
 	public StrainModifier(
 		String targetStrain, String cigar
 	) {
 		this.targetStrain = targetStrain;
 		this.cigar = cigar;
 	}
-	
+
 	public String getTargetStrain() {
 		return targetStrain;
 	}
-	
+
+	/** Returns the CIGAR string as a list of sizes and operations. */
 	public List<Pair<Integer, CIGARFlag>> getCIGAR() {
 		if (this.cigarList == null) {
 			List<Pair<Integer, CIGARFlag>> cigarList = new ArrayList<>();
@@ -115,7 +122,8 @@ public class StrainModifier {
 		}
 		return this.cigarList;
 	}
-	
+
+	/** Returns where each position of the source strain goes in the target strain. */
 	public Map<Integer, PosModifier> getPosModifiers() {
 		if (this.posModifierMap == null) {
 			List<Pair<Integer, CIGARFlag>> cigarList = getCIGAR();
@@ -155,6 +163,12 @@ public class StrainModifier {
 	}
 
 	// TODO: do we really need modify alignedSites?
+	/**
+	 * Converts aligned sites to the positions of the target strain.
+	 *
+	 * @param srcAlignedSites the aligned sites of the source strain
+	 * @return the aligned sites of the target strain
+	 */
 	public List<AlignedSite> modifyAlignedSites(List<AlignedSite> srcAlignedSites) {
 		Map<Integer, PosModifier> posModifiers = getPosModifiers();
 		List<AlignedSite> targetAlignedSites = new ArrayList<>();
@@ -193,7 +207,7 @@ public class StrainModifier {
 		}
 		return targetAlignedSites;
 	}
-	
+
 	private <VirusS extends Virus<VirusS>, VirusT extends Virus<VirusT>>
 	List<Mutation<VirusT>> modifyMutation(
 		Mutation<VirusS> srcMutation, Gene<VirusT> targetGene, PosModifier posMod
@@ -220,7 +234,16 @@ public class StrainModifier {
 		}
 		return targetMutations;
 	}
-	
+
+	/**
+	 * Converts a position to the target strain.
+	 *
+	 * @param <VirusS> the virus of the source strain
+	 * @param <VirusT> the virus of the target strain
+	 * @param srcGPos the position
+	 * @param targetGene the gene of the target strain
+	 * @return the position in the target strain
+	 */
 	public <VirusS extends Virus<VirusS>, VirusT extends Virus<VirusT>>
 	GenePosition<VirusT> modifyGenePosition(
 		GenePosition<VirusS> srcGPos, Gene<VirusT> targetGene
@@ -235,6 +258,17 @@ public class StrainModifier {
 		return new GenePosition<>(targetGene, tgtPos);
 	}
 
+	/**
+	 * Converts mutations to the target strain. Insertions and deletions follow
+	 * the CIGAR string.
+	 *
+	 * @param <VirusS> the virus of the source strain
+	 * @param <VirusT> the virus of the target strain
+	 * @param srcGene the gene of the mutations
+	 * @param targetGene the gene of the target strain
+	 * @param srcMutations the mutations
+	 * @return the mutations in the target strain
+	 */
 	public <VirusS extends Virus<VirusS>, VirusT extends Virus<VirusT>>
 	MutationSet<VirusT> modifyMutationSet(
 		Gene<VirusS> srcGene, Gene<VirusT> targetGene, MutationSet<VirusS> srcMutations
@@ -267,7 +301,7 @@ public class StrainModifier {
 	 * string associated with given targetStrain.
 	 *
 	 * @param srcGene	Reference Gene
-	 * @param aaseq		Amino Acid Sequence 
+	 * @param aaseq		Amino Acid Sequence
 	 * @param firstAA	First modify AA position
 	 * @param lastAA	Last modify AA position
 	 * @return 			String of adjusted AA alignment in full gene length
@@ -309,7 +343,7 @@ public class StrainModifier {
 	 * string associated with given targetStrain.
 	 *
 	 * @param srcGene	Reference Gene
-	 * @param naseq		Nucleic Acid Sequence 
+	 * @param naseq		Nucleic Acid Sequence
 	 * @param firstAA	First modify AA position
 	 * @param lastAA	Last modify AA position
 	 * @return 			String of adjusted AA alignment in full gene length

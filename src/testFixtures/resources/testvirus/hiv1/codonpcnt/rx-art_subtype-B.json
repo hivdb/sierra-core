@@ -1,0 +1,13 @@
+[
+  {
+    "gene": "RT",
+    "subtype": "B",
+    "rx_type": "art",
+    "position": 215,
+    "codon": "ACC",
+    "aa": "T",
+    "percent": 1.0,
+    "count": 100,
+    "total": 100
+  }
+]

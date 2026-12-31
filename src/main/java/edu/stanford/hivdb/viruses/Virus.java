@@ -1,27 +1,22 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
-
-/**
- * @version 3.0
- *
- */
 
 package edu.stanford.hivdb.viruses;
 
@@ -68,13 +63,19 @@ import edu.stanford.hivdb.sequences.SequenceValidator;
 import edu.stanford.hivdb.utilities.AssertUtils;
 import edu.stanford.hivdb.utilities.ValidationResult;
 
+/**
+ * A virus: its strains, genes, drugs, algorithms and other data. Each virus
+ * is a singleton.
+ *
+ * @param <VirusT> the virus
+ */
 public interface Virus<VirusT extends Virus<VirusT>> {
 
-	public final static Map<String, Virus<?>> singletons = new HashMap<>();
-	public final static Map<String, Virus<?>> singletonByClassName = new HashMap<>();
-	public final static Map<String, SequenceValidator<?>> sequenceValidators = new HashMap<>();
-	public final static Map<String, MutationsValidator<?>> mutationsValidators = new HashMap<>();;
-	public final static Map<String, SequenceReadsValidator<?>> sequenceReadsValidators = new HashMap<>();
+	public static final Map<String, Virus<?>> singletons = new HashMap<>();
+	public static final Map<String, Virus<?>> singletonByClassName = new HashMap<>();
+	public static final Map<String, SequenceValidator<?>> sequenceValidators = new HashMap<>();
+	public static final Map<String, MutationsValidator<?>> mutationsValidators = new HashMap<>();
+	public static final Map<String, SequenceReadsValidator<?>> sequenceReadsValidators = new HashMap<>();
 
 	public static void registerInstance(Virus<?> singleton) {
 		singletons.put(singleton.getName(), singleton);
@@ -93,6 +94,12 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 
 	public Collection<Strain<VirusT>> getStrains();
 
+	/**
+	 * Returns a strain by name.
+	 *
+	 * @param name the name
+	 * @return the strain
+	 */
 	public default Strain<VirusT> getStrain(String name) {
 		return AssertUtils.notNull(
 			getStrains()
@@ -107,6 +114,7 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 
 	public Gene<VirusT> getGene(String name);
 
+	/** Returns the names of the genes of all strains, without the strain. */
 	public default Collection<String> getAbstractGenes() {
 		Set<String> absGenes = new LinkedHashSet<>();
 		for (Strain<VirusT> strain : getStrains()) {
@@ -136,6 +144,12 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 
 	public Map<String, Drug<VirusT>> getDrugSynonymMap();
 
+	/**
+	 * Returns the drugs of a drug class.
+	 *
+	 * @param drugClass the drug class
+	 * @return the drugs
+	 */
 	public default Collection<Drug<VirusT>> getDrugs(DrugClass<VirusT> drugClass) {
 		return (
 			getDrugs()
@@ -151,6 +165,12 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 
 	public Collection<Genotype<VirusT>> getGenotypes();
 
+	/**
+	 * Returns a genotype by its index name.
+	 *
+	 * @param name the name
+	 * @return the genotype, or null
+	 */
 	public default Genotype<VirusT> getGenotype(String name) {
 		for (Genotype<VirusT> gt : getGenotypes()) {
 			if (gt.getIndexName().equals(name)) {
@@ -189,6 +209,12 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 
 	public Gene<VirusT> extractMutationGene(String mutText);
 
+	/**
+	 * Returns the genes of mutations given as text.
+	 *
+	 * @param mutations the mutations as text
+	 * @return the genes
+	 */
 	public default SortedSet<Gene<VirusT>> extractMutationGenes(Collection<String> mutations) {
 		int numGenes = getAbstractGenes().size();
 		SortedSet<Gene<VirusT>> knownGenes = new TreeSet<>();
@@ -251,6 +277,12 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 
 	public Collection<MutationType<VirusT>> getMutationTypes();
 
+	/**
+	 * Returns a mutation type by name.
+	 *
+	 * @param mutTypeText the name
+	 * @return the mutation type, or null
+	 */
 	public default MutationType<VirusT> getMutationType(String mutTypeText) {
 		for (MutationType<VirusT> mtype : getMutationTypes()) {
 			if (mtype.getName().equals(mutTypeText)) {
@@ -266,6 +298,12 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 
 	public Collection<MutationTypePair<VirusT>> getMutationTypePairs();
 
+	/**
+	 * Returns the mutation types of positions of a strain.
+	 *
+	 * @param strain the strain
+	 * @return the mutation types
+	 */
 	public default Collection<MutationTypePair<VirusT>> getMutationTypePairs(Strain<VirusT> strain) {
 		return (
 			getMutationTypePairs()
@@ -278,6 +316,13 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 		return defaultGetNumPatientsForAAPercents(strain);
 	}
 
+	/**
+	 * Returns the number of untreated and treated patients of the prevalence
+	 * data, by gene and subtype.
+	 *
+	 * @param strain the strain
+	 * @return the numbers of patients
+	 */
 	public default Map<Gene<VirusT>, Map<String, Integer[]>> defaultGetNumPatientsForAAPercents(Strain<VirusT> strain) {
 		List<String> mainSubtypes = getMainSubtypes(strain);
 		Map<Gene<VirusT>, Map<String, Integer[]>> aaPcntsNumPatients = new LinkedHashMap<>();
@@ -307,6 +352,12 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 
 	public Collection<DrugResistanceAlgorithm<VirusT>> getDrugResistAlgorithms();
 
+	/**
+	 * Returns the algorithms of a family.
+	 *
+	 * @param family the family, such as "HIVDB"
+	 * @return the algorithms
+	 */
 	public default Collection<DrugResistanceAlgorithm<VirusT>> getDrugResistAlgorithmsByFamily(String family) {
 		return (
 			getDrugResistAlgorithms()
@@ -316,6 +367,12 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 		);
 	}
 
+	/**
+	 * Returns an algorithm by name.
+	 *
+	 * @param name the name
+	 * @return the algorithm
+	 */
 	public default DrugResistanceAlgorithm<VirusT> getDrugResistAlgorithm(String name) {
 		return AssertUtils.notNull(
 			getDrugResistAlgorithms()
@@ -327,6 +384,13 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 		);
 	}
 
+	/**
+	 * Returns an algorithm by family and version.
+	 *
+	 * @param family the family
+	 * @param version the version
+	 * @return the algorithm
+	 */
 	public default DrugResistanceAlgorithm<VirusT> getDrugResistAlgorithm(String family, String version) {
 		return AssertUtils.notNull(
 			getDrugResistAlgorithms()
@@ -338,6 +402,12 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 		);
 	}
 
+	/**
+	 * Returns algorithms by name.
+	 *
+	 * @param algorithmNames the names
+	 * @return the algorithms
+	 */
 	public default Collection<DrugResistanceAlgorithm<VirusT>> getDrugResistAlgorithms(Collection<String> algorithmNames) {
 		return (
 			algorithmNames.stream()
@@ -359,6 +429,12 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 		return defaultGetMutationPrevalence(genePos);
 	}
 
+	/**
+	 * Returns the prevalence of the amino acids of a position by subtype.
+	 *
+	 * @param genePos the position
+	 * @return the prevalence of each amino acid and subtype
+	 */
 	public default List<MutationPrevalence<VirusT>> defaultGetMutationPrevalence(GenePosition<VirusT> genePos) {
 		Strain<VirusT> strain = genePos.getStrain();
 		List<String> mainSubtypes = getMainSubtypes(strain);
@@ -416,6 +492,13 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 		sequenceValidators.put(this.getClass().getName(), validator);
 	}
 
+	/**
+	 * Checks an aligned sequence with the validator of this virus.
+	 *
+	 * @param alignedSeq the aligned sequence
+	 * @param includeGenes the genes to check
+	 * @return the validation messages
+	 */
 	public default List<ValidationResult> validateSequence(
 		AlignedSequence<VirusT> alignedSeq,
 		Collection<String> includeGenes
@@ -435,6 +518,13 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 		mutationsValidators.put(this.getClass().getName(), validator);
 	}
 
+	/**
+	 * Checks mutations with the validator of this virus.
+	 *
+	 * @param mutations the mutations
+	 * @param includeGenes the genes to check
+	 * @return the validation messages
+	 */
 	public default List<ValidationResult> validateMutations(
 		MutationSet<VirusT> mutations,
 		Collection<String> includeGenes
@@ -454,6 +544,13 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 		sequenceReadsValidators.put(this.getClass().getName(), validator);
 	}
 
+	/**
+	 * Checks sequence reads with the validator of this virus.
+	 *
+	 * @param seqReads the sequence reads
+	 * @param includeGenes the genes to check
+	 * @return the validation messages
+	 */
 	public default List<ValidationResult> validateSequenceReads(
 		SequenceReads<VirusT> seqReads,
 		Collection<String> includeGenes
@@ -461,7 +558,8 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 		String className = this.getClass().getName();
 		if (sequenceReadsValidators.containsKey(className)) {
 			@SuppressWarnings("unchecked")
-			SequenceReadsValidator<VirusT> validator = (SequenceReadsValidator<VirusT>) sequenceReadsValidators.get(this.getClass().getName());
+			SequenceReadsValidator<VirusT> validator =
+				(SequenceReadsValidator<VirusT>) sequenceReadsValidators.get(this.getClass().getName());
 			return validator.validate(seqReads, includeGenes);
 		}
 		else {

@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -44,6 +44,7 @@ import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** A mutation at one position of a gene, given by its amino acids. */
 public class AAMutation<VirusT extends Virus<VirusT>> implements Mutation<VirusT> {
 
 	private transient AminoAcidPercents<VirusT> mainAAPcnts;
@@ -68,6 +69,12 @@ public class AAMutation<VirusT extends Virus<VirusT>> implements Mutation<VirusT
 	protected transient DrugClass<VirusT> sdrmDrugClass;
 	protected transient DrugClass<VirusT> tsmDrugClass;
 
+	/**
+	 * Replaces the other symbols of insertions and deletions with '_' and '-'.
+	 *
+	 * @param aaChars amino acids
+	 * @return the amino acids with normalized symbols, or null
+	 */
 	public static Set<Character> normalizeAAChars(Set<Character> aaChars) {
 		if (aaChars == null) { return null; }
 		aaChars = new TreeSet<>(aaChars);
@@ -105,6 +112,14 @@ public class AAMutation<VirusT extends Virus<VirusT>> implements Mutation<VirusT
 		this(gene, position, aaChars, DEFAULT_MAX_DISPLAY_AAS);
 	}
 
+	/**
+	 * Creates a mutation.
+	 *
+	 * @param gene the gene
+	 * @param position the position in the gene
+	 * @param aaChars the amino acids
+	 * @param maxDisplayAAs show "X" if there are more amino acids than this
+	 */
 	public AAMutation(Gene<VirusT> gene, int position, Set<Character> aaChars, int maxDisplayAAs) {
 		if (position > gene.getAASize()) {
 			throw new IllegalArgumentException(String.format(

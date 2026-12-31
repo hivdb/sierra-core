@@ -5,13 +5,12 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 import edu.stanford.hivdb.testutils.TestVirus;
-import edu.stanford.hivdb.mutations.AminoAcidPercent;
 
 public class AminoAcidPercentTest {
 
-	private final static TestVirus hiv = TestVirus.getInstance();
+	private static final TestVirus hiv = TestVirus.getInstance();
 	private static AminoAcidPercent<TestVirus> aaPcnt;
-	
+
 	private static void initInstance() {
 		aaPcnt = new AminoAcidPercent<TestVirus>(
 				hiv.getGene("HIV1PR"),
@@ -24,7 +23,7 @@ public class AminoAcidPercentTest {
 				true
 			);
 	}
-	
+
 	static {
 		initInstance();
 	}
@@ -35,17 +34,17 @@ public class AminoAcidPercentTest {
 		assertNotNull(aaPcnt);
 
 	}
-	
+
 	@Test
 	public void testGetStrain() {
 		assertEquals(aaPcnt.getStrain(), hiv.getStrain("HIV1"));
 	}
-	
+
 	@Test
 	public void testGetGene() {
 		assertEquals(aaPcnt.getGene(), hiv.getGene("HIV1PR"));
 	}
-	
+
 	@Test
 	public void testGetAbstractGene() {
 		assertEquals(aaPcnt.getAbstractGene(), "PR");
@@ -55,37 +54,37 @@ public class AminoAcidPercentTest {
 	public void testGetPosition() {
 		assertEquals(aaPcnt.getPosition(), Integer.valueOf(1));
 	}
-	
+
 	@Test
 	public void testGetAA() {
 		assertEquals(aaPcnt.getAA(), Character.valueOf('A'));
 	}
-	
+
 	@Test
 	public void testGetRefChar() {
 		assertEquals(aaPcnt.getRefChar(), Character.valueOf('P'));
 	}
-	
+
 	@Test
 	public void testGetMutation() {
 		assertTrue(aaPcnt.getMutation() instanceof AAMutation<?>);
 	}
-	
+
 	@Test
 	public void testGetPercent() {
 		assertEquals(aaPcnt.getPercent(), 2.6901969224147208e-05, 1e-05);
 	}
-	
+
 	@Test
 	public void testGetCount() {
 		assertEquals(aaPcnt.getCount(), Integer.valueOf(4));
 	}
-	
+
 	@Test
 	public void testGetTotal() {
 		assertEquals(aaPcnt.getTotal(), Integer.valueOf(148688));
 	}
-	
+
 	@Test
 	public void testGetReason() {
 		assertEquals(aaPcnt.getReason(), "PCNT");

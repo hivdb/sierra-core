@@ -2,20 +2,20 @@
 
 	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.sequences;
@@ -25,6 +25,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -84,7 +85,7 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 	protected PostAlignAligner(VirusT virusIns) {
 		this.virusInstance = virusIns;
 		String executable = System.getenv("POSTALIGN_PROGRAM");
-		if (executable == null || executable == "") {
+		if (executable == null || executable.isEmpty()) {
 			// use "postalign" as default program path
 			executable = "postalign";
 		}
@@ -127,7 +128,7 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 				)
 			)
 		);
-		
+
 		MINIMAP2_OPTS = Collections.unmodifiableMap(alignConfig.getConfigField("minimap2Opts"));
 	}
 
@@ -136,7 +137,7 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 		File referenceFasta;
 		try {
 			referenceFasta = File.createTempFile("postalign-ref-" + fragmentName, ".fas");
-			BufferedWriter bw = new BufferedWriter(new FileWriter(referenceFasta));
+			BufferedWriter bw = new BufferedWriter(new FileWriter(referenceFasta, StandardCharsets.UTF_8));
 			bw.write(">Ref_" + fragmentName + "\n" + refSeq + "\n");
 			bw.close();
 			referenceFasta.setReadOnly();
@@ -154,8 +155,8 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 	/**
 	 * Uses PostAlign to align HIV sequences.
 	 *
-	 * @param sequences
-	 * @return
+	 * @param sequences the sequences
+	 * @return the output of PostAlign for each fragment
 	 */
 	protected Map<String, List<Map<String, ?>>> execute(Collection<Sequence> sequences) {
 		Map<String, CompletableFuture<List<Map<String, ?>>>> futures = new TreeMap<>();
@@ -273,9 +274,10 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 
 
 	/**
-	 * Process the JSON output of NucAmino
+	 * Process the JSON output of PostAlign
+	 * @param strain - the strain of the reference
 	 * @param sequences - input unaligned sequences
-	 * @param jsonString - string output of NucAmino
+	 * @param jsonObjs - output of PostAlign for each fragment
 	 * @param errors - map of failed sequences and the errors
 	 * @return list of AlignedSequence for all input sequences
 	 */

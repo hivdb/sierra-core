@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.drugresistance;
@@ -52,6 +52,10 @@ import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 import edu.stanford.hivdb.mutations.Mutation;
 
+/**
+ * The drug resistance of a gene: the drug susceptibilities, scores and
+ * comments that an algorithm gives for the mutations of the gene.
+ */
 public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 
 	// Required data structures used to instantiate the class
@@ -65,6 +69,14 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 	private transient SortedMap<MutationType<VirusT>, MutationSet<VirusT>> mutTypes;
 	private transient SortedMap<CommentType, List<BoundComment<VirusT>>> commentsByTypes;
 
+	/**
+	 * Interprets the mutations of each aligned gene sequence.
+	 *
+	 * @param <VirusT> the virus
+	 * @param alignedGeneSeqs the aligned gene sequences
+	 * @param algorithm the algorithm
+	 * @return the drug resistance of each gene
+	 */
 	public static <VirusT extends Virus<VirusT>> SortedMap<Gene<VirusT>, GeneDR<VirusT>> newFromAlignedGeneSeqs(
 		List<AlignedGeneSeq<VirusT>> alignedGeneSeqs, DrugResistanceAlgorithm<VirusT> algorithm
 	) {
@@ -82,6 +94,14 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 			));
 	}
 
+	/**
+	 * Interprets the mutations of the sequence reads of each gene.
+	 *
+	 * @param <VirusT> the virus
+	 * @param allGeneSeqReads the sequence reads of each gene
+	 * @param algorithm the algorithm
+	 * @return the drug resistance of each gene
+	 */
 	public static <VirusT extends Virus<VirusT>> SortedMap<Gene<VirusT>, GeneDR<VirusT>> newFromGeneSequenceReads(
 		List<GeneSequenceReads<VirusT>> allGeneSeqReads, DrugResistanceAlgorithm<VirusT> algorithm
 	) {
@@ -95,6 +115,15 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 			));
 	}
 
+	/**
+	 * Interprets several sets of mutations of one gene.
+	 *
+	 * @param <VirusT> the virus
+	 * @param gene the gene
+	 * @param allMuts the sets of mutations
+	 * @param algorithm the algorithm
+	 * @return the drug resistance of each set of mutations
+	 */
 	public static <VirusT extends Virus<VirusT>> SortedMap<MutationSet<VirusT>, GeneDR<VirusT>> newFromMutationSets(
 		Gene<VirusT> gene, Set<MutationSet<VirusT>> allMuts, DrugResistanceAlgorithm<VirusT> algorithm
 	) {
@@ -112,6 +141,13 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 		this(gene, seq.getSequencedMutations(), algorithm);
 	}
 
+	/**
+	 * Interprets mutations of a gene; unsequenced mutations are left out.
+	 *
+	 * @param gene the gene
+	 * @param mutations the mutations of the gene
+	 * @param algorithm the algorithm
+	 */
 	public GeneDR(Gene<VirusT> gene, MutationSet<VirusT> mutations, DrugResistanceAlgorithm<VirusT> algorithm) {
 		mutations = new MutationSet<>(
 			mutations.stream()
@@ -127,18 +163,23 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 		drugSuscs = ASIResultHandler.extractDrugSuscs(gene, evalGene, algorithm);
 	}
 
+	@Override
 	public final Gene<VirusT> getGene() { return gene; }
 
 	public DrugResistanceAlgorithm<VirusT> getAlgorithm() {
 		return algorithm;
 	}
-	
+
 	@Deprecated
 	public DrugResistanceAlgorithm<VirusT> getVersion() {
 		// use getAlgorithm() instead
 		return algorithm;
 	}
 
+	/**
+	 * Returns the comments of the algorithm and of the conditional comments that
+	 * the mutations and drug levels trigger.
+	 */
 	public List<BoundComment<VirusT>> getComments() {
 		if (evalGene == null) {
 			return Collections.emptyList();
@@ -175,7 +216,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 			))
 		);
 	}
-	
+
 	@Deprecated
 	public Map<Drug<VirusT>, Double> getTotalDrugScores(DrugClass<VirusT> drugClass) {
 		return (
@@ -223,7 +264,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 		}
 		return drugSusc.getSIR().toString();
 	}
-	
+
 	public SortedMap<MutationType<VirusT>, MutationSet<VirusT>> groupMutationsByTypes() {
 		if (mutTypes == null) {
 			mutTypes = mutations.groupByMutType(gene);
@@ -236,7 +277,8 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 	public MutationSet<VirusT> getMutations(MutationType<VirusT> mutType) {
 		return groupMutationsByTypes().getOrDefault(mutType, new MutationSet<>());
 	}
-	
+
+	/** Returns the comments grouped by their type. */
 	public SortedMap<CommentType, List<BoundComment<VirusT>>> groupCommentsByTypes() {
 		if (commentsByTypes == null) {
 			commentsByTypes = getComments()
@@ -259,6 +301,13 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 		);
 	}
 
+	/**
+	 * Returns the mutations and combinations of mutations which have a score for
+	 * the drugs that match a predicate.
+	 *
+	 * @param predicate selects the drug susceptibilities
+	 * @return the scored mutations
+	 */
 	public final SortedSet<MutationSet<VirusT>> getScoredMutations(Predicate<? super ASIDrugSusc<VirusT>> predicate) {
 		return (
 			drugSuscs
@@ -268,15 +317,21 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 			.collect(Collectors.toCollection(TreeSet::new))
 		);
 	}
-	
+
 	public final SortedSet<ASIDrugSusc<VirusT>> getDrugSuscs() {
 		return new TreeSet<>(drugSuscs);
 	}
-	
+
 	public final SortedSet<ASIDrugSusc<VirusT>> getDrugSuscs(Predicate<? super ASIDrugSusc<VirusT>> predicate) {
 		return MySetUtils.filter(drugSuscs, predicate);
 	}
-	
+
+	/**
+	 * Returns the susceptibility of a drug.
+	 *
+	 * @param drug a drug of this gene
+	 * @return the drug susceptibility, or null if the algorithm has no result for the drug
+	 */
 	public final ASIDrugSusc<VirusT> getDrugSusc(Drug<VirusT> drug) {
 		AssertUtils.isTrue(
 			drug.getDrugClass().getAbstractGene().equals(gene.getAbstractGene()),
@@ -316,7 +371,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 		}
 		return multiMutsPartialScores;
 	}
-	
+
 	@Deprecated
 	public final Map<MutationSet<VirusT>, Double> getComboMutScores(Drug<VirusT> drug) {
 		Map<MutationSet<VirusT>, Double> multiMutsPartialScores = new TreeMap<>();
@@ -327,7 +382,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 		multiMutsPartialScores.putAll(drugSusc.getMultiMutsPartialScores());
 		return multiMutsPartialScores;
 	}
-	
+
 	@Deprecated
 	public final boolean hasScoredMuts(DrugClass<VirusT> drugClass) {
 		return hasScoredIndividualMuts(drugClass) || hasScoredComboMuts(drugClass);
@@ -337,7 +392,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 	public final boolean hasScoredMuts(Drug<VirusT> drug) {
 		return hasScoredIndividualMuts(drug) || hasScoredComboMuts(drug);
 	}
-	
+
 	@Deprecated
 	public final boolean hasScoredIndividualMuts(DrugClass<VirusT> drugClass) {
 		return (

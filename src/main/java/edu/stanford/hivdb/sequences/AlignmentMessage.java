@@ -2,26 +2,28 @@ package edu.stanford.hivdb.sequences;
 
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
-public class AlignmentMessage implements Comparable<AlignmentMessage> { 
-	
+/** A message of the aligner about a sequence. */
+public class AlignmentMessage implements Comparable<AlignmentMessage> {
+
+	/** How serious a message is. */
 	public enum AlignmentMessageLevel {
 		INFO,
 		WARNING,
 		ERROR
 	}
-	
+
 	private final AlignmentMessageLevel level;
 	private final String message;
-	
+
 	public AlignmentMessage(String level, String message) {
 		this.level = AlignmentMessageLevel.valueOf(level);
 		this.message = message;
 	}
-	
+
 	public AlignmentMessageLevel getLevel() {
 		return level;
 	}
-	
+
 	public String getMessage() {
 		return message;
 	}
@@ -30,7 +32,7 @@ public class AlignmentMessage implements Comparable<AlignmentMessage> {
 	public String toString() {
 		return String.format("%s: %s", level, message);
 	}
-	
+
 	@Override
 	public int hashCode() {
 		return new HashCodeBuilder(467547, 323223465)
@@ -38,7 +40,7 @@ public class AlignmentMessage implements Comparable<AlignmentMessage> {
 			.append(message)
 			.toHashCode();
 	}
-	
+
 	@Override
 	public boolean equals(Object o) {
 		if (this == o) { return true; }

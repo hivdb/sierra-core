@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -47,11 +47,11 @@ import edu.stanford.hivdb.viruses.Virus;
  */
 public class CodonPercents<VirusT extends Virus<VirusT>> {
 
-	final static protected Gson gson = new Gson();
+	protected static final Gson gson = new Gson();
 
-	final protected List<CodonPercent<VirusT>> codonPcnts;
-	final private Map<GenePosition<VirusT>, Map<String, CodonPercent<VirusT>>> codonPcntMap = new HashMap<>();
-	
+	protected final List<CodonPercent<VirusT>> codonPcnts;
+	private final Map<GenePosition<VirusT>, Map<String, CodonPercent<VirusT>>> codonPcntMap = new HashMap<>();
+
 	/**
 	 * CodonPercents initializer
 	 *
@@ -94,14 +94,14 @@ public class CodonPercents<VirusT extends Virus<VirusT>> {
 			codonPcntMap.get(gp).put(cdPcnt.getCodon(), cdPcnt);
 		}
 	}
-	
+
 	public static <VirusT extends Virus<VirusT>> CodonPercents<VirusT> newEmptyInstance() {
 		return new CodonPercents<>();
 	}
-	
+
 	/**
 	 * Initialize an empty CodonPercents
-	 * 
+	 *
 	 */
 	private CodonPercents() {
 		codonPcnts = Collections.emptyList();
@@ -124,6 +124,14 @@ public class CodonPercents<VirusT extends Virus<VirusT>> {
 			.values());
 	}
 
+	/**
+	 * Returns how often a codon is found at a position.
+	 *
+	 * @param gene the gene
+	 * @param pos the position
+	 * @param codon the codon
+	 * @return the prevalence; a codon without data has a prevalence of zero
+	 */
 	public CodonPercent<VirusT> get(Gene<VirusT> gene, int pos, String codon) {
 		Map<String, CodonPercent<VirusT>> posCodons =
 			codonPcntMap.getOrDefault(new GenePosition<VirusT>(gene, pos), Collections.emptyMap());

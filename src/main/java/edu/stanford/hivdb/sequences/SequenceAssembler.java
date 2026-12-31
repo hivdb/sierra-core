@@ -9,6 +9,7 @@ import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.UntranslatedRegion;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** Assembles an aligned sequence for a strain. */
 public class SequenceAssembler<VirusT extends Virus<VirusT>> extends Assembler<
 	VirusT,
 	AlignedGeneSeq<VirusT>,
@@ -28,7 +29,15 @@ public class SequenceAssembler<VirusT extends Virus<VirusT>> extends Assembler<
 	public SequenceAssembler(Strain<VirusT> strain, List<SequenceAssemblyRegion<VirusT>> regions) {
 		super(strain, regions);
 	}
-	
+
+	/**
+	 * Assembles the sequence from the regions of the assembler.
+	 *
+	 * @param alignedSeq the aligned sequence
+	 * @param utrLookup the untranslated regions by name
+	 * @param strictAlign put gaps where the sequence has deletions, and leave out insertions
+	 * @return the assembled sequence
+	 */
 	public String assemble(
 		final AlignedSequence<VirusT> alignedSeq,
 		final Map<String, UntranslatedRegion> utrLookup,
@@ -74,5 +83,5 @@ public class SequenceAssembler<VirusT extends Virus<VirusT>> extends Assembler<
 			return cons.toString().replace("-", "").replaceAll("^N+|N+$", "");
 		}
 	}
-	
+
 }

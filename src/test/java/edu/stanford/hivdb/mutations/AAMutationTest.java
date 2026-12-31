@@ -19,62 +19,62 @@ import java.util.TreeSet;
 
 public class AAMutationTest {
 
-	private final static TestVirus hiv = TestVirus.getInstance();
-	private final static TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
-	
+	private static final TestVirus hiv = TestVirus.getInstance();
+	private static final TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
+
 	@Rule
 	public ExpectedException thrown = ExpectedException.none();
 
 	@Test
 	public void testNormalizeAAChars() {
 		assertNull(AAMutation.normalizeAAChars(null));
-		
+
 		Set<Character> chars = new HashSet<>();
 		Set<Character> charsExpected = new HashSet<>();
-		
+
 		chars.add('#');
 		chars.add('i');
 		charsExpected.add('_');
 		assertEquals(AAMutation.normalizeAAChars(chars), charsExpected);
-		
+
 		chars = new HashSet<>();
 		charsExpected = new HashSet<>();
 		chars.add('#');
 		charsExpected.add('_');
 		assertEquals(AAMutation.normalizeAAChars(chars), charsExpected);
-		
+
 		chars = new HashSet<>();
 		charsExpected = new HashSet<>();
 		chars.add('i');
 		charsExpected.add('_');
 		assertEquals(AAMutation.normalizeAAChars(chars), charsExpected);
-		
+
 		chars = new HashSet<>();
 		charsExpected = new HashSet<>();
 		chars.add('~');
 		chars.add('d');
 		charsExpected.add('-');
 		assertEquals(AAMutation.normalizeAAChars(chars), charsExpected);
-		
+
 		chars = new HashSet<>();
 		charsExpected = new HashSet<>();
 		chars.add('~');
 		charsExpected.add('-');
 		assertEquals(AAMutation.normalizeAAChars(chars), charsExpected);
-		
+
 		chars = new HashSet<>();
 		charsExpected = new HashSet<>();
 		chars.add('d');
 		charsExpected.add('-');
 		assertEquals(AAMutation.normalizeAAChars(chars), charsExpected);
-		
+
 		chars = new HashSet<>();
 		charsExpected = new HashSet<>();
 		chars.add('Z');
 		chars.add('.');
 		charsExpected.add('*');
 		assertEquals(AAMutation.normalizeAAChars(chars), charsExpected);
-	
+
 		chars = new HashSet<>();
 		charsExpected = new HashSet<>();
 		chars.add('.');
@@ -87,19 +87,19 @@ public class AAMutationTest {
 		charsExpected.add('*');
 		assertEquals(AAMutation.normalizeAAChars(chars), charsExpected);
 	}
-	
+
 	@Test
 	public void testAAMutation() {
 		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 1, 'H');
 		assertNotNull(mutation);
 	}
-	
+
 	@Test
 	public void testAAMutation2() {
 		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 1, new char[] {'H'});
 		assertNotNull(mutation);
 	}
-	
+
 	@Test
 	public void testAAMutation3() {
 		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 1, new char[] {'H'}, 6);
@@ -116,10 +116,10 @@ public class AAMutationTest {
 		aaChars.add('_');
 		aaChars.add('-');
 		aaChars.add('*');
-		
+
 		assertNotNull(new AAMutation<TestVirus>(gene, position, aaChars));
 	}
-	
+
 	@Test
 	public void testAAMutation5() {
 		Gene<TestVirus> gene = hiv.getGene("HIV1PR");
@@ -133,13 +133,13 @@ public class AAMutationTest {
 		assertNotNull(new AAMutation<TestVirus>(gene, position, aaChars, 6));
 
 	}
-	
+
 	@Test
 	public void testAAMutaionWithException() {
 		Gene<TestVirus> gene = hiv.getGene("HIV1PR");
 		int position = 100;
 		Set<Character> aaChars = new HashSet<>();
-		
+
 		thrown.expect(IllegalArgumentException.class);
 		thrown.expectMessage("Position is out of bounds for HIV1PR: 100 (1-99).");
 		new AAMutation<TestVirus>(gene, position, aaChars, 6);
@@ -157,7 +157,7 @@ public class AAMutationTest {
 	public void testGetMainAAPcnts() {
 		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 1, 'H');
 		assertNotNull(mutation.getMainAAPcnts());
-		
+
 		// INFO: mainAAcnts is cached.
 		assertNotNull(mutation.getMainAAPcnts());
 	}
@@ -171,37 +171,37 @@ public class AAMutationTest {
 		assertEquals(mutation1.mergesWith(mutation2).getAAs(), "AC");
 
 	}
-	
+
 	@SuppressWarnings("deprecation")
 	@Test
 	public void testMergesWithDeprecatedWithException() {
 		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10, 'A');
 		Mutation<TestVirus> another = null;
-		
+
 		thrown.expect(IllegalArgumentException.class);
 		thrown.expectMessage("The other mutation must be at this position: 10 (HIV1PR)");
 		mutation.mergesWith(another);
 
 	}
-	
+
 	@SuppressWarnings("deprecation")
 	@Test
 	public void testMergesWithDeprecatedWithException2() {
 		AAMutation<TestVirus> mutation1 = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 1, 'H');
 		AAMutation<TestVirus> mutation2 = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 1, 'H');
-		
+
 		thrown.expect(IllegalArgumentException.class);
 		thrown.expectMessage("The other mutation must be at this position: 1 (HIV1PR)");
 		mutation1.mergesWith(mutation2);
 
 	}
-	
+
 	@SuppressWarnings("deprecation")
 	@Test
 	public void testMergesWithDeprecatedWithException3() {
 		AAMutation<TestVirus> mutation1 = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 1, 'H');
 		AAMutation<TestVirus> mutation2 = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 2, 'R');
-		
+
 		thrown.expect(IllegalArgumentException.class);
 		thrown.expectMessage("The other mutation must be at this position: 1 (HIV1PR)");
 		mutation1.mergesWith(mutation2);
@@ -227,7 +227,7 @@ public class AAMutationTest {
 		assertEquals(mutation1.subtractsBy(mutation2).getAAs(), "EF");
 
 	}
-	
+
 	@SuppressWarnings("deprecation")
 	@Test
 	public void testSubtractsByDeprecatedWithException() {
@@ -240,7 +240,7 @@ public class AAMutationTest {
 		mutation1.subtractsBy(mutation2);
 
 	}
-	
+
 	@SuppressWarnings("deprecation")
 	@Test
 	public void testSubtractsByDeprecatedWithException2() {
@@ -254,7 +254,7 @@ public class AAMutationTest {
 		mutation1.subtractsBy(mutation2);
 
 	}
-	
+
 	@SuppressWarnings("deprecation")
 	@Test
 	public void testSubtractsByDeprecatedWithException3() {
@@ -268,8 +268,8 @@ public class AAMutationTest {
 		mutation1.subtractsBy(mutation2);
 
 	}
-	
-	
+
+
 
 	@Test
 	public void testSubtractsBy() {
@@ -281,7 +281,7 @@ public class AAMutationTest {
 		chars.add('D');
 
 		assertEquals(mutation.subtractsBy(chars).getAAs(), "EF");
-		
+
 		chars = new ArrayList<>();
 		chars.add('A');
 		chars.add('C');
@@ -300,11 +300,11 @@ public class AAMutationTest {
 		AAMutation<TestVirus> mutation2 = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'C', 'D'});
 
-		
+
 		assertEquals(mutation1.intersectsWith(mutation2).getAAs(), "CD");
 
 	}
-	
+
 	@SuppressWarnings("deprecation")
 	@Test
 	public void testIntersectsWithDeprecatedWithException() {
@@ -317,7 +317,7 @@ public class AAMutationTest {
 		mutation1.intersectsWith(mutation2);
 
 	}
-	
+
 	@SuppressWarnings("deprecation")
 	@Test
 	public void testIntersectsWithDeprecatedWithException2() {
@@ -331,7 +331,7 @@ public class AAMutationTest {
 		mutation1.intersectsWith(mutation2);
 
 	}
-	
+
 	@SuppressWarnings("deprecation")
 	@Test
 	public void testIntersectsWithDeprecatedWithException3() {
@@ -355,7 +355,7 @@ public class AAMutationTest {
 		chars.add('D');
 
 		assertEquals(mutation.intersectsWith(chars).getAAs(), "CD");
-		
+
 		chars = new ArrayList<>();
 		chars.add('H');
 		assertNull(mutation.intersectsWith(chars));
@@ -407,7 +407,7 @@ public class AAMutationTest {
 		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F'});
 		assertSame(mutation.getRefChar(), 'L');
-		
+
 		// INFO: ref is cached.
 		assertSame(mutation.getRefChar(), 'L');
 	}
@@ -424,10 +424,10 @@ public class AAMutationTest {
 		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F'});
 		assertEquals(mutation.getDisplayAAs(), "ACDEF");
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F', 'G', 'H'});
-		
+
 		assertEquals(mutation.getDisplayAAs(), "X");
 	}
 
@@ -435,15 +435,15 @@ public class AAMutationTest {
 	public void testGetDisplayAAChars() {
 		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F'});
-		Character aaChars[] = {'A', 'C', 'D', 'E', 'F'};
+		Character[] aaChars = {'A', 'C', 'D', 'E', 'F'};
 		Set<Character> chars = new HashSet<Character>(Arrays.asList(aaChars));
 		assertEquals(mutation.getDisplayAAChars(), chars);
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F', 'G', 'H'});
 		chars = new HashSet<Character>(Arrays.asList(new Character[] {'X'}));
-		
-		
+
+
 		assertEquals(mutation.getDisplayAAChars(), chars);
 	}
 
@@ -457,11 +457,11 @@ public class AAMutationTest {
 	@Test
 	public void testGetAAChars() {
 		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
-				new char[] {'A', 'C', 'D', 'E', 'F'});	
-		
-		Character aaChars[] = {'A', 'C', 'D', 'E', 'F'};
+				new char[] {'A', 'C', 'D', 'E', 'F'});
+
+		Character[] aaChars = {'A', 'C', 'D', 'E', 'F'};
 		Set<Character> chars = new HashSet<Character>(Arrays.asList(aaChars));
-		
+
 		assertEquals(mutation.getAAChars(), chars);
 	}
 
@@ -475,10 +475,10 @@ public class AAMutationTest {
 		mutations.add(new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10, 'D'));
 		mutations.add(new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10, 'E'));
 		mutations.add(new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10, 'F'));
-		
+
 		assertEquals(mutation.split(), mutations);
 	}
-	
+
 	@Test
 	public void testSplitUnsequenced() {
 		// unsequenced mutation is not splittable
@@ -557,7 +557,7 @@ public class AAMutationTest {
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F', 'X'});
 		assertTrue(mutation.isMixture());
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'X'});
 		assertTrue(mutation.isMixture());
@@ -605,12 +605,12 @@ public class AAMutationTest {
 				new char[] {'A', 'C', 'D', 'E', 'F', 'G', 'H'});
 
 		assertTrue(mutation.isAmbiguous());
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'X'});
 
 		assertTrue(mutation.isAmbiguous());
-		
+
 		// WARNING: because hasBDHVN is always false, one branch can't be reached.
 	}
 
@@ -663,19 +663,19 @@ public class AAMutationTest {
 		mutation2 = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F'});
 		assertFalse(mutation1.equals(mutation2));
-		
+
 		mutation2 = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 11,
 				new char[] {'A', 'C', 'D', 'E', 'F'});
 		assertFalse(mutation1.equals(mutation2));
-		
+
 		mutation2 = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E'});
 		assertFalse(mutation1.equals(mutation2));
-		
+
 		mutation2 = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E'});
 		assertFalse(mutation1.equals(mutation2));
-		
+
 		assertFalse(mutation1.equals("A"));
 	}
 
@@ -683,13 +683,13 @@ public class AAMutationTest {
 	public void testHashCode() {
 		AAMutation<TestVirus> mutation1 = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F'});
-		
+
 		AAMutation<TestVirus> mutation2 = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E'});
 
 		assertEquals(mutation1.hashCode(), mutation1.hashCode());
 		assertEquals(mutation1.hashCode(), mutation1.hashCode());
-		
+
 		assertFalse(mutation1.hashCode() == mutation2.hashCode());
 		assertFalse(mutation1.hashCode() == mutation2.hashCode());
 	}
@@ -776,7 +776,7 @@ public class AAMutationTest {
 				new char[] {'A', 'C', 'D', 'E', 'F', 'L'});
 		assertTrue(mutation1.containsSharedAA(mutation2.getAAChars(), true));
 		assertTrue(mutation1.containsSharedAA(mutation2.getAAChars(), false));
-		
+
 		mutation1 = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F', 'L', '*'});
 		mutation2 = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
@@ -798,10 +798,10 @@ public class AAMutationTest {
 				new char[] {'A', 'C', 'D', 'E', 'F'});
 
 		assertTrue(mutation.isAtDrugResistancePosition());
-		
+
 		// INFO: isAtDrugRessitancePosition is cached
 		assertTrue(mutation.isAtDrugResistancePosition());
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F'});
 		assertFalse(mutation.isAtDrugResistancePosition());
@@ -814,13 +814,13 @@ public class AAMutationTest {
 
 		assertTrue(mutation.isDRM());
 		assertTrue(mutation.isDRM());
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
 				new char[] {'A', 'C', 'D', 'E', 'F'});
-		
+
 		assertFalse(mutation.isDRM());
 	}
-	
+
 	@Test
 	public void testIsDRMHIV2() {
 		AAMutation<TwoStrainVirus> mutation = new AAMutation<>(hiv2.getGene("HIV2AIN"), 92, 'G');
@@ -849,7 +849,7 @@ public class AAMutationTest {
 				new char[] {'A', 'C', 'D', 'E', 'F'});
 
 		assertNull(mutation.getDRMDrugClass());
-		
+
 		// INFO: lookupDrugClass last line won't be reached
 		//       because getDRMDrugClass has a if statement to tell if isDRM
 	}
@@ -861,7 +861,7 @@ public class AAMutationTest {
 
 		assertTrue(mutation.isTSM());
 		assertTrue(mutation.isTSM());
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'L'});
 		assertFalse(mutation.isTSM());
@@ -874,7 +874,7 @@ public class AAMutationTest {
 
 		assertEquals(mutation.getTSMDrugClass(), hiv.getDrugClass("NRTI"));
 		assertEquals(mutation.getTSMDrugClass(), hiv.getDrugClass("NRTI"));
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'L'});
 		assertNull(mutation.getTSMDrugClass());
@@ -903,10 +903,10 @@ public class AAMutationTest {
 				new char[] {'X'});
 
 		assertTrue(mutation.isUnusual());
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
 				new char[] {'M'});
-		
+
 		assertFalse(mutation.isUnusual());
 	}
 
@@ -929,7 +929,7 @@ public class AAMutationTest {
 
 		assertEquals(mutation.getSDRMDrugClass(), hiv.getDrugClass("NRTI"));
 		assertEquals(mutation.getSDRMDrugClass(), hiv.getDrugClass("NRTI"));
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
 				new char[] {'A', 'C', 'D', 'E', 'F'});
 		assertNull(mutation.getSDRMDrugClass());
@@ -939,166 +939,166 @@ public class AAMutationTest {
 	public void testIsApobecMutation() {
 		Mutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 27, 'E');
 		assertTrue(mutation.isApobecMutation());
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 27, 'G');
 		assertFalse(mutation.isApobecMutation());
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1IN"), 263, 'K');
 		assertFalse(mutation.isApobecMutation());
 		assertFalse(mutation.isApobecMutation());
 	}
 
-	 @Test
-	 public void testIsApobecDRM() {
+	@Test
+	public void testIsApobecDRM() {
 		Mutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 27, 'E');
 		assertFalse(mutation.isApobecDRM());
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 27, 'G');
 		assertFalse(mutation.isApobecDRM());
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1IN"), 263, 'K');
 		assertTrue(mutation.isApobecDRM());
-		
+
 		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1IN"), 263, 'R');
 		assertFalse(mutation.isApobecDRM());
 		assertFalse(mutation.isApobecDRM());
 
-	 }
+	}
 
-	 @Test
-	 public void testGetHighestMutPrevalence() {
-		 AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+	@Test
+	public void testGetHighestMutPrevalence() {
+		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
 					new char[] {'A', 'C', 'D', 'E', 'F', 'V', 'M', 'X'});
 
-		 assertTrue(mutation.getHighestMutPrevalence() > 0.0);
-		 
-		 mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+		assertTrue(mutation.getHighestMutPrevalence() > 0.0);
+
+		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
 					new char[] {'M', 'X'});
-		 assertEquals(0.0, mutation.getHighestMutPrevalence(), 0.0);
-		 assertEquals(0.0, mutation.getHighestMutPrevalence(), 0.0);
-	 }
+		assertEquals(0.0, mutation.getHighestMutPrevalence(), 0.0);
+		assertEquals(0.0, mutation.getHighestMutPrevalence(), 0.0);
+	}
 
-	 @Test
-	 public void testGetPrevalences() {
-		 AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+	@Test
+	public void testGetPrevalences() {
+		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
 					new char[] {'A', 'C', 'D', 'E', 'F', 'V'});
 
-		 List<MutationPrevalence<TestVirus>> prevalence = mutation.getPrevalences();
-		 
-		 // four mutations in all patients and in the subtypes A and B
-		 assertEquals(prevalence.size(), 8);
-	 }
-	 
-	 @Test
-	 public void testGetTypes() {
-		 AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+		List<MutationPrevalence<TestVirus>> prevalence = mutation.getPrevalences();
+
+		// four mutations in all patients and in the subtypes A and B
+		assertEquals(prevalence.size(), 8);
+	}
+
+	@Test
+	public void testGetTypes() {
+		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
 					new char[] {'A', 'C', 'D', 'E', 'F', 'V'});
-		 assertEquals(mutation.getTypes().size(), 2);
-		 
-		 mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+		assertEquals(mutation.getTypes().size(), 2);
+
+		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
 					new char[] {'M'});
-		 
-		 assertEquals(mutation.getTypes().size(), 1);
-	 }
-	 
-	 @Test
-	 public void testGetASIFormat() {
-		 AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+
+		assertEquals(mutation.getTypes().size(), 1);
+	}
+
+	@Test
+	public void testGetASIFormat() {
+		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
 					new char[] {'A', 'C', 'D', 'E', 'F', 'V', 'X', '_', '*', '-'});
-		 
-		 // sierra-core#8: don't convert to X
-		 assertEquals(mutation.getASIFormat(), "M184ZdACDEFVZi");
-		 
-		 mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+
+		// sierra-core#8: don't convert to X
+		assertEquals(mutation.getASIFormat(), "M184ZdACDEFVZi");
+
+		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
 					new char[] {'A', 'C', 'D', 'E', '_', '-'});
-		 
-		 assertEquals(mutation.getASIFormat(), "M184dACDEi");
-		 
-		 mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+
+		assertEquals(mutation.getASIFormat(), "M184dACDEi");
+
+		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
 					new char[] {'A', 'C', 'D', 'E', 'F', '_', '-'});
-		 
-		 assertEquals(mutation.getASIFormat(), "M184dACDEFi");
-	 }
 
-	 @Test
-	 public void testHIVDBFormat() {
-		 AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'A', 'C', 'D', 'E', 'F', 'V', 'X', '_', '*', '-'});
-		 
-		 assertEquals(mutation.getHIVDBFormat(), "184X");
-		 
-		 mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'F', 'V', 'X', '_', '*', '-'});
-		 
-		 assertEquals(mutation.getHIVDBFormat(), "184*~FVX#");
-	 }
-	 
-	 @Test
-	 public void testGetHumanFormat() {
-		 AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'A', 'C', 'D', 'E', 'F', 'V', 'X', '_', '*', '-'});
-		 assertEquals(mutation.getHumanFormat(), "M184X");
-		 
-		 mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'A', 'X', '_', '*', '-'});
-		 assertEquals(mutation.getHumanFormat(), "M184*-AX_");
-		 
-		 mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'_'});
-		 assertEquals(mutation.getHumanFormat(), "M184ins");
-		 
-		 mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'-'});
-		 assertEquals(mutation.getHumanFormat(), "M184del");
-	 }
+		assertEquals(mutation.getASIFormat(), "M184dACDEFi");
+	}
 
-	 @Test
-	 public void testGetShortHumanFormat() {
-		 AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'A', 'C', 'D', 'E', 'F', 'V', 'X', '_', '*', '-'});
-		 assertEquals(mutation.getShortHumanFormat(), "M184X");
-		 
-		 mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'A', 'X', '_', '*', '-'});
-		 assertEquals(mutation.getShortHumanFormat(), "M184*-AX_");
-		 
-		 mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'_'});
-		 assertEquals(mutation.getShortHumanFormat(), "M184i");
-		 
-		 mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'-'});
-		 assertEquals(mutation.getShortHumanFormat(), "M184d");
-	 }
-	 
-	 @Test
-	 public void testGetHumanFormatWithoutLeadingRef() {
-		 AAMutation<TestVirus> mutation = new AAMutation<TestVirus>( hiv.getGene("HIV1RT"), 184,
+	@Test
+	public void testHIVDBFormat() {
+		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+					new char[] {'A', 'C', 'D', 'E', 'F', 'V', 'X', '_', '*', '-'});
+
+		assertEquals(mutation.getHIVDBFormat(), "184X");
+
+		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+					new char[] {'F', 'V', 'X', '_', '*', '-'});
+
+		assertEquals(mutation.getHIVDBFormat(), "184*~FVX#");
+	}
+
+	@Test
+	public void testGetHumanFormat() {
+		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+					new char[] {'A', 'C', 'D', 'E', 'F', 'V', 'X', '_', '*', '-'});
+		assertEquals(mutation.getHumanFormat(), "M184X");
+
+		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+					new char[] {'A', 'X', '_', '*', '-'});
+		assertEquals(mutation.getHumanFormat(), "M184*-AX_");
+
+		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+					new char[] {'_'});
+		assertEquals(mutation.getHumanFormat(), "M184ins");
+
+		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+					new char[] {'-'});
+		assertEquals(mutation.getHumanFormat(), "M184del");
+	}
+
+	@Test
+	public void testGetShortHumanFormat() {
+		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+					new char[] {'A', 'C', 'D', 'E', 'F', 'V', 'X', '_', '*', '-'});
+		assertEquals(mutation.getShortHumanFormat(), "M184X");
+
+		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+					new char[] {'A', 'X', '_', '*', '-'});
+		assertEquals(mutation.getShortHumanFormat(), "M184*-AX_");
+
+		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+					new char[] {'_'});
+		assertEquals(mutation.getShortHumanFormat(), "M184i");
+
+		mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 184,
+					new char[] {'-'});
+		assertEquals(mutation.getShortHumanFormat(), "M184d");
+	}
+
+	@Test
+	public void testGetHumanFormatWithoutLeadingRef() {
+		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>( hiv.getGene("HIV1RT"), 184,
 					new char[] {'A', 'C', 'D', 'E', 'F', 'M'});
-		 assertEquals(mutation.getHumanFormatWithoutLeadingRef(), "184MACDEF");
-		 
-		 mutation = new AAMutation<TestVirus>( hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'A', 'C', 'D', 'E', 'F', 'G', 'H'});
-		 assertEquals(mutation.getHumanFormatWithoutLeadingRef(), "184X");
-		 
-		 mutation = new AAMutation<TestVirus>( hiv.getGene("HIV1RT"), 184,
-				 	new char[] {'A', 'C', 'D', 'E', 'F', 'V', 'X', '_', '*', '-'});
-		 assertEquals(mutation.getHumanFormatWithoutLeadingRef(), "184X");
-	 }
-	 
-	 @Test
-	 public void testGetHumanFormatWithGene() {
-		 AAMutation<TestVirus> mutation = new AAMutation<TestVirus>( hiv.getGene("HIV1RT"), 184,
+		assertEquals(mutation.getHumanFormatWithoutLeadingRef(), "184MACDEF");
+
+		mutation = new AAMutation<TestVirus>( hiv.getGene("HIV1RT"), 184,
+					new char[] {'A', 'C', 'D', 'E', 'F', 'G', 'H'});
+		assertEquals(mutation.getHumanFormatWithoutLeadingRef(), "184X");
+
+		mutation = new AAMutation<TestVirus>( hiv.getGene("HIV1RT"), 184,
+					new char[] {'A', 'C', 'D', 'E', 'F', 'V', 'X', '_', '*', '-'});
+		assertEquals(mutation.getHumanFormatWithoutLeadingRef(), "184X");
+	}
+
+	@Test
+	public void testGetHumanFormatWithGene() {
+		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>( hiv.getGene("HIV1RT"), 184,
 					new char[] {'A', 'C', 'D', 'E', 'F', 'M'});
-		 assertEquals(mutation.getHumanFormatWithGene(), "HIV1RT:M184MACDEF");
-	 }
-	 
-	 @Test
-	 public void testGetComments() {
-		 Gene<TestVirus> gene = hiv.getGene("HIV1RT");
-		 AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(gene, 184,
+		assertEquals(mutation.getHumanFormatWithGene(), "HIV1RT:M184MACDEF");
+	}
+
+	@Test
+	public void testGetComments() {
+		Gene<TestVirus> gene = hiv.getGene("HIV1RT");
+		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(gene, 184,
 					new char[] {'A', 'C', 'D', 'E', 'F', 'M'});
-		 
-		 assertEquals(mutation.getComments().size(), 1);
-	 }
+
+		assertEquals(mutation.getComments().size(), 1);
+	}
 }

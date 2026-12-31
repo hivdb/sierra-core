@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2017 Stanford HIVDB team
+	Copyright (C) 2017 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.sequences;
@@ -33,7 +33,7 @@ import edu.stanford.hivdb.testutils.SampleSequence;
 
 public class AlignedSequenceTest {
 
-	final static TestVirus hiv = TestVirus.getInstance();
+	static final TestVirus hiv = TestVirus.getInstance();
 
 	@Test
 	public void testEmptySeq() {
@@ -66,13 +66,13 @@ public class AlignedSequenceTest {
 		assertEquals(0.0, alignedSeq.getMixtureRate(), 1e-10);
 		assertEquals(0.0, alignedSeq.getMixtureRate(), 1e-10);
 	}
-	
+
 	@Test
 	public void testReversedCompliment() {
 		SampleSequence sample = new SampleSequence();
 		Sequence seq = sample.getReversedCompliment();
 		AlignedSequence<TestVirus> alignedSeq = Aligner.getInstance(hiv).align(seq);
-		
+
 		assertEquals("B (0.28%)", alignedSeq.getSubtypeResult().getBestMatch().getDisplay());
 	}
 
@@ -116,7 +116,7 @@ public class AlignedSequenceTest {
 			alignedSeqStr.substring(endPR, startRT)
 		);
 		assertNotEquals("NNN", alignedSeqStr.substring(endPR - 3, endPR));
-		
+
 		assertNotEquals("NNN", alignedSeqStr.substring(startRT, startRT + 3));
 
 		// not end with "NNN"

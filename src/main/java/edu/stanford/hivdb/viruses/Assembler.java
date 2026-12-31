@@ -10,13 +10,34 @@ import java.util.TreeMap;
 import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.viruses.AssemblyRegion.AssemblyRegionType;
 
+/**
+ * Assembles a sequence for a strain from regions: genes and untranslated regions.
+ *
+ * @param <VirusT> the virus
+ * @param <GeneSeqT> the type of a gene sequence
+ * @param <RegionT> the type of a region
+ * @param <T> the type of the assembler
+ */
 public abstract class Assembler<
 	VirusT extends Virus<VirusT>,
 	GeneSeqT extends WithGene<VirusT>,
 	RegionT extends AssemblyRegion<VirusT, GeneSeqT, RegionT>,
 	T
 > {
-	
+
+	/**
+	 * Reads the assemblers of each strain from their JSON file.
+	 *
+	 * @param <VirusT> the virus
+	 * @param <GeneSeqT> the type of a gene sequence
+	 * @param <RegionT> the type of a region
+	 * @param <T> the type of the assembler
+	 * @param myClass the class of the assembler
+	 * @param regionClass the class of a region
+	 * @param raw the content of the JSON file
+	 * @param virusIns the virus
+	 * @return the assembler of each strain
+	 */
 	public static <
 		VirusT extends Virus<VirusT>,
 		GeneSeqT extends WithGene<VirusT>,
@@ -62,7 +83,7 @@ public abstract class Assembler<
 						}
 					}
 				}
-				regions.add(RegionT.of(
+				regions.add(AssemblyRegion.of(
 					regionClass,
 					(String) rawRegion.get("name"),
 					AssemblyRegionType.valueOf((String) rawRegion.get("type")),
@@ -72,12 +93,24 @@ public abstract class Assembler<
 					trim == null ? null : trimLong
 				));
 			}
-			T assembler = T.of(myClass, strain, regions);
+			T assembler = Assembler.of(myClass, strain, regions);
 			results.put(strain, assembler);
 		}
 		return results;
 	}
-	
+
+	/**
+	 * Creates an assembler of a class.
+	 *
+	 * @param <VirusT> the virus
+	 * @param <GeneSeqT> the type of a gene sequence
+	 * @param <RegionT> the type of a region
+	 * @param <T> the type of the assembler
+	 * @param myClass the class of the assembler
+	 * @param strain the strain
+	 * @param regions the regions
+	 * @return the assembler
+	 */
 	public static <
 		VirusT extends Virus<VirusT>,
 		GeneSeqT extends WithGene<VirusT>,
@@ -85,8 +118,8 @@ public abstract class Assembler<
 		T extends Assembler<VirusT, GeneSeqT, RegionT, T>
 	>
 	T of(Class<T> myClass, Strain<VirusT> strain, List<RegionT> regions) {
-		
-		
+
+
 		try {
 			T instance = myClass
 				.getDeclaredConstructor(Strain.class, List.class)
@@ -103,17 +136,17 @@ public abstract class Assembler<
 			throw new RuntimeException(e);
 		}
 	}
-	
+
 	private final Strain<VirusT> strain;
 	private final List<RegionT> regions;
-	
+
 	protected Assembler(Strain<VirusT> strain, List<RegionT> regions) {
 		this.strain = strain;
 		this.regions = Collections.unmodifiableList(regions);
 	}
-	
+
 	public Strain<VirusT> getStrain() { return strain; }
-	
+
 	public List<RegionT> getRegions() { return regions; }
-	
+
 }

@@ -10,13 +10,14 @@ import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.UntranslatedRegion;
 import edu.stanford.hivdb.viruses.Virus;
 
+/** Assembles the consensus sequence of a sample from its reads. */
 public class SequenceReadsAssembler<VirusT extends Virus<VirusT>> extends Assembler<
 	VirusT,
 	GeneSequenceReads<VirusT>,
 	SequenceReadsAssemblyRegion<VirusT>,
 	SequenceReadsAssembler<VirusT>
 > {
-	
+
 	@SuppressWarnings("unchecked")
 	public static <VirusT extends Virus<VirusT>>
 	Map<Strain<VirusT>, SequenceReadsAssembler<VirusT>> loadJson(
@@ -29,7 +30,16 @@ public class SequenceReadsAssembler<VirusT extends Virus<VirusT>> extends Assemb
 	public SequenceReadsAssembler(Strain<VirusT> strain, List<SequenceReadsAssemblyRegion<VirusT>> regions) {
 		super(strain, regions);
 	}
-	
+
+	/**
+	 * Assembles the consensus sequence from the regions of the assembler.
+	 *
+	 * @param allGeneSequenceReads the reads of each gene
+	 * @param utrLookup the untranslated regions by name
+	 * @param strictAlign put gaps where the consensus has deletions, and leave out insertions
+	 * @param includeAmbiguousNA use ambiguous bases for mixtures
+	 * @return the consensus sequence
+	 */
 	public String assemble(
 		final Map<Gene<VirusT>, GeneSequenceReads<VirusT>> allGeneSequenceReads,
 		final Map<String, UntranslatedRegion> utrLookup,

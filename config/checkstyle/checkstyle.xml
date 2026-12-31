@@ -1,0 +1,94 @@
+<?xml version="1.0"?>
+<!DOCTYPE module PUBLIC
+	"-//Checkstyle//DTD Checkstyle Configuration 1.3//EN"
+	"https://checkstyle.org/dtds/configuration_1_3.dtd">
+<!--
+	Rules for the Java code of Sierra. The code is indented with tabs.
+	Spotless fixes whitespace and unused imports (gradle spotlessApply);
+	Error Prone checks for bugs when the code is compiled.
+-->
+<module name="Checker">
+	<property name="charset" value="UTF-8"/>
+	<property name="severity" value="error"/>
+	<property name="fileExtensions" value="java"/>
+
+	<module name="NewlineAtEndOfFile"/>
+	<module name="FileTabCharacter">
+		<!-- tabs are the indentation of this code -->
+		<property name="severity" value="ignore"/>
+	</module>
+	<module name="RegexpSingleline">
+		<property name="format" value="^\t* +\t*[^*\s]"/>
+		<property name="message" value="Indent with tabs, not spaces"/>
+	</module>
+	<module name="RegexpSingleline">
+		<property name="format" value="\s+$"/>
+		<property name="message" value="Trailing whitespace"/>
+	</module>
+	<module name="LineLength">
+		<property name="max" value="150"/>
+		<property name="ignorePattern" value="^\s*(\*|//).*https?://|^import "/>
+	</module>
+
+	<module name="TreeWalker">
+		<property name="tabWidth" value="4"/>
+
+		<!-- imports -->
+		<module name="AvoidStarImport">
+			<property name="allowStaticMemberImports" value="true"/>
+		</module>
+		<module name="RedundantImport"/>
+		<module name="UnusedImports"/>
+		<module name="IllegalImport"/>
+
+		<!-- likely mistakes -->
+		<module name="EqualsHashCode"/>
+		<module name="CovariantEquals"/>
+		<module name="StringLiteralEquality"/>
+		<module name="EmptyStatement"/>
+		<module name="EmptyBlock">
+			<property name="option" value="text"/>
+		</module>
+		<module name="FallThrough"/>
+		<module name="OneStatementPerLine"/>
+		<module name="UpperEll"/>
+		<module name="ArrayTypeStyle"/>
+		<module name="ModifierOrder"/>
+		<module name="SimplifyBooleanReturn"/>
+		<module name="PackageDeclaration"/>
+		<module name="OuterTypeFilename"/>
+		<module name="OneTopLevelClass"/>
+
+		<!-- documentation -->
+		<module name="InvalidJavadocPosition"/>
+		<module name="JavadocMethod">
+			<property name="accessModifiers" value="public, protected"/>
+			<property name="validateThrows" value="false"/>
+			<property name="allowMissingParamTags" value="true"/>
+			<property name="allowMissingReturnTag" value="true"/>
+		</module>
+		<module name="NonEmptyAtclauseDescription"/>
+		<module name="MissingJavadocType">
+			<property name="scope" value="public"/>
+			<property name="skipAnnotations" value="Generated"/>
+		</module>
+		<module name="MissingJavadocMethod">
+			<property name="scope" value="public"/>
+			<property name="allowMissingPropertyJavadoc" value="true"/>
+			<property name="minLineCount" value="4"/>
+			<property name="allowedAnnotations" value="Override, Deprecated"/>
+			<property name="ignoreMethodNamesRegex" value="^(equals|hashCode|toString|compareTo|main)$"/>
+		</module>
+	</module>
+
+	<module name="SuppressionSingleFilter">
+		<!-- tests and test fixtures need no Javadoc -->
+		<property name="files" value="[\\/]src[\\/](test|testFixtures)[\\/]"/>
+		<property name="checks" value="MissingJavadoc(Type|Method)"/>
+	</module>
+	<module name="SuppressionSingleFilter">
+		<!-- tests contain long sequences -->
+		<property name="files" value="[\\/]src[\\/](test|testFixtures)[\\/]"/>
+		<property name="checks" value="LineLength"/>
+	</module>
+</module>

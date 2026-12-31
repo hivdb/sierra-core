@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 package edu.stanford.hivdb.drugresistance.algorithm;
 
@@ -39,6 +39,10 @@ import edu.stanford.hivdb.mutations.Mutation;
 import edu.stanford.hivdb.mutations.MutationSet;
 import edu.stanford.hivdb.viruses.Virus;
 
+/**
+ * The susceptibility to one drug that an algorithm gives: the score, the
+ * level and the partial scores of mutations.
+ */
 public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASIDrugSusc<VirusT>>, Serializable {
 
 	private static final long serialVersionUID = 6192833587557227063L;
@@ -51,7 +55,20 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 	private final Map<MutationSet<VirusT>, Double> partialScores;
 	private final String statement;
 	private final boolean triggered;
-	
+
+	/**
+	 * Creates a drug susceptibility; the score is rounded to two decimals.
+	 *
+	 * @param drug the drug
+	 * @param algorithm the algorithm
+	 * @param score the total score, or null
+	 * @param level the level
+	 * @param levelText the text of the level
+	 * @param sir susceptible, intermediate or resistant
+	 * @param partialScores the score of each mutation or combination of mutations
+	 * @param statement the rule of the algorithm which gave the level, if any
+	 * @param triggered whether a rule gave the level
+	 */
 	public ASIDrugSusc(
 		Drug<VirusT> drug,
 		DrugResistanceAlgorithm<VirusT> algorithm,
@@ -73,19 +90,19 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 		this.statement = statement;
 		this.triggered = triggered;
 	}
-	
+
 	public boolean isTriggered() {
 		return triggered;
 	}
-	
+
 	public Drug<VirusT> getDrug() {
 		return drug;
 	}
-	
+
 	public String getAlgorithm() {
 		return algorithm.getName();
 	}
-	
+
 	public DrugResistanceAlgorithm<VirusT> getAlgorithmObj() {
 		return algorithm;
 	}
@@ -93,23 +110,23 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 	public Boolean drugIs(String name) {
 		return getDrug().getName().equals(name);
 	}
-	
+
 	public Boolean drugIs(Drug<VirusT> drug) {
 		return getDrug() == drug;
 	}
-	
+
 	public DrugClass<VirusT> getDrugClass() {
 		return drug.getDrugClass();
 	}
-	
+
 	public Boolean drugClassIs(String name) {
 		return getDrugClass().getName().equals(name);
 	}
-	
+
 	public Boolean drugClassIs(DrugClass<VirusT> drugClass) {
 		return getDrugClass() == drugClass;
 	}
-	
+
 	public Double getScore() {
 		return score;
 	}
@@ -121,7 +138,7 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 	public String getLevelText() {
 		return levelText;
 	}
-	
+
 	public SIREnum getSIR() {
 		return sir;
 	}
@@ -129,7 +146,8 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 	public String getInterpretation() {
 		return levelText;
 	}
-	
+
+	/** Explains how the level was reached: the partial scores, or the rule. */
 	public String getExplanation() {
 		String explanation = "";
 
@@ -170,11 +188,11 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 	public Map<MutationSet<VirusT>, Double> getPartialScores() {
 		return partialScores;
 	}
-	
+
 	public Double getPartialScore(MutationSet<VirusT> muts) {
 		return partialScores.getOrDefault(muts, 0.);
 	}
-	
+
 	public Set<Pair<MutationSet<VirusT>, Double>> getParialScorePairs() {
 		return (
 			partialScores
@@ -184,11 +202,12 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 			.collect(Collectors.toCollection(TreeSet::new))
 		);
 	}
-	
+
 	public String getStatement() {
 		return statement;
 	}
 
+	/** Whether a single mutation has a partial score. */
 	public Boolean hasSingleMutPartialScore() {
 		return (
 			partialScores
@@ -197,7 +216,7 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 			.anyMatch(muts -> muts.size() == 1)
 		);
 	}
-	
+
 	public Map<Mutation<VirusT>, Double> getSingleMutPartialScores() {
 		return (
 			partialScores
@@ -212,7 +231,8 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 			))
 		);
 	}
-	
+
+	/** Whether a combination of mutations has a partial score. */
 	public Boolean hasMultiMutsPartialScore() {
 		return (
 			partialScores
@@ -221,7 +241,7 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 			.anyMatch(muts -> muts.size() > 1)
 		);
 	}
-	
+
 	public Map<MutationSet<VirusT>, Double> getMultiMutsPartialScores() {
 		return (
 			partialScores
@@ -242,7 +262,7 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 	public String toString() {
 		return String.format("%s (%s): %s, %s, %.1f", drug, algorithm.getName(), sir, levelText, score);
 	}
-	
+
 	@Override
 	public int compareTo(ASIDrugSusc<VirusT> other) {
 		return new CompareToBuilder()
@@ -262,7 +282,7 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 		if (obj == null) { return false; }
 		if (!(obj instanceof ASIDrugSusc<?>)) { return false; }
 		final ASIDrugSusc<?> other = (ASIDrugSusc<?>) obj;
-		
+
 		return new EqualsBuilder()
 			.append(algorithm, other.algorithm)
 			.append(drug, other.drug)
@@ -272,7 +292,7 @@ public class ASIDrugSusc<VirusT extends Virus<VirusT>> implements Comparable<ASI
 			.append(levelText, other.levelText)
 			.append(statement, other.statement)
 			.isEquals();
-    }
+	}
 
 	@Override
 	public int hashCode() {

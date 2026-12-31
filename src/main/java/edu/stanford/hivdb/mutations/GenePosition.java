@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -48,6 +48,14 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 
 	private transient Boolean isDrugResistancePosition;
 
+	/**
+	 * Returns all positions from one position to another, also across genes.
+	 *
+	 * @param <VirusT> the virus
+	 * @param start the first position
+	 * @param end the last position
+	 * @return the positions in order
+	 */
 	public static <VirusT extends Virus<VirusT>> Set<GenePosition<VirusT>> getGenePositionsBetween(
 		final GenePosition<VirusT> start,
 		final GenePosition<VirusT> end
@@ -89,6 +97,14 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 			.collect(Collectors.toCollection(LinkedHashSet::new));
 	}
 
+	/**
+	 * Returns the drug resistance positions from one position to another.
+	 *
+	 * @param <VirusT> the virus
+	 * @param start the first position
+	 * @param end the last position
+	 * @return the positions in order
+	 */
 	public static <VirusT extends Virus<VirusT>> Set<GenePosition<VirusT>> getDRGenePositionsBetween(
 		final GenePosition<VirusT> start,
 		final GenePosition<VirusT> end
@@ -101,6 +117,15 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 		);
 	}
 
+	/**
+	 * Returns the drug resistance positions of some genes from one position to another.
+	 *
+	 * @param <VirusT> the virus
+	 * @param start the first position
+	 * @param end the last position
+	 * @param includeGenes the abstract genes to include
+	 * @return the positions in order
+	 */
 	public static <VirusT extends Virus<VirusT>> Set<GenePosition<VirusT>> getDRGenePositionsBetween(
 		final GenePosition<VirusT> start,
 		final GenePosition<VirusT> end,
@@ -127,11 +152,12 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 	public Integer getPosition() {
 		return position;
 	}
-	
+
 	public Integer getAbsoluteNAPosition() {
 		return gene.calcAbsoluteNAPosition(position);
 	}
-	
+
+	/** Whether a drug resistance mutation is known at this position. */
 	public boolean isDrugResistancePosition() {
 		if (isDrugResistancePosition == null) {
 			isDrugResistancePosition = (
@@ -147,17 +173,17 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 	public Gene<VirusT> getGene() {
 		return gene;
 	}
-	
+
 	@Override
 	public Strain<VirusT> getStrain() {
 		return gene.getStrain();
 	}
-	
+
 	@Override
 	public String getAbstractGene() {
 		return gene.getAbstractGene();
 	}
-	
+
 	public List<MutationType<VirusT>> getMutationTypes() {
 		return gene.getVirusInstance().getMutationTypePairs()
 			.stream()
@@ -167,6 +193,7 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 	}
 
 	@Override
+	@SuppressWarnings("EqualsGetClass")
 	public boolean equals(Object obj) {
 		if (obj == null) { return false; }
 		if (obj == this) { return true; }
@@ -194,11 +221,11 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 		return cmp;
 	}
 
-	
+
 	public String toStringWithAbstractGene() {
 		return String.format("%s:%d", getAbstractGene(), getPosition());
 	}
-	
+
 	@Override
 	public String toString() {
 		return String.format("%s:%d", getGene(), getPosition());

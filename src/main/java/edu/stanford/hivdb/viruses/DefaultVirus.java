@@ -23,6 +23,11 @@ import edu.stanford.hivdb.seqreads.SequenceReadsAssembler;
 import edu.stanford.hivdb.sequences.AlignmentConfig;
 import edu.stanford.hivdb.sequences.SequenceAssembler;
 
+/**
+ * A virus whose data are read by a VirusDataLoader.
+ *
+ * @param <VirusT> the virus
+ */
 public abstract class DefaultVirus<VirusT extends DefaultVirus<VirusT>> implements Virus<VirusT> {
 
 	private final VirusDataLoader<VirusT> dataLoader;
@@ -47,7 +52,7 @@ public abstract class DefaultVirus<VirusT extends DefaultVirus<VirusT>> implemen
 		initSequenceValidator();
 		initSequenceReadsValidator();
 	}
-	
+
 	@Override
 	public String getName() {
 		return dataLoader.getName();
@@ -269,6 +274,12 @@ public abstract class DefaultVirus<VirusT extends DefaultVirus<VirusT>> implemen
 		if (o == this) { return true; }
 		// VirusT instance is a singleton
 		return false;
+	}
+
+	@Override
+	public int hashCode() {
+		// equal only to itself, see equals()
+		return System.identityHashCode(this);
 	}
 
 	@Override
