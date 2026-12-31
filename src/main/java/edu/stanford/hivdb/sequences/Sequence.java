@@ -68,6 +68,8 @@ public class Sequence {
 	private int removedTrailingNs;
 	private Boolean isReversed;
 	private transient int hash;
+	private transient Sequence source;
+	private transient List<SequencePart> repairedParts = Collections.emptyList();
 
 	/**
 	 * Initializes a sequence with given header and sequence string.
@@ -93,6 +95,23 @@ public class Sequence {
 		this.removedTrailingNs = 0;
 		this.sequence = sanitizeSequence(sequenceText);
 		this.isReversed = isReversed;
+	}
+
+	private Sequence(Sequence source, List<SequencePart> parts) {
+		StringBuilder repaired = new StringBuilder(source.sequence.length());
+		for (SequencePart part : parts) {
+			String text = source.sequence.substring(part.start() - 1, part.end());
+			repaired.append(part.reverse() ? reverseComplement(text) : text);
+		}
+		// not sanitized again: the aligner's positions also count the N's at the new ends
+		this.sequence = repaired.toString();
+		this.header = source.header;
+		this.removedInvalidChars = source.removedInvalidChars;
+		this.removedLeadingNs = source.removedLeadingNs;
+		this.removedTrailingNs = source.removedTrailingNs;
+		this.isReversed = source.isReversed;
+		this.source = source;
+		this.repairedParts = List.copyOf(parts);
 	}
 
 	/**
@@ -233,14 +252,37 @@ public class Sequence {
 	 * @return Sequence object of the reverse compliment
 	 */
 	public Sequence reverseCompliment() {
-		StringBuilder reversed = new StringBuilder();
-		int seqLen = sequence.length();
+		return new Sequence(header, reverseComplement(sequence), !isReversed);
+	}
 
-		for (int i = seqLen - 1; i >= 0; i--) {
-			char code = sequence.charAt(i);
+	private static String reverseComplement(String text) {
+		StringBuilder reversed = new StringBuilder(text.length());
+		for (int i = text.length() - 1; i >= 0; i--) {
+			char code = text.charAt(i);
 			reversed.append(COMPLEMENT_CODES.getOrDefault(code, code));
 		}
-		return new Sequence(header, reversed.toString(), !isReversed);
+		return reversed.toString();
+	}
+
+	/**
+	 * Joins the parts of this sequence in another order or direction.
+	 *
+	 * @param parts the parts in their correct order
+	 * @return the repaired sequence, which equals this one
+	 */
+	Sequence repair(List<SequencePart> parts) {
+		return new Sequence(this, parts);
+	}
+
+	/**
+	 * Returns how a sequence was repaired of which parts were joined
+	 * incorrectly.
+	 *
+	 * @return the parts of the input sequence in their correct order; empty if
+	 * the sequence was not repaired
+	 */
+	public List<SequencePart> getRepairedParts() {
+		return repairedParts;
 	}
 
 	@Override
@@ -249,6 +291,10 @@ public class Sequence {
 		if (o == null) { return false; }
 		if (!(o instanceof Sequence)) { return false;}
 		Sequence s = (Sequence) o;
+		if (source != null || s.source != null) {
+			// a repaired sequence still is the sequence which was submitted
+			return (source == null ? this : source).equals(s.source == null ? s : s.source);
+		}
 		if (!s.isReversed.equals(this.isReversed)) {
 			s = s.reverseCompliment();
 		}
@@ -263,6 +309,9 @@ public class Sequence {
 	public int hashCode() {
 		if (hash != 0) {
 			return hash;
+		}
+		if (source != null) {
+			return source.hashCode();
 		}
 		Sequence s = this;
 		if (this.isReversed) {

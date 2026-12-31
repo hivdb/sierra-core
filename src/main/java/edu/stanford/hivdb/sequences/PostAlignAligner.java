@@ -80,9 +80,14 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 	private final Map<String, Gene<VirusT>> GENE;
 	private final Map<String, List<Pair<Long, Long>>> REF_RANGES;
 	private final Map<String, String> MINIMAP2_OPTS;
+	private final Map<String, Boolean> FIX_MISASSEMBLY;
 	private final Executor executor = Executors.newFixedThreadPool(4);
 
 	protected PostAlignAligner(VirusT virusIns) {
+		this(virusIns, virusIns.getAlignmentConfig());
+	}
+
+	protected PostAlignAligner(VirusT virusIns, AlignmentConfig<VirusT> alignConfig) {
 		this.virusInstance = virusIns;
 		String executable = System.getenv("POSTALIGN_PROGRAM");
 		if (executable == null || executable.isEmpty()) {
@@ -91,7 +96,6 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 		}
 		EXECUTABLE = executable;
 
-		AlignmentConfig<VirusT> alignConfig = virusIns.getAlignmentConfig();
 		MIN_MATCH_PCNT = Collections.unmodifiableMap(alignConfig.getConfigField("minMatchPcnt"));
 		MIN_NUM_OF_AA = Collections.unmodifiableMap(alignConfig.getConfigField("minNumOfAA"));
 		FROM_FRAGMENT = Collections.unmodifiableMap(alignConfig.getConfigField("fromFragment"));
@@ -130,6 +134,35 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 		);
 
 		MINIMAP2_OPTS = Collections.unmodifiableMap(alignConfig.getConfigField("minimap2Opts"));
+		FIX_MISASSEMBLY = Collections.unmodifiableMap(alignConfig.getConfigField("fixMisassembly"));
+		validateFixMisassembly();
+	}
+
+	/** The parts of a sequence can have only one order, so a strain needs a single reference */
+	private void validateFixMisassembly() {
+		Map<Strain<VirusT>, String> references = new TreeMap<>();
+		for (Map.Entry<String, Gene<VirusT>> entry : GENE.entrySet()) {
+			if (entry.getValue() == null) {
+				continue;
+			}
+			String reference = FROM_FRAGMENT.get(entry.getKey());
+			String other = references.putIfAbsent(entry.getValue().getStrain(), reference);
+			if (other != null && !other.equals(reference) && (isFixingMisassembly(reference) || isFixingMisassembly(other))) {
+				throw new IllegalArgumentException(String.format(
+					"Parameter `fixMisassembly` is not supported for a strain with more than one reference (%s, %s)",
+					other, reference
+				));
+			}
+		}
+	}
+
+	private boolean isFixingMisassembly(String refFragmentName) {
+		return Boolean.TRUE.equals(FIX_MISASSEMBLY.get(refFragmentName));
+	}
+
+	@Override
+	public boolean isRepairingSequences() {
+		return REF_SEQUENCE.keySet().stream().allMatch(name -> isFixingMisassembly(name));
 	}
 
 
@@ -156,9 +189,11 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 	 * Uses PostAlign to align HIV sequences.
 	 *
 	 * @param sequences the sequences
+	 * @param reversingSequence whether the sequences were turned around for a
+	 * second run; these are not repaired
 	 * @return the output of PostAlign for each fragment
 	 */
-	protected Map<String, List<Map<String, ?>>> execute(Collection<Sequence> sequences) {
+	protected Map<String, List<Map<String, ?>>> execute(Collection<Sequence> sequences, boolean reversingSequence) {
 		Map<String, CompletableFuture<List<Map<String, ?>>>> futures = new TreeMap<>();
 
 		for (String refFragmentName : REF_SEQUENCE.keySet()) {
@@ -173,6 +208,9 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 			if (MINIMAP2_OPTS.get(refFragmentName) != null) {
 				cmd.add("--minimap2-opts");
 				cmd.add(MINIMAP2_OPTS.get(refFragmentName));
+			}
+			if (isFixingMisassembly(refFragmentName) && !reversingSequence) {
+				cmd.add("--fix-misassembly");
 			}
 			cmd.addAll(POST_PROCESSORS.get(refFragmentName));
 			cmd.add("save-json");
@@ -239,7 +277,7 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 		boolean reversingSequence,
 		Map<Sequence, Map<Strain<VirusT>, StringBuilder>> errors
 	) {
-		Map<String, List<Map<String, ?>>> allJsonObjs = execute(sequences);
+		Map<String, List<Map<String, ?>>> allJsonObjs = execute(sequences, reversingSequence);
 		Map<Sequence, AlignedSequence<VirusT>> results = new LinkedHashMap<>();
 		Map<Strain<VirusT>, Map<Gene<VirusT>, String>> geneFragmentLookup = (
 			GENE.entrySet().stream()
@@ -274,6 +312,27 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 
 
 	/**
+	 * Reads how PostAlign repaired a sequence (option --fix-misassembly).
+	 *
+	 * @param result the output of PostAlign for the sequence
+	 * @return the parts in their correct order; empty if nothing was changed
+	 */
+	private static List<SequencePart> getParts(Map<String, ?> result) {
+		return ((List<?>) result.get("Messages"))
+			.stream()
+			.map(msg -> (List<?>) ((Map<?, ?>) msg).get("parts"))
+			.filter(parts -> parts != null)
+			.flatMap(parts -> parts.stream())
+			.map(item -> (Map<?, ?>) item)
+			.map(part -> new SequencePart(
+				((Double) part.get("start")).intValue(),
+				((Double) part.get("end")).intValue(),
+				(Boolean) part.get("reverse")
+			))
+			.toList();
+	}
+
+	/**
 	 * Process the JSON output of PostAlign
 	 * @param strain - the strain of the reference
 	 * @param sequences - input unaligned sequences
@@ -298,6 +357,18 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 			Map<Gene<VirusT>, AlignedGeneSeq<VirusT>> alignedGeneSeqs = new TreeMap<>();
 			Map<Gene<VirusT>, String> discardedGenes = new LinkedHashMap<>();
 			Set<AlignmentMessage> alignmentMessages = new LinkedHashSet<>();
+			boolean reversed = sequenceReversed;
+
+			List<SequencePart> parts = getParts(
+				jsonObjs.get(FROM_FRAGMENT.get(geneLookup.values().iterator().next())).get(idx));
+			if (parts.size() == 1) {
+				// the whole sequence is a reverse complement
+				sequence = sequence.reverseCompliment();
+				reversed = !reversed;
+			}
+			else if (!parts.isEmpty()) {
+				sequence = sequence.repair(parts);
+			}
 
 			for (Gene<VirusT> gene : geneLookup.keySet()) {
 				String fragmentName = geneLookup.get(gene);
@@ -306,8 +377,10 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 				alignmentMessages.addAll(
 					((List<?>) result.get("Messages"))
 					.stream()
-					.map(m -> {
-						Map<?, ?> msg = (Map<?, ?>) m;
+					.map(m -> (Map<?, ?>) m)
+					// the validators report repaired sequences, see SequencePart
+					.filter(msg -> msg.get("parts") == null)
+					.map(msg -> {
 						return new AlignmentMessage(
 							(String) msg.get("level"),
 							(String) msg.get("message")
@@ -358,7 +431,7 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 			alignedSequences.add(
 				new AlignedSequence<>(
 					strain, sequence, alignedGeneSeqs,
-					discardedGenes, sequenceReversed,
+					discardedGenes, reversed,
 					new ArrayList<>(alignmentMessages)
 				)
 			);
