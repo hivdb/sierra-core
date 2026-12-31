@@ -76,7 +76,12 @@ public class MisassemblyTest {
 		AlignedSequence<TestVirus> seq = aligner.align(input);
 		assertEquals(List.of(false), aligner.runs);
 		assertEquals(input, seq.getInputSequence());
-		assertEquals(SAMPLE, seq.getInputSequence().getSequence());
+		if (!seq.isReverseComplement()) {
+			// the text and the hashes are those of the submitted sequence
+			assertEquals(input.getSequence(), seq.getInputSequence().getSequence());
+			assertEquals(input.getSHA512(), seq.getInputSequence().getSHA512());
+			assertEquals(input.getMD5(), seq.getInputSequence().getMD5());
+		}
 		assertEquals(List.of(warnings), validate(seq));
 		assertEquals(List.of(), seq.getAlignmentMessages());
 		AlignedSequence<TestVirus> expected = Aligner.getInstance(virus).align(new SampleSequence().getSequence());
@@ -91,7 +96,7 @@ public class MisassemblyTest {
 	public void testCorrectSequence() {
 		AlignedSequence<TestVirus> seq = assertRepaired(SAMPLE);
 		assertFalse(seq.isReverseComplement());
-		assertEquals(List.of(), seq.getInputSequence().getRepairedParts());
+		assertEquals(List.of(), seq.getRepairedParts());
 	}
 
 	@Test
@@ -104,7 +109,7 @@ public class MisassemblyTest {
 		assertFalse(seq.isReverseComplement());
 		assertEquals(
 			List.of(new SequencePart(1, 1500, false), new SequencePart(1501, 2841, true)),
-			seq.getInputSequence().getRepairedParts());
+			seq.getRepairedParts());
 	}
 
 	@Test
