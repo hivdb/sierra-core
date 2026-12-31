@@ -27,7 +27,7 @@ public class SequenceReadsAssemblyRegion<VirusT extends Virus<VirusT>> extends A
 	) {
 		super(name, type, refStart, refEnd, gene, trim);
 	}
-	
+
 	@Override
 	@Deprecated
 	public String assemble(GeneSequenceReads<VirusT> geneSeqReads, Strain<VirusT> targetStrain, boolean skipIns) {
@@ -91,5 +91,5 @@ public class SequenceReadsAssemblyRegion<VirusT extends Virus<VirusT>> extends A
 		seq = this.trimCodonList(seq);
 		return String.join("", seq);
 	}
-	
+
 }

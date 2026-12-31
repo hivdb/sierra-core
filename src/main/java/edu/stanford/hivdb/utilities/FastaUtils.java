@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.utilities;
@@ -44,7 +44,7 @@ import net.sf.jfasta.impl.FASTAFileWriter;
 public class FastaUtils {
 
 	private static transient double fetchGenbankLastRun = -1;
-	
+
 	private FastaUtils() {}
 
 	/**
@@ -86,7 +86,7 @@ public class FastaUtils {
 
 	/**
 	 * Fetches a list of Genbank nucleotide sequences
-	 * 
+	 *
 	 * IMPORTANT: This function is only designed for unit tests. Use it in
 	 * production will significant reduce the performance and stability.
 	 *
@@ -96,7 +96,7 @@ public class FastaUtils {
 	public static List<Sequence> fetchGenbank(Collection<String> accessions) {
 		if (fetchGenbankLastRun - System.currentTimeMillis() < 1000) {
 			/* Genbank applies threshold to requests from same origin IP.
-			 * 
+			 *
 			 * To avoid errors, this block ensures that the time interval
 			 * between each request must greater than 1000ms.
 			 */
@@ -139,7 +139,7 @@ public class FastaUtils {
 	 * each containing a string of NAs and a header.
 	 * The NAs can be on multiple lines. Each line (absent whitespace) is added to
 	 * the sequence until '&gt;' is encountered
-	 * 
+	 *
 	 * @param stream	File input stream
 	 * @return 			List&lt;Sequence&gt;
 	 */
@@ -180,7 +180,7 @@ public class FastaUtils {
 			throw new RuntimeException(e);
 		}
 	}
-	
+
 	public static void writeStream(Collection<Sequence> sequences, OutputStream stream) {
 		writeStream(sequences, stream, false);
 	}
@@ -208,7 +208,7 @@ public class FastaUtils {
 	public static void writeFile(Sequence sequence, String filePath, boolean useSHA512Name) {
 		writeFile(List.of(sequence), filePath, useSHA512Name);
 	}
-	
+
 	public static void writeFile(Sequence sequence, String filePath) {
 		writeFile(sequence, filePath, false);
 	}

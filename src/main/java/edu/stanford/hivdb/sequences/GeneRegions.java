@@ -40,7 +40,7 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 		public Long getSize() { return posEnd - posStart + 1; }
 
 		public Long size() { return getSize(); }
-		
+
 		public boolean contains(long position) {
 			return posStart <= position && position <= posEnd;
 		}
@@ -74,8 +74,8 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 		}
 		return new GeneRegions<>(gene, regions);
 	}
-	
-	
+
+
 	public static <T extends Virus<T>> GeneRegions<T> newGeneRegions(Gene<T> gene, long posStart, long posEnd) {
 		List<GeneRegion> regions = new ArrayList<>();
 		regions.add(new GeneRegion(posStart, posEnd));
@@ -90,7 +90,7 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 				.toArray()
 		);
 	}
-	
+
 	public static <T extends Virus<T>> List<GeneRegions<T>> newListOfGeneRegions(List<GenePosition<T>> genePos) {
 		return genePos
 			.stream()
@@ -109,9 +109,9 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 			))
 			.collect(Collectors.toList());
 	}
-	
+
 	public static <T extends Virus<T>> GeneRegions<T> newUnsequencedRegions(Gene<T> gene, long firstAA, long lastAA, MutationSet<T> mutations) {
-		MutationSet<T> geneMuts = mutations.getGeneMutationsNoSplit(gene); 
+		MutationSet<T> geneMuts = mutations.getGeneMutationsNoSplit(gene);
 		final MutationSet<T> definitiveUnseqs = geneMuts.filterByNoSplit(Mutation::isUnsequenced);
 		final List<Pair<Integer, Integer>> consecutiveDels = new ArrayList<>();
 		for (Mutation<T> mut : mutations) {
@@ -135,7 +135,7 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 			.flatMapToInt(pair -> IntStream.range(pair.getLeft(), pair.getRight()))
 			.mapToObj(i -> i)
 			.collect(Collectors.toSet());
-		
+
 		final MutationSet<T> conditionalUnseqs = geneMuts.filterByNoSplit(mut -> {
 			// mutation is considered "conditionally unsequenced"
 			// if its "N" part is adjacent to a "definitively unsequenced" mutation
@@ -164,7 +164,7 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 			return false;
 		});
 		MutationSet<T> unseqs = definitiveUnseqs.mergesWith(conditionalUnseqs);
-		
+
 		return unsafeNewGeneRegions(
 			gene,
 			Streams.concat(
@@ -177,7 +177,7 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 
 	private final Gene<VirusT> gene;
 	private final List<GeneRegion> regions;
-	
+
 	private GeneRegions(final Gene<VirusT> gene, final List<GeneRegion> regions) {
 		this.gene = gene;
 		this.regions = regions;
@@ -207,10 +207,10 @@ public class GeneRegions<VirusT extends Virus<VirusT>> implements WithGene<Virus
 	public boolean contains(GenePosition<VirusT> genePos) {
 		return contains(genePos.getGene(), genePos.getPosition());
 	}
-	
+
 	/**
 	 * Get the amino acid size of all regions.
-	 * 
+	 *
 	 * @return int
 	 */
 	public Long getSize() {

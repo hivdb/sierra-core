@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.comments;
@@ -47,7 +47,7 @@ public class ConditionalComments<VirusT extends Virus<VirusT>> {
 	private final transient Map<GenePosition<VirusT>, List<ConditionalComment<VirusT>>> condCommentsByGenePos;
 
 	private static final String WILDCARD_REGEX = "\\$listMutsIn\\{.+?\\}";
-	
+
 	@SuppressWarnings("unchecked")
 	public ConditionalComments(String jsonRaw, VirusT virusIns) {
 		List<Map<String, Object>> condCommentMaps = Json.loads(jsonRaw, new TypeToken<List<Map<String, Object>>>() {});
@@ -77,13 +77,13 @@ public class ConditionalComments<VirusT extends Virus<VirusT>> {
 		}
 		condCommentsByGenePos = Collections.unmodifiableMap(selfCondCommentsByGenePos);
 	}
-	
+
 	public static String getCommentWildcardRegex() {
 		return WILDCARD_REGEX;
 	}
-	
+
 	public ConditionalComment<VirusT> get(String name) { return condCommentMap.get(name); }
-	
+
 	private static <VirusT extends Virus<VirusT>> BoundComment<VirusT> findMutationComment(
 			Mutation<VirusT> mutation, ConditionalComment<VirusT> cc) {
 
@@ -105,7 +105,7 @@ public class ConditionalComments<VirusT extends Virus<VirusT>> {
 			resultMut
 		);
 	}
-	
+
 	public List<BoundComment<VirusT>> getComments(Mutation<VirusT> mutation) {
 		GenePosition<VirusT> genePos = mutation.getGenePosition();
 		List<BoundComment<VirusT>> comments = new ArrayList<>();
@@ -128,7 +128,7 @@ public class ConditionalComments<VirusT extends Virus<VirusT>> {
 	) {
 		return ASIResultHandler.extractMutationComments(virusInstance, defs, muts);
 	}
-	
+
 	@Deprecated
 	public List<BoundComment<VirusT>> fromAsiDrugLevelComments(
 		Collection<EvaluatedResultCommentRule> resultComments

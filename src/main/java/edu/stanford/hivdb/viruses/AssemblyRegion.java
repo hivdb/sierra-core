@@ -61,7 +61,7 @@ public abstract class AssemblyRegion<
 			throw new RuntimeException(e);
 		}
 	}
-	
+
 	public AssemblyRegion(
 		final String name,
 		final AssemblyRegionType type,
@@ -77,16 +77,16 @@ public abstract class AssemblyRegion<
 		this.gene = gene;
 		this.trim = trim;
 	}
-	
+
 	@Override
 	public Gene<VirusT> getGene() { return gene; }
-	
+
 	public String getName() { return name; }
 	public AssemblyRegionType getType() { return type; }
 	public Long getRefStart() { return refStart; }
 	public Long getRefEnd() { return refEnd; }
 
-	public List<String> trimCodonList(List<String> codonList) { 
+	public List<String> trimCodonList(List<String> codonList) {
 		List<Long> trim = this.trim == null ? Lists.newArrayList() : new ArrayList<>(this.trim);
 		trim.sort(Long::compare);
 		for (long napos0 : Lists.reverse(trim)) {
@@ -108,7 +108,7 @@ public abstract class AssemblyRegion<
 		}
 		return codonList;
 	}
-	
+
 	public String assemble(UntranslatedRegion utr, boolean strictAlign) {
 		if (type != AssemblyRegionType.UNTRANS_REGION) {
 			throw new RuntimeException(

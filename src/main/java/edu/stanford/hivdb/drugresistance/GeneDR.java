@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.drugresistance;
@@ -132,7 +132,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 	public DrugResistanceAlgorithm<VirusT> getAlgorithm() {
 		return algorithm;
 	}
-	
+
 	@Deprecated
 	public DrugResistanceAlgorithm<VirusT> getVersion() {
 		// use getAlgorithm() instead
@@ -175,7 +175,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 			))
 		);
 	}
-	
+
 	@Deprecated
 	public Map<Drug<VirusT>, Double> getTotalDrugScores(DrugClass<VirusT> drugClass) {
 		return (
@@ -223,7 +223,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 		}
 		return drugSusc.getSIR().toString();
 	}
-	
+
 	public SortedMap<MutationType<VirusT>, MutationSet<VirusT>> groupMutationsByTypes() {
 		if (mutTypes == null) {
 			mutTypes = mutations.groupByMutType(gene);
@@ -236,7 +236,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 	public MutationSet<VirusT> getMutations(MutationType<VirusT> mutType) {
 		return groupMutationsByTypes().getOrDefault(mutType, new MutationSet<>());
 	}
-	
+
 	public SortedMap<CommentType, List<BoundComment<VirusT>>> groupCommentsByTypes() {
 		if (commentsByTypes == null) {
 			commentsByTypes = getComments()
@@ -268,15 +268,15 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 			.collect(Collectors.toCollection(TreeSet::new))
 		);
 	}
-	
+
 	public final SortedSet<ASIDrugSusc<VirusT>> getDrugSuscs() {
 		return new TreeSet<>(drugSuscs);
 	}
-	
+
 	public final SortedSet<ASIDrugSusc<VirusT>> getDrugSuscs(Predicate<? super ASIDrugSusc<VirusT>> predicate) {
 		return MySetUtils.filter(drugSuscs, predicate);
 	}
-	
+
 	public final ASIDrugSusc<VirusT> getDrugSusc(Drug<VirusT> drug) {
 		AssertUtils.isTrue(
 			drug.getDrugClass().getAbstractGene().equals(gene.getAbstractGene()),
@@ -316,7 +316,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 		}
 		return multiMutsPartialScores;
 	}
-	
+
 	@Deprecated
 	public final Map<MutationSet<VirusT>, Double> getComboMutScores(Drug<VirusT> drug) {
 		Map<MutationSet<VirusT>, Double> multiMutsPartialScores = new TreeMap<>();
@@ -327,7 +327,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 		multiMutsPartialScores.putAll(drugSusc.getMultiMutsPartialScores());
 		return multiMutsPartialScores;
 	}
-	
+
 	@Deprecated
 	public final boolean hasScoredMuts(DrugClass<VirusT> drugClass) {
 		return hasScoredIndividualMuts(drugClass) || hasScoredComboMuts(drugClass);
@@ -337,7 +337,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 	public final boolean hasScoredMuts(Drug<VirusT> drug) {
 		return hasScoredIndividualMuts(drug) || hasScoredComboMuts(drug);
 	}
-	
+
 	@Deprecated
 	public final boolean hasScoredIndividualMuts(DrugClass<VirusT> drugClass) {
 		return (

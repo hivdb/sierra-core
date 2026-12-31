@@ -4,25 +4,23 @@ import static org.junit.Assert.*;
 
 import java.util.List;
 
-import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.ExpectedException;
 
 import edu.stanford.hivdb.testutils.TestVirus;
 
 public class AminoAcidPercentsTest {
 
-	private final static TestVirus hiv = TestVirus.getInstance();
+	private static final TestVirus hiv = TestVirus.getInstance();
 	private static AminoAcidPercents<TestVirus> aaPcnts = null;
-	
+
 	private static void initInstance() {
 		aaPcnts = hiv.getAminoAcidPercents(hiv.getStrain("HIV1"), "all", "all");
 	}
-	
+
 	static {
 		initInstance();
 	}
-	
+
 
 	@Test
 	public void testAminoAcidPercents() {
@@ -57,26 +55,26 @@ public class AminoAcidPercentsTest {
 			}
 		}
 	}
-	
+
 	@Test
 	public void testGet() {
 		List<AminoAcidPercent<TestVirus>> aaPcntList = aaPcnts.get();
-		
+
 		// all gene positions * all AAs+indel+stop codon
 		assertTrue(aaPcntList.size() >= (99 + 560 + 288) * 23);
 	}
-	
+
 	@Test
 	public void testGet$Gene() {
 		List<AminoAcidPercent<TestVirus>> aaPcntList = aaPcnts.get(hiv.getGene("HIV1PR"));
 		assertEquals(aaPcntList.size(), 99 * 23);
 	}
-	
+
 	@Test
 	public void testGet$Gene$int() {
 		List<AminoAcidPercent<TestVirus>> gpIN263AAPcnts = aaPcnts.get(hiv.getGene("HIV1IN"), 263);
 		assertEquals(gpIN263AAPcnts.size(), 23);
-		
+
 		int i = 0;
 		for (char aa : "ACDEFGHIKLMNPQRSTVWY_-*".toCharArray()) {
 			AminoAcidPercent<TestVirus> mutation = gpIN263AAPcnts.get(i ++);
@@ -85,12 +83,12 @@ public class AminoAcidPercentsTest {
 			assertEquals(aa, (char) mutation.getAA());
 		}
 	}
-	
+
 	@Test
 	public void testGet$GenePosition() {
 		List<AminoAcidPercent<TestVirus>> gpIN263AAPcnts = aaPcnts.get(new GenePosition<TestVirus>(hiv.getGene("HIV1IN"), 263));
 		assertEquals(23, gpIN263AAPcnts.size());
-		
+
 		int i = 0;
 		for (char aa : "ACDEFGHIKLMNPQRSTVWY_-*".toCharArray()) {
 			AminoAcidPercent<TestVirus> mutation = gpIN263AAPcnts.get(i ++);
@@ -105,10 +103,10 @@ public class AminoAcidPercentsTest {
 		AminoAcidPercent<TestVirus> IN263R = aaPcnts.get(hiv.getGene("HIV1IN"), 263, 'R');
 		assertNotNull(IN263R);
 	}
-		
+
 	@Test
 	public void testGet$GenePosition$char() {
-		
+
 		AminoAcidPercent<TestVirus> IN263R = aaPcnts.get(new GenePosition<TestVirus>(hiv.getGene("HIV1IN"), 263), 'R');
 		assertNotNull(IN263R);
 	}
@@ -116,13 +114,13 @@ public class AminoAcidPercentsTest {
 	@Test
 	public void testGetHighestPercentValue() {
 		double highestVal = aaPcnts.getHighestAAPercentValue(hiv.getGene("HIV1PR"), 23, "AHI");
-		
+
 		double expectedHighestVal = .0;
 		for (char aa : "AHI".toCharArray()) {
 			double pcntVal = aaPcnts.get(hiv.getGene("HIV1PR"), 23, aa).getPercent();
 			expectedHighestVal = Math.max(expectedHighestVal, pcntVal);
 		}
-		
+
 		assertEquals(expectedHighestVal, highestVal, 1e-18);
 
 		// These are intended to fail for every version update.

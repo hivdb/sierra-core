@@ -19,7 +19,7 @@ public class TestSequence {
 			.getResourceAsStream("GenotypeTestSequences/" + fileName));
 		return new Gson().fromJson(
 				new BufferedReader(new InputStreamReader(json)),
-			    TestSequence.class);
+				TestSequence.class);
 	}
 
 }

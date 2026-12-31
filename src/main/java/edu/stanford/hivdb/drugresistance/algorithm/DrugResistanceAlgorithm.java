@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 package edu.stanford.hivdb.drugresistance.algorithm;
 
@@ -30,23 +30,22 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.CompareToBuilder;
-import org.fstrf.stanfordAsiInterpreter.resistance.ASIParsingException;
 import org.fstrf.stanfordAsiInterpreter.resistance.xml.XmlAsiTransformer;
 
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Virus;
 
 public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Comparable<DrugResistanceAlgorithm<VirusT>>, Serializable {
-	
+
 	private static final long serialVersionUID = -6177916093946091256L;
-	final private String name;
-	final private String family;
-	final private String version;
-	final private String publishDate;
-	final private transient String xmlText;
-	final private transient String originalLevelText;
-	final private transient String originalLevelSIR;
-	final private transient Map<String, org.fstrf.stanfordAsiInterpreter.resistance.definition.Gene> geneMap;
+	private final String name;
+	private final String family;
+	private final String version;
+	private final String publishDate;
+	private final transient String xmlText;
+	private final transient String originalLevelText;
+	private final transient String originalLevelSIR;
+	private final transient Map<String, org.fstrf.stanfordAsiInterpreter.resistance.definition.Gene> geneMap;
 
 	/** The XML is not a valid ASI file. The message is for the author of the file. */
 	public static class InvalidAlgorithmException extends RuntimeException {
@@ -103,7 +102,7 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 			))
 		);
 	}
-	
+
 	private static Map<?, ?> getAlgorithmInfo(String name, String xmlText) {
 		XmlAsiTransformer transformer = new XmlAsiTransformer(true);
 		try {
@@ -113,15 +112,15 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 			throw new InvalidAlgorithmException(name, e);
 		}
 	}
-	
+
 	public DrugResistanceAlgorithm(VirusT virus, String xmlText) {
 		this(null, null, null, null, virus, xmlText);
 	}
-	
+
 	public DrugResistanceAlgorithm(String name, VirusT virus, String xmlText) {
 		this(name, null, null, null, virus, xmlText);
 	}
-	
+
 	public DrugResistanceAlgorithm(
 		String name, String family, String version,
 		String publishDate, VirusT virus, String xmlText
@@ -138,47 +137,47 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 		this.xmlText = xmlText;
 		this.geneMap = initGeneMap(name, xmlText, virus);
 	}
-	
+
 	public String getName() {
 		return name;
 	}
-	
+
 	public String getDisplay() {
 		return String.format("%s %s", family, version);
 	}
-	
+
 	public String name() {
 		return name;
 	}
-	
+
 	public String getFamily() {
 		return family;
 	}
-	
+
 	public String getVersion() {
 		return version;
 	}
-	
+
 	public String getPublishDate() {
 		return publishDate;
 	}
-	
+
 	public String getOriginalLevelText() {
 		return originalLevelText;
 	}
-	
+
 	public SIREnum getOriginalLevelSIR() {
 		return SIREnum.valueOf(originalLevelSIR);
 	}
-	
+
 	public org.fstrf.stanfordAsiInterpreter.resistance.definition.Gene getASIGene(Gene<VirusT> gene) {
 		return geneMap.get(gene.getAbstractGene());
 	}
-	
+
 	public String getXMLText() {
 		return xmlText;
 	}
-	
+
 	public String getEnumCompatName() {
 		String name = getName().replaceAll("[^_0-9A-Za-z-]", "_");
 		name = name.replace("-stanford", "stanford").replace('-', 'p');
@@ -187,7 +186,7 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 		}
 		return name;
 	}
-	
+
 	@Override
 	public String toString() {
 		return getName();
@@ -207,6 +206,6 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 		if (obj == this) { return true; }
 		// require singleton
 		return false;
-    }
+	}
 
 }

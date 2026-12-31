@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2017 Stanford HIVDB team
+	Copyright (C) 2017 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.drugresistance.algorithm;
@@ -42,14 +42,14 @@ import edu.stanford.hivdb.testutils.TestVirus;
 public class GeneDRASIResultHandlerDrugSuscTest {
 
 	private static final TestVirus hiv = TestVirus.getInstance();
-	
+
 	@Test
 	public void testConstructor() {
 		MutationSet<TestVirus> mutations = MutationSet.parseString(hiv,
 				"PR46I,PR54V,PR73T,RT103N,RT41L,RT215E,RT181C,RT190A,IN66I");
 		final DrugResistanceAlgorithm<TestVirus> hivdbAlgo = hiv.getLatestDrugResistAlgorithm("HIVDB");
 		GeneDR<TestVirus> result = new GeneDR<TestVirus>(hiv.getGene("HIV1PR"), mutations, hivdbAlgo);
-		
+
 		assertNotNull(result);
 	}
 
@@ -92,7 +92,7 @@ public class GeneDRASIResultHandlerDrugSuscTest {
 
 		assertEquals("Susceptible", geneDR2.getDrugSusc(hiv.getDrug("DTG")).getLevelText());
 	}
-	
+
 	@Test(expected=IllegalArgumentException.class)
 	public void testGetDrugSuscForOtherDrugClass() {
 		List<DrugResistanceAlgorithm<TestVirus>> hivdbAlgo = new ArrayList<>();
@@ -238,9 +238,9 @@ public class GeneDRASIResultHandlerDrugSuscTest {
 		expectedNRTI.put(hiv.getDrug("LMV"), 70.0);
 		expectedNRTI.put(hiv.getDrug("ABC"), 45.0);
 		expectedNRTI.put(hiv.getDrug("ISL"), 40.0);
-		 assertEquals(
-		 	expectedNRTI,
-		 	geneDR.getTotalDrugScores(hiv.getDrugClass("NRTI")));
+		assertEquals(
+			expectedNRTI,
+			geneDR.getTotalDrugScores(hiv.getDrugClass("NRTI")));
 
 		Map<Drug<TestVirus>, Double> expectedNNRTI = new TreeMap<>();
 		expectedNNRTI.put(hiv.getDrug("DOR"), 0.0);
@@ -249,9 +249,9 @@ public class GeneDRASIResultHandlerDrugSuscTest {
 		expectedNNRTI.put(hiv.getDrug("DPV"), 0.0);
 		expectedNNRTI.put(hiv.getDrug("ETR"), 0.0);
 		expectedNNRTI.put(hiv.getDrug("EFV"), 0.0);
-		 assertEquals(
-		 	expectedNNRTI,
-		 	geneDR.getTotalDrugScores(hiv.getDrugClass("NNRTI")));
+		assertEquals(
+			expectedNNRTI,
+			geneDR.getTotalDrugScores(hiv.getDrugClass("NNRTI")));
 	}
 
 	@Test
@@ -344,31 +344,31 @@ public class GeneDRASIResultHandlerDrugSuscTest {
 		mutScores.put(hiv.newMutationSet("RT100I"), 30.);
 		mutScores.put(hiv.newMutationSet("RT101E,RT181C"), 5.);
 		expected.put(hiv.getDrug("ETR"), mutScores);
-				
+
 		mutScores = new TreeMap<>();
 		mutScores.put(hiv.newMutationSet("RT100I"), 10.);
 		mutScores.put(hiv.newMutationSet("RT101E"), 5.);
 		mutScores.put(hiv.newMutationSet("RT101E,RT181C"), 5.);
 		mutScores.put(hiv.newMutationSet("RT181C"), 5.);
 		expected.put(hiv.getDrug("DOR"), mutScores);
-				
+
 		mutScores = new TreeMap<>();
 		mutScores.put(hiv.newMutationSet("RT184V"), 15.);
 		mutScores.put(hiv.newMutationSet("RT67AN"), 5.);
 		expected.put(hiv.getDrug("ABC"), mutScores);
-				
+
 		mutScores = new TreeMap<>();
 		mutScores.put(hiv.newMutationSet("RT184V"), -10.);
 		mutScores.put(hiv.newMutationSet("RT219Q"), 10.);
 		mutScores.put(hiv.newMutationSet("RT67AN"), 15.);
 		expected.put(hiv.getDrug("D4T"), mutScores);
-				
+
 		mutScores = new TreeMap<>();
 		mutScores.put(hiv.newMutationSet("RT184V"), -10.);
 		mutScores.put(hiv.newMutationSet("RT67AN"), 5.);
 		expected.put(hiv.getDrug("TDF"), mutScores);
 
-				
+
 		mutScores = new TreeMap<>();
 		mutScores.put(hiv.newMutationSet("RT184V"), 10.);
 		mutScores.put(hiv.newMutationSet("RT219Q"), 5.);
@@ -437,7 +437,7 @@ public class GeneDRASIResultHandlerDrugSuscTest {
 			))
 		);
 	}
-	
+
 	@Test
 	public void testNotTriggered() {
 		List<DrugResistanceAlgorithm<TestVirus>> hivAlgo = new ArrayList<>();

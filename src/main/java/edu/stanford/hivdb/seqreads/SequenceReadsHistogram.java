@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 package edu.stanford.hivdb.seqreads;
 
@@ -35,21 +35,21 @@ import edu.stanford.hivdb.viruses.Virus;
 /**
  * TODO: This class generates results for mutationStat. It is super slow
  * and should be replaced by a faster version.
- * 
+ *
  * @author Philip Tzou
  *
  * @param <VirusT>
  */
 public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
-	
+
 	private static double MIN_LOG10_LOWER_LIMIT = -100d;
 
 	public static enum AggregationOption {
 		Codon, AminoAcid, Position;
 	}
-	
+
 	public static interface WithSequenceReadsHistogram<VirusT extends Virus<VirusT>> {
-		
+
 		public SequenceReadsHistogram<VirusT> getHistogram(
 			final Double pcntLowerLimit,
 			final Double pcntUpperLimit,
@@ -63,39 +63,39 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 			final Double[] binTicks,
 			final Boolean cumulative,
 			final AggregationOption aggregatesBy);
-		
+
 	}
-	
+
 	public static class HistogramBin {
-		final public Double log10Percent;
-		final public Double binWidth;
-		final public Integer count;
+		public final Double log10Percent;
+		public final Double binWidth;
+		public final Integer count;
 		// final public String type;
-		
+
 		public HistogramBin(double log10Percent, double binWidth, int count/*, String type*/) {
 			this.log10Percent = log10Percent;
 			this.binWidth = binWidth;
 			this.count = count;
 			// this.type = type;
 		}
-		
+
 		public Double getPercentStart() {
 			return Math.pow(10, log10Percent) * 100;
 		}
-		
+
 		public Double getPercentStop() {
 			return Math.pow(10, log10Percent + binWidth) * 100;
 		}
 	}
-	
-	final private List<GeneSequenceReads<VirusT>> allGeneSequenceReads;
-	final private Double log10PcntLowerLimit;
-	final private Double log10PcntUpperLimit;
-	final private Integer numBins;
-	final private Double[] binSteps;
-	final private Boolean cumulative;
-	final private AggregationOption aggregatesBy;
-	
+
+	private final List<GeneSequenceReads<VirusT>> allGeneSequenceReads;
+	private final Double log10PcntLowerLimit;
+	private final Double log10PcntUpperLimit;
+	private final Integer numBins;
+	private final Double[] binSteps;
+	private final Boolean cumulative;
+	private final AggregationOption aggregatesBy;
+
 	public SequenceReadsHistogram(
 		List<GeneSequenceReads<VirusT>> allGeneSequenceReads,
 		double pcntLowerLimit, double pcntUpperLimit, int numBins,
@@ -123,7 +123,7 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 	) {
 		this.allGeneSequenceReads = allGeneSequenceReads;
 		this.numBins = binTicks.length;
-	
+
 		this.cumulative = cumulative;
 		this.aggregatesBy = aggregatesBy;
 		log10PcntLowerLimit = Math.max(MIN_LOG10_LOWER_LIMIT, Math.log10(pcntLowerLimit));
@@ -140,7 +140,7 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 		}
 		this.binSteps = binSteps;
 	}
-	
+
 	private boolean testBetween(double val, double lowerLimit, double upperLimit) {
 		return val >= lowerLimit && (cumulative || val <= upperLimit);
 	}
@@ -192,7 +192,7 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 				}
 			}
 		}
-		
+
 		List<HistogramBin> result = new ArrayList<>();
 		for (int idx = 0; idx < numBins; idx ++) {
 			result.add(new HistogramBin(
@@ -202,7 +202,7 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 		}
 		return result;
 	}
-	
+
 	public List<HistogramBin> getUsualSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -213,7 +213,7 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 				return getSites(cr -> !cr.isUnusualByCodon());
 		}
 	}
-	
+
 	public List<HistogramBin> getUsualSites(String treatment, String subtype) {
 		switch (aggregatesBy) {
 			case Position:
@@ -224,9 +224,9 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 				throw new NotImplementedException("Unsupport aggregate by codon");
 				// return getSites(cr -> !cr.isUnusualByCodon());
 		}
-		
+
 	}
-	
+
 	public List<HistogramBin> getUnusualSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -236,7 +236,7 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 				return getSites(cr -> cr.isUnusualByCodon());
 		}
 	}
-	
+
 	public List<HistogramBin> getUnusualApobecSites() {
 		switch (aggregatesBy) {
 			case Position:
@@ -256,11 +256,11 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 				return getSites(cr -> cr.isUnusualByCodon() && !cr.isApobecMutation());
 		}
 	}
-	
+
 	public List<HistogramBin> getApobecSites() {
 		return getSites(cr -> cr.isApobecMutation());
 	}
-	
+
 	public List<HistogramBin> getApobecDrmSites() {
 		return getSites(cr -> cr.isApobecDRM());
 	}
@@ -268,16 +268,16 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 	public List<HistogramBin> getStopCodonSites() {
 		return getSites(cr -> cr.hasStop());
 	}
-	
+
 	public List<HistogramBin> getDrmSites() {
 		return getSites(cr -> cr.isDRM());
 	}
-	
+
 	public Integer getNumPositions() {
 		return (allGeneSequenceReads
 				.stream()
 				.mapToInt(gsr -> gsr.getNumPositions())
 				.sum());
 	}
-		
+
 }

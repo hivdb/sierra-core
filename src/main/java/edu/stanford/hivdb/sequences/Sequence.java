@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.sequences;
@@ -74,7 +74,7 @@ public class Sequence {
 	public Sequence(String header, String sequenceText) {
 		this(header, sequenceText, false);
 	}
-	
+
 	/**
 	 * Initializes a sequence with given header and sequence string.
 	 *
@@ -93,11 +93,11 @@ public class Sequence {
 
 	/**
 	 * Creates a Sequence object from designated Genbank Accession ID
-	 * 
+	 *
 	 * IMPORTANT: This function is only designed for unit tests. Use it in
 	 * production will significant reduce the performance and stability.
-	 * 
-	 * @param accession		Genbank accession number			
+	 *
+	 * @param accession		Genbank accession number
 	 * @return 				a Sequence object
 	 */
 	public static Sequence fromGenbank(String accession) {
@@ -137,7 +137,7 @@ public class Sequence {
 
 	/**
 	 * Gets removed non-IUPAC characters by `sanitizeSequence`
-	 * 
+	 *
 	 * @return a set of removed characters
 	 */
 	public Set<Character> removedInvalidChars() {
@@ -147,24 +147,24 @@ public class Sequence {
 		}
 		return result;
 	}
-	
+
 	/**
 	 * Gets number of removed leading Ns
-	 * 
+	 *
 	 * @return int
 	 */
 	public int getRemovedLeadingNs() { return removedLeadingNs; }
 
 	/**
 	 * Gets number of removed trailing Ns
-	 * 
+	 *
 	 * @return int
 	 */
 	public int getRemovedTrailingNs() { return removedTrailingNs; }
 
 	/**
 	 * Gets the header name of the sequence.
-	 * 
+	 *
 	 * @return String
 	 */
 	public String getHeader() {
@@ -182,7 +182,7 @@ public class Sequence {
 
 	/**
 	 * Gets the sequence length/size.
-	 * 
+	 *
 	 * @return Integer
 	 */
 	public Integer getLength() {

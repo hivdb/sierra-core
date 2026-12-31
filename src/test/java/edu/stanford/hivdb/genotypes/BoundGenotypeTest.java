@@ -12,7 +12,7 @@ import edu.stanford.hivdb.testutils.TestVirus;
 
 public class BoundGenotypeTest {
 
-	private final static TestVirus hiv = TestVirus.getInstance();
+	private static final TestVirus hiv = TestVirus.getInstance();
 	private final GenotypeReference<TestVirus> genotype = hiv.getGenotypeReferences().get(0);
 	private final BoundGenotype<TestVirus> boundGenotype = genotype.getBoundGenotype(
 			genotype.getSequence(),

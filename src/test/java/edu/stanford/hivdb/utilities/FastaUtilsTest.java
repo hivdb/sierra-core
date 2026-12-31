@@ -11,7 +11,6 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 import edu.stanford.hivdb.sequences.Sequence;
@@ -22,8 +21,8 @@ import edu.stanford.hivdb.testutils.TestUtils;
 
 public class FastaUtilsTest {
 
-    @Test
-    public void readFileTest() throws IOException {
+	@Test
+	public void readFileTest() throws IOException {
 		InputStream stream = TestSequencesFiles.getTestSequenceInputStream(TestSequencesProperties.SMALL);
 		Path file = Files.createTempFile("sequences", ".fasta");
 		try {
@@ -35,100 +34,100 @@ public class FastaUtilsTest {
 		} finally {
 			Files.delete(file);
 		}
-    }
-    
-    @Test(expected = RuntimeException.class)
-    public void readFileTestException() {
-    	String path = "";
-    	FastaUtils.readFile(path);
-    }
+	}
 
-    @Test
-    public void readStreamTest() {
-        final InputStream testSequenceInputStream =
+	@Test(expected = RuntimeException.class)
+	public void readFileTestException() {
+		String path = "";
+		FastaUtils.readFile(path);
+	}
+
+	@Test
+	public void readStreamTest() {
+		final InputStream testSequenceInputStream =
 				TestSequencesFiles.getTestSequenceInputStream(TestSequencesProperties.SMALL);
-    	assertTrue(FastaUtils.readStream(testSequenceInputStream) instanceof List);
-    }
-    
-    @Test
-    public void readStringTest() {
-        final InputStream testSequenceInputStream =
+		assertTrue(FastaUtils.readStream(testSequenceInputStream) instanceof List);
+	}
+
+	@Test
+	public void readStringTest() {
+		final InputStream testSequenceInputStream =
 				TestSequencesFiles.getTestSequenceInputStream(TestSequencesProperties.SMALL);
-    	List<Sequence> sequences = FastaUtils.readStream(testSequenceInputStream);
-    	String str = sequences.get(0).toString();
-    	assertTrue(FastaUtils.readString(str) instanceof List);
-    }
+		List<Sequence> sequences = FastaUtils.readStream(testSequenceInputStream);
+		String str = sequences.get(0).toString();
+		assertTrue(FastaUtils.readString(str) instanceof List);
+	}
 
-    @Test
-    public void writeStreamTest() {
-        final InputStream testSequenceInputStream =
+	@Test
+	public void writeStreamTest() {
+		final InputStream testSequenceInputStream =
 				TestSequencesFiles.getTestSequenceInputStream(TestSequencesProperties.SMALL);
-    	List<Sequence> sequences = FastaUtils.readStream(testSequenceInputStream); 	
-   
-    	ByteArrayOutputStream out = new ByteArrayOutputStream();
-    	
-    	FastaUtils.writeStream(sequences, out);
+		List<Sequence> sequences = FastaUtils.readStream(testSequenceInputStream);
 
-    }
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-    @Test
-    public void writeStreamSHA512NameTest() {
-        // A non-ASCII character in the header would crash the ASCII-only
-        // aligner (postalign) if sent as-is. writeStream(..., true) must emit
-        // the ASCII SHA-512 hash as the FASTA name instead, keeping the whole
-        // stream ASCII-safe while the Sequence's real header stays untouched.
-        Sequence seq = new Sequence("Pop11_771491955Ê_2020Aug25_virus", "ACGTACGT");
-        // the header itself is left unchanged
-        assertEquals("Pop11_771491955Ê_2020Aug25_virus", seq.getHeader());
+		FastaUtils.writeStream(sequences, out);
 
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        FastaUtils.writeStream(List.of(seq), out, true);
-        byte[] bytes = out.toByteArray();
+	}
 
-        // the emitted stream must not contain any non-ASCII byte
-        for (byte b : bytes) {
-            assertTrue("writeStream output must be ASCII-only", (b & 0x80) == 0);
-        }
+	@Test
+	public void writeStreamSHA512NameTest() {
+		// A non-ASCII character in the header would crash the ASCII-only
+		// aligner (postalign) if sent as-is. writeStream(..., true) must emit
+		// the ASCII SHA-512 hash as the FASTA name instead, keeping the whole
+		// stream ASCII-safe while the Sequence's real header stays untouched.
+		Sequence seq = new Sequence("Pop11_771491955Ê_2020Aug25_virus", "ACGTACGT");
+		// the header itself is left unchanged
+		assertEquals("Pop11_771491955Ê_2020Aug25_virus", seq.getHeader());
 
-        // the FASTA name is the SHA-512 hash, not the original header
-        String text = new String(bytes, StandardCharsets.US_ASCII);
-        assertTrue(text.contains(seq.getSHA512()));
-        assertFalse(text.contains("Pop11_771491955"));
-    }
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		FastaUtils.writeStream(List.of(seq), out, true);
+		byte[] bytes = out.toByteArray();
 
-    @Test
-    public void writeFileTest() {
-        final InputStream testSequenceInputStream =
+		// the emitted stream must not contain any non-ASCII byte
+		for (byte b : bytes) {
+			assertTrue("writeStream output must be ASCII-only", (b & 0x80) == 0);
+		}
+
+		// the FASTA name is the SHA-512 hash, not the original header
+		String text = new String(bytes, StandardCharsets.US_ASCII);
+		assertTrue(text.contains(seq.getSHA512()));
+		assertFalse(text.contains("Pop11_771491955"));
+	}
+
+	@Test
+	public void writeFileTest() {
+		final InputStream testSequenceInputStream =
 				TestSequencesFiles.getTestSequenceInputStream(TestSequencesProperties.SMALL);
-    	List<Sequence> sequences = FastaUtils.readStream(testSequenceInputStream);
-    	
-    	String testPath = TestUtils.TEST_RESULT_FOLDER;
-    	String filePath = testPath + "FastaUtilsTest.txt";
-    	
-    	FastaUtils.writeFile(sequences, filePath);
+		List<Sequence> sequences = FastaUtils.readStream(testSequenceInputStream);
 
-    }
+		String testPath = TestUtils.TEST_RESULT_FOLDER;
+		String filePath = testPath + "FastaUtilsTest.txt";
 
-    @Test
-    public void writeFile2Test() {
-        final InputStream testSequenceInputStream =
+		FastaUtils.writeFile(sequences, filePath);
+
+	}
+
+	@Test
+	public void writeFile2Test() {
+		final InputStream testSequenceInputStream =
 				TestSequencesFiles.getTestSequenceInputStream(TestSequencesProperties.SMALL);
-    	List<Sequence> sequences = FastaUtils.readStream(testSequenceInputStream);
-    	
-    	String testPath = TestUtils.TEST_RESULT_FOLDER;
-    	String filePath = testPath + "FastaUtilsTest.txt";
-    	
-    	FastaUtils.writeFile(sequences.get(0), filePath);
-    }
+		List<Sequence> sequences = FastaUtils.readStream(testSequenceInputStream);
 
-    @Test
-    public void writeStringTest() {
-        final InputStream testSequenceInputStream =
+		String testPath = TestUtils.TEST_RESULT_FOLDER;
+		String filePath = testPath + "FastaUtilsTest.txt";
+
+		FastaUtils.writeFile(sequences.get(0), filePath);
+	}
+
+	@Test
+	public void writeStringTest() {
+		final InputStream testSequenceInputStream =
 				TestSequencesFiles.getTestSequenceInputStream(TestSequencesProperties.SMALL);
-    	List<Sequence> sequences = FastaUtils.readStream(testSequenceInputStream);
-    	
-    	assertTrue(FastaUtils.writeString(sequences) instanceof String);
-    }
+		List<Sequence> sequences = FastaUtils.readStream(testSequenceInputStream);
+
+		assertTrue(FastaUtils.writeString(sequences) instanceof String);
+	}
 
 	@Test
 	public void readUncleanStringTest() {

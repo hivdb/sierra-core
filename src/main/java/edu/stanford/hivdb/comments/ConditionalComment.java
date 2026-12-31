@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 package edu.stanford.hivdb.comments;
 
@@ -34,14 +34,14 @@ import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
 public class ConditionalComment<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
-	final protected Strain<VirusT> strain;
-	final private String commentName;
-	final private DrugClass<VirusT> drugClass;
-	final private ConditionType conditionType;
-	final protected Map<String, ?> conditionValue;
-	final private String comment;
-	
-	final private transient VirusT virusInstance;
+	protected final Strain<VirusT> strain;
+	private final String commentName;
+	private final DrugClass<VirusT> drugClass;
+	private final ConditionType conditionType;
+	protected final Map<String, ?> conditionValue;
+	private final String comment;
+
+	private final transient VirusT virusInstance;
 
 	protected ConditionalComment(
 			Strain<VirusT> strain, String commentName,
@@ -55,7 +55,7 @@ public class ConditionalComment<VirusT extends Virus<VirusT>> implements WithGen
 		this.comment = comment;
 		this.virusInstance = strain.getVirusInstance();
 	}
-	
+
 	protected static <T extends Virus<T>> Gene<T> extractMutationGene(Map<?, ?> value, Strain<T> strain) {
 		return strain.getGene((String) value.get("gene"));
 	}
@@ -67,14 +67,14 @@ public class ConditionalComment<VirusT extends Virus<VirusT>> implements WithGen
 	protected static String extractMutationAAs(Map<?, ?> value) {
 		return AAUtils.normalizeAAs((String) value.get("aas"));
 	}
-	
+
 	public String getMutationAAs(GenePosition<VirusT> genePos) {
 		if (conditionType != ConditionType.MUTATION) {
 			return null;
 		}
 		return getMutationLookup().get(genePos);
 	}
-	
+
 	public Map<GenePosition<VirusT>, String> getMutationLookup() {
 		if (conditionType != ConditionType.MUTATION) {
 			return null;
@@ -146,7 +146,7 @@ public class ConditionalComment<VirusT extends Virus<VirusT>> implements WithGen
 	public String getText() { return comment; }
 	public DrugClass<VirusT> getDrugClass() { return drugClass; }
 	public ConditionType getConditionType() { return conditionType; }
-	
+
 	@Override
 	public Gene<VirusT> getGene() {
 		return strain.getGene(drugClass.getAbstractGene());

@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -34,7 +34,7 @@ public class CodonMutation<VirusT extends Virus<VirusT>> extends AAMutation<Viru
 	private final String aas;
 	private final String triplet;
 	private final String insertedNAs;
-	
+
 	private static char[] calcAACharArray(String aas) {
 		aas = AAUtils.normalizeAAs(aas);
 		if (aas.contains("_")) {
@@ -68,7 +68,7 @@ public class CodonMutation<VirusT extends Virus<VirusT>> extends AAMutation<Viru
 		}
 		return new CodonMutation<>(gene, pos, aas.toString(), codon, insertedCodon);
 	}
-	
+
 	/**
 	 *
 	 * @param gene			Gene
@@ -88,7 +88,7 @@ public class CodonMutation<VirusT extends Virus<VirusT>> extends AAMutation<Viru
 		this.triplet = triplet.toUpperCase();
 		this.insertedNAs = insertedNAs;
 	}
-	
+
 	/**
 	 *
 	 * @param gene			Gene

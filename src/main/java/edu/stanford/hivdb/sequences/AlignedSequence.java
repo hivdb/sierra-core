@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2017-2020 Stanford HIVDB team
+	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.sequences;
@@ -79,7 +79,7 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 	public boolean isEmpty() {
 		return isEmpty;
 	}
-	
+
 	public Strain<VirusT> getStrain() {
 		return strain;
 	}
@@ -91,7 +91,7 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 	public Map<Gene<VirusT>, AlignedGeneSeq<VirusT>> getAlignedGeneSequenceMap() {
 		return alignedGeneSequenceMap;
 	}
-	
+
 	public List<AlignmentMessage> getAlignmentMessages() {
 		return alignmentMessages;
 	}
@@ -106,12 +106,12 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 	public AlignedGeneSeq<VirusT> getAlignedGeneSequence(Gene<VirusT> gene) {
 		return alignedGeneSequenceMap.get(gene);
 	}
-	
+
 	public AlignedGeneSeq<VirusT> getAlignedGeneSequence(String abstractGene) {
 		Gene<VirusT> gene = strain.getGene(abstractGene);
 		return alignedGeneSequenceMap.get(gene);
 	}
-	
+
 	public List<AlignedGeneSeq<VirusT>> getAlignedGeneSequences(Collection<String> genes) {
 		return Collections.unmodifiableList(
 			genes.stream()
@@ -157,7 +157,7 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 	public String getAssembledAlignment(boolean strictAlign) {
 		return getAssembledAlignment(strain, strictAlign);
 	}
-	
+
 	public String getAssembledAlignment(Strain<VirusT> targetStrain, boolean strictAlign) {
 		return targetStrain
 			.getSequenceAssembler()
@@ -179,7 +179,7 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 		}
 		return mutations;
 	}
-	
+
 	@Override
 	public MutationSet<VirusT> getSequencedMutations() {
 		if (sequencedMutations == null) {
@@ -191,9 +191,9 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 				});
 		}
 		return sequencedMutations;
-		
+
 	}
-	
+
 	public GenotypeResult<VirusT> getGenotypeResult() {
 		if (!isEmpty && genotypeResult == null) {
 			Strain<VirusT> targetStrain = virusInstance.getMainStrain();
@@ -208,7 +208,7 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 		}
 		return genotypeResult;
 	}
-	
+
 	public GenotypeResult<VirusT> getSubtypeResult() {
 		return getGenotypeResult();
 	}
@@ -219,7 +219,7 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 		}
 		return getGenotypeResult().getBestMatch();
 	}
-	
+
 	public BoundGenotype<VirusT> getBestMatchingSubtype() {
 		return getBestMatchingGenotype();
 	}
@@ -229,7 +229,7 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 		BoundGenotype<VirusT> genotype = getBestMatchingGenotype();
 		return genotype == null ? "NA" : genotype.getDisplay();
 	}
-	
+
 	public String getSubtypeText() {
 		return getGenotypeText();
 	}
@@ -241,7 +241,7 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 		}
 		return mixtureRate;
 	}
-	
+
 	public double getMixturePcnt() {
 		return getMixtureRate() * 100.;
 	}
@@ -256,7 +256,7 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 		}
 		return frameShifts;
 	}
-	
+
 	public int getNumMatchedNAs() {
 		if (numMatchedNAs == null) {
 			numMatchedNAs = 0;

@@ -19,7 +19,7 @@ import edu.stanford.hivdb.viruses.Virus;
 
 public interface Aligner<VirusT extends Virus<VirusT>> {
 
-	public final static Map<String, Aligner<?>> singletons = new HashMap<>(); 
+	public static final Map<String, Aligner<?>> singletons = new HashMap<>();
 
 	public static class MisAlignedException extends IllegalArgumentException {
 		/**
@@ -36,7 +36,7 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 		public boolean isSuppressible() { return suppressible; }
 	}
 
-	
+
 	@SuppressWarnings("unchecked")
 	public static <AlignerT extends Aligner<VirusT>, VirusT extends Virus<VirusT>> AlignerT getInstance(VirusT virusIns) {
 		String className = virusIns.getClass().getName();
@@ -57,7 +57,7 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 	 * @return current virus instance.
 	 */
 	public VirusT getVirusInstance();
-	
+
 	/**
 	 * Receives a sequence and aligns it to each gene by NucAmino.
 	 *
@@ -88,7 +88,7 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 	 * Receives set of sequences and aligns them to each gene in parallel.
 	 * This method also accept a second parameter to indicate if the input sequence
 	 * should be converted to reverse compliment or not.
-	 * 
+	 *
 	 * @param sequences           Sequence list to be aligned
 	 * @param reversingSequence   flag if the sequence should be converted to reverse compliment
 	 * @return                    list of AlignedSequence objects
@@ -189,7 +189,7 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 			})
 			.collect(Collectors.toList());
 
-		
+
 		Integer firstNA = null;
 		Integer lastNA = null;
 		for (AlignedSite site : alignedSites) {
@@ -200,7 +200,7 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 			}
 		}
 		for (int idx = alignedSites.size() - 1; idx > -1; idx --) {
-			AlignedSite site =alignedSites.get(idx); 
+			AlignedSite site =alignedSites.get(idx);
 			Optional<Integer> optLastNA = site.getLastPosNA();
 			if (optLastNA.isPresent()) {
 				lastNA = optLastNA.get();
@@ -215,7 +215,7 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 				gene.getAbstractGene()
 			), false);
 		}
-		
+
 		List<?> mutationReports = (List<?>) report.get("Mutations");
 
 		List<Mutation<VirusT>> mutations = mutationReports.stream()
@@ -316,7 +316,7 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 				continue;
 			}
 			Sequence inputSeq = alignedSeq.getInputSequence();
-			
+
 			if (knownAlignments.containsKey(inputSeq)) {
 				if (alignedSeq.isEmpty()) {
 					// no overwrite
@@ -338,5 +338,5 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 	}
 
 
-	
+
 }

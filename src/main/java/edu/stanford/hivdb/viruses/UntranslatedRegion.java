@@ -6,7 +6,7 @@ public class UntranslatedRegion {
 	private final Long refStart;
 	private final Long refEnd;
 	private final String consensus;
-	
+
 	public UntranslatedRegion(
 		final String name,
 		final Long refStart,
@@ -18,7 +18,7 @@ public class UntranslatedRegion {
 		this.refEnd = refEnd;
 		this.consensus = consensus;
 	}
-	
+
 	public String getName() { return name; }
 	public Long getRefStart() { return refStart; }
 	public Long getRefEnd() { return refEnd; }

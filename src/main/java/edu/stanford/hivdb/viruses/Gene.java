@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.viruses;
@@ -88,7 +88,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 
 	private Gene(
 		String name,
-		Integer ordinal, 
+		Integer ordinal,
 		String strain,
 		String abstractGene,
 		String refSequence,
@@ -107,15 +107,15 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		this.synonyms = synonyms;
 		this.refRanges = refRanges;
 	}
-	
+
 	public String name() {
 		return name;
 	}
-	
+
 	public List<List<Integer>> getRefRanges() {
 		return refRanges;
 	}
-	
+
 	public int calcAbsoluteNAPosition(Integer aaPos) {
 		int minRelNAPos0 = 0;
 		int maxRelNAPos0;
@@ -131,28 +131,28 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 			String.format("%s aaPos out of bound: %d", name, aaPos)
 		);
 	}
-	
+
 	public String getName() {
 		return name;
 	}
-	
+
 	public String getDisplay() {
 		return virusInstance.getGeneDisplay(abstractGene);
 	}
-	
+
 	/**
 	 * Get corresponding gene in main strain.
-	 * 
+	 *
 	 * For example, for HIV2 virus, the main strain is HIV2A.
-	 * Therefore for HIV2BRT, the main strain is HIV2ART. 
-	 * 
+	 * Therefore for HIV2BRT, the main strain is HIV2ART.
+	 *
 	 * @return gene
 	 */
 	public Gene<VirusT> getMainStrainGene() {
 		Strain<VirusT> mainStrain = virusInstance.getMainStrain();
 		return getTargetStrainGene(mainStrain);
 	}
-	
+
 	public Gene<VirusT> getTargetStrainGene(String targetStrainName) {
 		Strain<VirusT> targetStrain = virusInstance.getStrain(targetStrainName);
 		return getTargetStrainGene(targetStrain);
@@ -166,21 +166,21 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 			return targetStrain.getGene(getAbstractGene());
 		}
 	}
-	
+
 	@Deprecated
 	public int getLength() {
 		// deprecated, use getAASize instead
 		return refSequence.length();
 	}
-	
+
 	public int getAASize() {
 		return refSequence.length();
 	}
-	
+
 	public int getNASize() {
 		return refSequence.length() * 3;
 	}
-	
+
 	public Character getRefChar(int pos) {
 		try {
 			return refSequence.charAt(pos - 1);
@@ -208,7 +208,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 	public String getAbstractGene() {
 		return abstractGene;
 	}
-	
+
 	/**
 	 * Get StrainModifier where targetStrain=mainStrain
 	 */
@@ -219,11 +219,11 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 	public StrainModifier getTargetStrainModifier(Gene<?> targetGene) {
 		return getTargetStrainModifier(targetGene.getStrain().getName());
 	}
-	
+
 	public StrainModifier getTargetStrainModifier(Strain<?> targetStrain) {
 		return getTargetStrainModifier(targetStrain.getName());
 	}
-	
+
 	public StrainModifier getTargetStrainModifier(String targetStrainText) {
 		if (strainModifierMap == null) {
 			Map<String, StrainModifier> strainModifierMap = (
@@ -267,7 +267,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		}
 		return drugClasses;
 	}
-	
+
 	public Set<MutationType<VirusT>> getMutationTypes() {
 		if (mutationTypeObjs == null) {
 			Set<MutationType<VirusT>> mutationTypeObjs = (
@@ -279,7 +279,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		}
 		return mutationTypeObjs;
 	}
-	
+
 	public MutationType<VirusT> getOtherMutationType() {
 		for (MutationType<VirusT> mutType : getMutationTypes()) {
 			if (mutType.isOther()) {

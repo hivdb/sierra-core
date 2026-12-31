@@ -16,7 +16,7 @@ public abstract class Assembler<
 	RegionT extends AssemblyRegion<VirusT, GeneSeqT, RegionT>,
 	T
 > {
-	
+
 	public static <
 		VirusT extends Virus<VirusT>,
 		GeneSeqT extends WithGene<VirusT>,
@@ -77,7 +77,7 @@ public abstract class Assembler<
 		}
 		return results;
 	}
-	
+
 	public static <
 		VirusT extends Virus<VirusT>,
 		GeneSeqT extends WithGene<VirusT>,
@@ -85,8 +85,8 @@ public abstract class Assembler<
 		T extends Assembler<VirusT, GeneSeqT, RegionT, T>
 	>
 	T of(Class<T> myClass, Strain<VirusT> strain, List<RegionT> regions) {
-		
-		
+
+
 		try {
 			T instance = myClass
 				.getDeclaredConstructor(Strain.class, List.class)
@@ -103,17 +103,17 @@ public abstract class Assembler<
 			throw new RuntimeException(e);
 		}
 	}
-	
+
 	private final Strain<VirusT> strain;
 	private final List<RegionT> regions;
-	
+
 	protected Assembler(Strain<VirusT> strain, List<RegionT> regions) {
 		this.strain = strain;
 		this.regions = Collections.unmodifiableList(regions);
 	}
-	
+
 	public Strain<VirusT> getStrain() { return strain; }
-	
+
 	public List<RegionT> getRegions() { return regions; }
-	
+
 }

@@ -17,12 +17,12 @@ public class CodonPercentsTest {
 	@Rule
 	public ExpectedException expectedEx = ExpectedException.none();
 
-    @Test
-    public void testGetInstance() {
-        CodonPercents<TestVirus> allall01 = hiv.getCodonPercents(hiv.getStrain("HIV1"), "all", "all");
-        CodonPercents<TestVirus> allall02 = hiv.getCodonPercents(hiv.getStrain("HIV1"), "all", "all");
-        assertEquals("same singleton instance", allall01, allall02);
-    }
+	@Test
+	public void testGetInstance() {
+		CodonPercents<TestVirus> allall01 = hiv.getCodonPercents(hiv.getStrain("HIV1"), "all", "all");
+		CodonPercents<TestVirus> allall02 = hiv.getCodonPercents(hiv.getStrain("HIV1"), "all", "all");
+		assertEquals("same singleton instance", allall01, allall02);
+	}
 
 	@Test
 	public void testGetInstanceFailCase1() {
@@ -38,16 +38,16 @@ public class CodonPercentsTest {
 		hiv.getCodonPercents(hiv.getStrain("HIV1"), "aaaaaaa", "all");
 	}
 
-    @Test
-    public void testGet() {
-        CodonPercents<TestVirus> allall = hiv.getCodonPercents(hiv.getStrain("HIV1"), "all", "all");
+	@Test
+	public void testGet() {
+		CodonPercents<TestVirus> allall = hiv.getCodonPercents(hiv.getStrain("HIV1"), "all", "all");
 		CodonPercent<TestVirus> mutPR1ACA = allall.get().get(0);
 		assertEquals(hiv.getGene("HIV1PR"), mutPR1ACA.getGene());
 		assertEquals(Integer.valueOf(1), mutPR1ACA.getPosition());
 		assertEquals(Character.valueOf('T'), mutPR1ACA.getAA());
 		assertEquals("ACA", mutPR1ACA.getCodon());
 
-    }
+	}
 
 	@Test
 	public void testGetByGene() {

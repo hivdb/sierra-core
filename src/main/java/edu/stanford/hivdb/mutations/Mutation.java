@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -50,7 +50,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 
 	/**
 	 * Compare two mutations by gene, position and aas.
-	 * 
+	 *
 	 * @param <VirusT>
 	 * @param mutA
 	 * @param mutB
@@ -71,9 +71,9 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * Merges with another Mutation object and returns the merged mutation.
 	 *
 	 * @param another Mutation
-	 * 
+	 *
 	 * @return A new merged Mutation object
-	 * 
+	 *
 	 * @throws IllegalArgumentException if another is null or the gene/position didn't match.
 	 */
 	@Deprecated
@@ -84,7 +84,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * AAs and returns the merged mutation.
 	 *
 	 * @param otherAAChars Amino acid characters
-	 * 
+	 *
 	 * @return A new merged Mutation object
 	 */
 	public Mutation<VirusT> mergesWith(Collection<Character> otherAAChars);
@@ -94,9 +94,9 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * Subtracts by another Mutation object and returns the result mutation.
 	 *
 	 * @param another Mutation
-	 * 
+	 *
 	 * @return A new Mutation object
-	 * 
+	 *
 	 * @throws IllegalArgumentException if another is null or the gene/position didn't match.
 	 */
 	@Deprecated
@@ -107,7 +107,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * AAs and returns the result mutation.
 	 *
 	 * @param otherAAChars Amino acid characters
-	 * 
+	 *
 	 * @return A new Mutation object
 	 */
 	public Mutation<VirusT> subtractsBy(Collection<Character> otherAAChars);
@@ -116,9 +116,9 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * Intersects with another Mutation object and returns the result mutation.
 	 *
 	 * @param another Mutation
-	 * 
+	 *
 	 * @return A new merged Mutation object
-	 * 
+	 *
 	 * @throws IllegalArgumentException if another is null or the gene/position didn't match.
 	 */
 	@Deprecated
@@ -128,8 +128,8 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * Intersects with another Collection&lt;Character&gt; of
 	 * AAs and returns the result mutation.
 	 *
-	 * @param otherAAChars Amino acid characters	
-	 * 
+	 * @param otherAAChars Amino acid characters
+	 *
 	 * @return A new merged Mutation object
 	 */
 	public Mutation<VirusT> intersectsWith(Collection<Character> otherAAChars);
@@ -164,7 +164,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 
 	/**
 	 * Retrieves drug class of the mutation if it's a DRM
-	 * 
+	 *
 	 * @return a DrugClass object or null
 	 */
 	public DrugClass<VirusT> getDRMDrugClass();
@@ -178,7 +178,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 
 	/**
 	 * Retrieves drug class of the mutation if it's a TSM
-	 * 
+	 *
 	 * @return a DrugClass object or null
 	 */
 	public DrugClass<VirusT> getTSMDrugClass();
@@ -192,7 +192,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 
 	/**
 	 * Gets string gene of this mutation.
-	 * 
+	 *
 	 * @return String
 	 */
 	public String getAbstractGene();
@@ -205,7 +205,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * @return A single character string
 	 */
 	public String getReference();
-	
+
 	/**
 	 * Gets the reference AA at this position.
 	 *
@@ -253,7 +253,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * @return A String of amino acids (include insertion/deletion)
 	 */
 	public String getAAs();
-	
+
 	/**
 	 * Gets unusual amino acids string of this mutation.
 	 *
@@ -343,10 +343,10 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * @return true if the mutation is considered unusual
 	 */
 	public boolean isUnusual();
-	
+
 	/**
 	 * Checks if the mutation is considered unusual
-	 *  
+	 *
 	 * @param aaPcnts
 	 * @return true if the mutation is considered unusual
 	 */
@@ -354,13 +354,13 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 
 	/**
 	 * Checks if the mutation is considered unusual
-	 *  
+	 *
 	 * @param treatment
 	 * @param subtype
 	 * @return true if the mutation is considered unusual
 	 */
 	public boolean isUnusual(String treatment, String subtype);
-	
+
 	/**
 	 * Checks if the mutation is an SDRM mutation
 	 *
@@ -370,7 +370,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 
 	/**
 	 * Retrieves drug class of the mutation if it's a SDRM
-	 * 
+	 *
 	 * @return a DrugClass object or null
 	 */
 	public DrugClass<VirusT> getSDRMDrugClass();
@@ -395,7 +395,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * @return true if the mutation is highly ambiguous without BDHVN
 	 */
 	public boolean isAmbiguousWithoutBDHVN();
-	
+
 	/**
 	 * Checks if the mutation is considered APOBEC-mediated (non-DRM)
 	 *
@@ -416,10 +416,10 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * @return A double number of the prevalence (max: 100)
 	 */
 	public double getHighestMutPrevalence();
-	
+
 	/**
 	 * Gets all prevalence result of this mutation position.
-	 * 
+	 *
 	 * @return A list of MutationPrevalence&lt;VirusT&gt; object
 	 */
 	public List<MutationPrevalence<VirusT>> getPrevalences();
@@ -490,7 +490,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * Reference and stop codon are not be responsible for a match.
 	 *
 	 * @param queryMut Mutation
-	 * 
+	 *
 	 * @return true if the Mutation and queryMut share at least one non-reference amino acid
 	 */
 	public boolean containsSharedAA(Mutation<VirusT> queryMut);
@@ -500,9 +500,9 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 *
 	 * Reference and stop codon are not be responsible for a match.
 	 *
-	 * @param queryAAChars		Amino acid Characters set		
+	 * @param queryAAChars		Amino acid Characters set
 	 * @param ignoreRefOrStops  Ignore reference amino acid and stop codon
-	 * 
+	 *
 	 * @return true if the Mutation and queryMut share at least one amino acid
 	 */
 	public boolean containsSharedAA(Set<Character> queryAAChars, boolean ignoreRefOrStops);
@@ -510,7 +510,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	/**
 	 * The ASI format consists of an optional reference aa and a position followed by one or more
 	 * upper case amino acids. Insertions are represented by 'i', deletions by 'd', and stops by 'Z;
-	 * 
+	 *
 	 * @return ASI format
 	 */
 	public String getASIFormat();
@@ -518,7 +518,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	/**
 	 * In HIVDB_Rules, insertions are denoted by '#' and deletions by '~'
 	 * This differs from Insertion, _, and i and from Deletion, '-', and d
-	 * 
+	 *
 	 * @return HIVDBformat
 	 */
 	public String getHIVDBFormat();
@@ -530,7 +530,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 * If there is a mixture that contains the reference aa, move the ref to
 	 * the beginning of the mixture.
 	 * Report the reference before the position (i.e. M184V)
-	 * 
+	 *
 	 * @return Human formatted mutation
 	 */
 	public String getHumanFormat();
@@ -539,14 +539,14 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 
 	/**
 	 * Similar to getHumanFormat() except that the preceding reference is removed.
-	 * 
-	 * @return Human format mutation presentation without reference 
+	 *
+	 * @return Human format mutation presentation without reference
 	 */
 	public String getHumanFormatWithoutLeadingRef();
 
 	public String getHumanFormatWithGene();
 	public String getHumanFormatWithAbstractGene();
-	
+
 	public Collection<BoundComment<VirusT>> getComments();
-	
+
 }

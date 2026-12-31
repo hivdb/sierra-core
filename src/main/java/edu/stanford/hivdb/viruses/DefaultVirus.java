@@ -47,7 +47,7 @@ public abstract class DefaultVirus<VirusT extends DefaultVirus<VirusT>> implemen
 		initSequenceValidator();
 		initSequenceReadsValidator();
 	}
-	
+
 	@Override
 	public String getName() {
 		return dataLoader.getName();

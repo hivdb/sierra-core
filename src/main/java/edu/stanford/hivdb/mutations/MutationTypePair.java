@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -45,7 +45,7 @@ public class MutationTypePair<VirusT extends Virus<VirusT>> implements WithGene<
 
 	private transient String name;
 	private transient VirusT virusInstance;
-	
+
 	public static <VirusT extends Virus<VirusT>> List<MutationTypePair<VirusT>> loadJson(String raw, VirusT virusIns) {
 		List<MutationTypePair<VirusT>> mutTypePairs = new ArrayList<>();
 		List<MutationTypePair<VirusT>> mutTypePairList = Json.loadList(raw, MutationTypePair.class);
@@ -55,7 +55,7 @@ public class MutationTypePair<VirusT extends Virus<VirusT>> implements WithGene<
 		}
 		return Collections.unmodifiableList(mutTypePairs);
 	}
-	
+
 	private MutationTypePair(
 		final String strain,
 		final String gene,
@@ -72,7 +72,7 @@ public class MutationTypePair<VirusT extends Virus<VirusT>> implements WithGene<
 		this.mutationType = mutationType;
 		this.isUnusual = isUnusual;
 	}
-	
+
 	@Override
 	public Strain<VirusT> getStrain() {
 		return virusInstance.getStrain(strain);
@@ -82,16 +82,16 @@ public class MutationTypePair<VirusT extends Virus<VirusT>> implements WithGene<
 	public Gene<VirusT> getGene() {
 		return virusInstance.getGene(strain + gene);
 	}
-	
+
 	@Override
 	public String getAbstractGene() {
 		return gene;
 	}
-	
+
 	public GenePosition<VirusT> getGenePosition() {
 		return new GenePosition<>(getGene(), position);
 	}
-	
+
 	public DrugClass<VirusT> getDrugClass() {
 		return virusInstance.getDrugClass(drugClass);
 	}
@@ -111,7 +111,7 @@ public class MutationTypePair<VirusT extends Virus<VirusT>> implements WithGene<
 	public boolean isMutationMatched(Mutation<VirusT> targetMut) {
 		return getMutObj().containsSharedAA(targetMut);
 	}
-	
+
 	public String getName() {
 		if (name == null) {
 			StringBuilder typeStr = new StringBuilder();
@@ -129,11 +129,11 @@ public class MutationTypePair<VirusT extends Virus<VirusT>> implements WithGene<
 		}
 		return name;
 	}
-	
+
 	public String name() {
 		return getName();
 	}
-	
+
 	@Override
 	public String toString() {
 		return getName();

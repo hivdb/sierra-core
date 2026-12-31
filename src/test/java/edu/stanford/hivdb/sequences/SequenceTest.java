@@ -5,7 +5,7 @@ import static org.junit.Assert.assertEquals;
 import org.junit.Test;
 
 public class SequenceTest {
-	
+
 	@Test
 	public void testSanitizeSequence() {
 		Sequence seq = new Sequence("header", "NNNNNNACGT");

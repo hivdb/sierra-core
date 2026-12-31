@@ -11,19 +11,19 @@ import java.util.List;
 
 public class DrugClassTest {
 
-	private final static TestVirus hiv = TestVirus.getInstance();
-	
+	private static final TestVirus hiv = TestVirus.getInstance();
+
 	@Test
 	public void testLoadJSON() {
 		assertEquals(5, hiv.getDrugClasses().size());
 	}
-	
+
 	@Test
 	public void testDrugClass() {
-		
+
 		// WARNING: DrugClass Private Constructor is for GSON
 	}
-	
+
 	@Test
 	public void testGetSynonyms() {
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("NNRTI");
@@ -35,46 +35,46 @@ public class DrugClassTest {
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("NNRTI");
 		assertEquals(drugClass.getDrugs().size(), 6);
 	}
-	
+
 	@Test
 	public void testGetName() {
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("NNRTI");
 		assertEquals(drugClass.getName(), "NNRTI");
 	}
-	
+
 	@Test
 	public void testName() {
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("NNRTI");
 		assertEquals(drugClass.name(), drugClass.getName());
 	}
-	
+
 	@Test
 	public void testGetFullName() {
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("NNRTI");
 		assertEquals(drugClass.getFullName(), "Non-nucleoside Reverse Transcriptase Inhibitor");
 	}
-	
+
 	@Test
 	public void testGetAbstractGene() {
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("NNRTI");
 		assertEquals(drugClass.getAbstractGene(), "RT");
 	}
-	
+
 	@Test
 	public void testGetStrains() {
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("NNRTI");
 		assertTrue(drugClass.getStrains().contains(hiv.getStrain("HIV1")));
-		
+
 		// INFO: strainObjs is cached
 		assertTrue(drugClass.getStrains().contains(hiv.getStrain("HIV1")));
 	}
-	
+
 	@Test
 	public void testSupportStrain() {
 		// INFO: Using NRTI instead of NNRTI to test strainObj is not cached
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("NRTI");
 		assertTrue(drugClass.supportStrain(hiv.getStrain("HIV1")));
-		
+
 		// INFO: strainObjs is cached
 		assertTrue(drugClass.supportStrain(hiv.getStrain("HIV1")));
 	}
@@ -83,40 +83,40 @@ public class DrugClassTest {
 	public void testGetMutationTypes() {
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("NNRTI");
 		assertEquals(drugClass.getMutationTypes().size(), 2);
-		
+
 		// INFO: mutationTypeObjects is cached
 		assertEquals(drugClass.getMutationTypes().size(), 2);
 	}
-	
+
 	@Test
 	public void testToString() {
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("NNRTI");
 		assertEquals(drugClass.toString(), drugClass.getName());
 
 	}
-	
+
 	@Test
 	public void testEquals() {
 		assertTrue(hiv.getDrugClass("NNRTI").equals(hiv.getDrugClass("NNRTI")));
-		
+
 		assertFalse(hiv.getDrugClass("NNRTI").equals(hiv.getDrugClass("NRTI")));
-		
+
 		assertFalse(hiv.getDrugClass("NNRTI").equals(null));
 	}
-	
+
 	@Test
 	public void testHashCode() {
 		assertEquals(hiv.getDrugClass("NNRTI").hashCode(), hiv.getDrugClass("NNRTI").hashCode());
 		assertFalse(hiv.getDrugClass("NNRTI").hashCode() == hiv.getDrugClass("NRTI").hashCode());
 		assertFalse(hiv.getDrugClass("NNRTI").hashCode() == hiv.getDrugClass("NRTI").hashCode());
 	}
- 
+
 	@Test
 	public void testCompareTo() {
 		assertEquals(hiv.getDrugClass("NNRTI").compareTo(hiv.getDrugClass("NRTI")), 1);
 		assertEquals(hiv.getDrugClass("NNRTI").compareTo(hiv.getDrugClass("NNRTI")), 0);
 	}
-	
+
 	// INFO: Start of Full DrugClass Test
 	@Test
 	public void testGetAbstractGeneFullDrugClass() {
@@ -145,7 +145,7 @@ public class DrugClassTest {
 			hiv.getDrugClass("INSTI").getFullName()
 		);
 	}
-   
+
 	@Test
 	public void testGetDrugsFullDrugClass() {
 
@@ -182,7 +182,7 @@ public class DrugClassTest {
 		NNRTIDrugs.add(hiv.getDrug("ETR"));
 		NNRTIDrugs.add(hiv.getDrug("NVP"));
 		NNRTIDrugs.add(hiv.getDrug("RPV"));
-	
+
 		final DrugClass<TestVirus> NNRTI = hiv.getDrugClass("NNRTI");
 
 		assertEquals(NNRTIDrugs, new ArrayList<Drug<TestVirus>>(NNRTI.getDrugs()));

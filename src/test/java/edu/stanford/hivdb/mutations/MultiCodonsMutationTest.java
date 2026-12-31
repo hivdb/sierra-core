@@ -13,7 +13,7 @@ import edu.stanford.hivdb.testutils.TestVirus;
 
 public class MultiCodonsMutationTest {
 
-	private final static TestVirus hiv = TestVirus.getInstance();
+	private static final TestVirus hiv = TestVirus.getInstance();
 
 	private static final String DEL = "---";
 	private static final String ALA = "GCC";

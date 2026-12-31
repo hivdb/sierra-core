@@ -2,20 +2,20 @@
 
 	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -75,20 +75,20 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 	public Character getRefAminoAcid() {
 		return gene.getRefChar(position);
 	}
-	
+
 	public boolean isDelFrameshift() {
 		int naLen = codon.replace("-", "").length();
 		return naLen > 0 && naLen < 3;
 	}
-	
+
 	public boolean isInsertion() {
 		return codon.replace("-", "").length() > 5;
 	}
-	
+
 	public boolean isDeletion() {
 		return codon.length() == 0 || codon.equals("---");
 	}
-	
+
 	public boolean isAmbiguous() {
 		return !codon.matches("^[ACGT-]*$");
 	}

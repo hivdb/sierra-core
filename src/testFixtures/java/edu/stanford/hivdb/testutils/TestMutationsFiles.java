@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2017 Stanford HIVDB team
+	Copyright (C) 2017 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.testutils;
@@ -31,15 +31,15 @@ public class TestMutationsFiles {
 		VALIDATION_TEST("test_mutation_lists/Validation.txt", true),
 		MUTATION_SET_UTILS_TEST("test_mutation_lists/MutationSetUtilsTestMutations.txt", true),
 		MIXTURE_AT_DRP("test_mutation_lists/MixtureAtDRP.txt", true);
-	    public final String propertyName;
-	    public final boolean forRoutineTesting;
+		public final String propertyName;
+		public final boolean forRoutineTesting;
 
-	    private TestMutationsProperties(final String propertyName, final boolean forRoutineTesting) {
-	    	this.propertyName = propertyName;
-	    	this.forRoutineTesting = forRoutineTesting;
-	    }
+		private TestMutationsProperties(final String propertyName, final boolean forRoutineTesting) {
+			this.propertyName = propertyName;
+			this.forRoutineTesting = forRoutineTesting;
+		}
 
-	    @Override public String toString() { return propertyName; }
+		@Override public String toString() { return propertyName; }
 	}
 
 	public static InputStream getTestMutationsInputStream(TestMutationsProperties testMutationsProperties)

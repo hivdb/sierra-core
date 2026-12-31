@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2022 Stanford HIVDB team
+	Copyright (C) 2022 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.viruses;
@@ -74,7 +74,7 @@ public class DefaultSequenceReadsValidator<VirusT extends Virus<VirusT>> impleme
 		}
 		return Collections.emptyList();
 	}
-	
+
 	protected static <VirusT extends Virus<VirusT>> List<ValidationResult> validateMixtureRateTooHigh(SequenceReads<VirusT> seqReads) {
 		List<ValidationResult> results = new ArrayList<>();
 		double mixtureRate = seqReads.getMixtureRate();
@@ -82,9 +82,9 @@ public class DefaultSequenceReadsValidator<VirusT extends Virus<VirusT>> impleme
 			results.add(DefaultValidationMessage.NGSMixtureRateTooHigh.format(mixtureRate * 100));
 		}
 		return results;
-				
+
 	}
-	
+
 	protected static <VirusT extends Virus<VirusT>> List<ValidationResult> validateTrimmedPositions(
 		SequenceReads<VirusT> seqReads,
 		Collection<String> includeGenes
@@ -119,8 +119,8 @@ public class DefaultSequenceReadsValidator<VirusT extends Virus<VirusT>> impleme
 				));
 			}
 		}
-		
-		
+
+
 		return results;
 	}
 
@@ -139,7 +139,7 @@ public class DefaultSequenceReadsValidator<VirusT extends Virus<VirusT>> impleme
 		GenePosition<VirusT> leftMost = new GenePosition<>(tmpCRC.getGene(), 1);
 		tmpCRC = crcs.get(crcs.size() - 1);
 		GenePosition<VirusT> rightMost = new GenePosition<>(tmpCRC.getGene(), tmpCRC.getGene().getAASize());
-		
+
 		Set<GenePosition<VirusT>> needGenePositions = GenePosition
 			.getGenePositionsBetween(leftMost, rightMost, includeGenes);
 
@@ -150,7 +150,7 @@ public class DefaultSequenceReadsValidator<VirusT extends Virus<VirusT>> impleme
 		Set<GenePosition<VirusT>> availableGenePositions = crcs.stream()
 			.map(crc -> crc.getGenePosition())
 			.collect(Collectors.toSet());
-		
+
 		return DefaultSequenceValidator.validateNoMissingPositions(
 				needGenePositions,
 				needDRGenePositions,
@@ -188,7 +188,7 @@ public class DefaultSequenceReadsValidator<VirusT extends Virus<VirusT>> impleme
 				));
 			}
 		}
-		
+
 		return results;
 	}
 

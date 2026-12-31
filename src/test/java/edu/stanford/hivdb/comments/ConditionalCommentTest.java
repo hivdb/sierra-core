@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2017 Stanford HIVDB team
+	Copyright (C) 2017 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.comments;
@@ -36,26 +36,26 @@ import edu.stanford.hivdb.testutils.TestVirus;
 public class ConditionalCommentTest {
 
 	private static final TestVirus hiv = TestVirus.getInstance();
-	
+
 	private static ConditionalComment<TestVirus> commentDrug = null;
-	
+
 	private static ConditionalComment<TestVirus> commentMutation = null;
-	
+
 	private static void initInstance() {
 		Strain<TestVirus> strain = hiv.getStrain("HIV1");
 		String commentName = "DRVHigh";
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("PI");
 		ConditionType condType = ConditionType.DRUGLEVEL;
-		
+
 		Map<String, Object> condValue = new HashMap<>();
 		List<Double> levels = new ArrayList<>();
 		levels.add(Double.valueOf(5.0));
 		condValue.put("drug", "DRV");
 		condValue.put("levels", levels);
-		
+
 		String comment = "There is evidence for high-level DRV resistance. "
 				+ "If DRV is administered it should be used twice daily.";
-		
+
 		commentDrug = new ConditionalComment<TestVirus>(
 				strain,
 				commentName,
@@ -64,20 +64,20 @@ public class ConditionalCommentTest {
 				condValue,
 				comment
 				);
-		
+
 		// For commentMutation
 		commentName = "IN151A";
 		drugClass = hiv.getDrugClass("INSTI");
 		condType = ConditionType.MUTATION;
-		
+
 		condValue = new HashMap<>();
 		condValue.put("gene", "IN");
 		condValue.put("pos", 151.0);
 		condValue.put("aas", "A");
-		
+
 		comment = "V151A is an extremely rare non-polymorphic mutation "
 				+ "associated with minimally reduced susceptibility to RAL and EVG.";
-		
+
 		commentMutation = new ConditionalComment<TestVirus>(
 				strain,
 				commentName,
@@ -87,7 +87,7 @@ public class ConditionalCommentTest {
 				comment
 				);
 	}
-	
+
 	static {
 		initInstance();
 	}
@@ -117,7 +117,7 @@ public class ConditionalCommentTest {
 	public void testExtractMutationPosition() {
 		assertEquals(
 			Integer.valueOf(151),
-			ConditionalComment.extractMutationPosition(commentMutation.conditionValue) 
+			ConditionalComment.extractMutationPosition(commentMutation.conditionValue)
 		);
 	}
 
@@ -134,7 +134,7 @@ public class ConditionalCommentTest {
 	public void testGetMutationLookup() {
 		assertNull(commentDrug.getMutationLookup());
 		assertNotNull(commentMutation.getMutationLookup());
-		
+
 		GenePosition<TestVirus> genePos = new GenePosition<TestVirus>(hiv.getGene("HIV1IN"), 151);
 		assertEquals(genePos, commentMutation.getMutationLookup().keySet().stream().findFirst().get());
 	}
@@ -143,15 +143,15 @@ public class ConditionalCommentTest {
 	public void testGetDrugLevels() {
 		assertEquals(commentDrug.getDrugLevels().size(), 1);
 		assertEquals(commentMutation.getDrugLevels().size(), 0);
-		
+
 		Strain<TestVirus> strain = hiv.getStrain("HIV1");
 		String commentName = "DRVHighAndTPVIntermediate";
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("PI");
 		ConditionType condType = ConditionType.DRUGLEVEL;
-		
+
 		Map<String, Object> condValue = new HashMap<>();
 		List<Object> andValue = new ArrayList<>();
-		
+
 		Map<String, Object> condValueOfAnd = new HashMap<>();
 		List<Double> levels = new ArrayList<>();
 		levels.add(Double.valueOf(5.0));
@@ -164,10 +164,10 @@ public class ConditionalCommentTest {
 		condValueOfAnd.put("levels", levels);
 		andValue.add(condValueOfAnd);
 		condValue.put("and", andValue);
-		
+
 		String comment = "There is evidence for high-level DRV resistance. "
 				+ "If DRV is administered it should be used twice daily.";
-		
+
 		ConditionalComment<TestVirus> commentDrugAnd = new ConditionalComment<TestVirus>(
 				strain,
 				commentName,
@@ -176,7 +176,7 @@ public class ConditionalCommentTest {
 				condValue,
 				comment
 				);
-		
+
 		assertEquals(commentDrugAnd.getDrugLevels().size(), 1);
 	}
 
@@ -211,17 +211,17 @@ public class ConditionalCommentTest {
 
 	@Test
 	public void testGetGene() {
-		assertEquals(hiv.getGene("HIV1PR"), commentDrug.getGene());	
-		assertEquals(hiv.getGene("HIV1IN"), commentMutation.getGene());	
+		assertEquals(hiv.getGene("HIV1PR"), commentDrug.getGene());
+		assertEquals(hiv.getGene("HIV1IN"), commentMutation.getGene());
 	}
-	
+
 	//WithGene Interface
 	@Test
 	public void testGetStrain() {
 		assertEquals(hiv.getStrain("HIV1"), commentDrug.getStrain());
 		assertEquals(hiv.getStrain("HIV1"), commentMutation.getStrain());
 	}
-	
+
 	@Test
 	public void testGetAbstractGene() {
 		assertEquals(commentDrug.getAbstractGene(), "PR");

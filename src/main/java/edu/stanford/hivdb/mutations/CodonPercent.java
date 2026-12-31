@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -27,13 +27,13 @@ import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.WithGene;
 
 public class CodonPercent<VirusT extends Virus<VirusT>> implements WithGene<VirusT> {
-	final private Gene<VirusT> gene;
-	final private Integer position;
-	final private String codon;
-	final private Double percent;
-	final private Integer count;
-	final private Integer total;
-	final transient private Character aa;
+	private final Gene<VirusT> gene;
+	private final Integer position;
+	private final String codon;
+	private final Double percent;
+	private final Integer count;
+	private final Integer total;
+	private final transient Character aa;
 
 	protected CodonPercent(
 			Gene<VirusT> gene, int position, String codon,
@@ -59,19 +59,19 @@ public class CodonPercent<VirusT extends Virus<VirusT>> implements WithGene<Viru
 	public Gene<VirusT> getGene() {
 		return gene;
 	}
-	
+
 	@Override
 	public Strain<VirusT> getStrain() { return gene.getStrain(); }
-	
+
 	@Override
 	public String getAbstractGene() { return gene.getAbstractGene(); }
 
-	final public Integer getPosition() { return position; }
-	final public String getCodon() { return codon; }
-	final public Character getAA() { return aa; }
-	final public Double getPercent() { return percent; }
-	final public Integer getCount() { return count; }
-	final public Integer getTotal() { return total; }
+	public final Integer getPosition() { return position; }
+	public final String getCodon() { return codon; }
+	public final Character getAA() { return aa; }
+	public final Double getPercent() { return percent; }
+	public final Integer getCount() { return count; }
+	public final Integer getTotal() { return total; }
 
 	public GenePosition<VirusT> getGenePosition() {
 		return new GenePosition<>(gene, position);

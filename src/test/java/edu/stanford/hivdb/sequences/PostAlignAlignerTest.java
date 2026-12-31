@@ -1,26 +1,25 @@
 /*
 
-    Copyright (C) 2017 Stanford HIVDB team
+	Copyright (C) 2017 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.sequences;
 
 import static org.junit.Assert.*;
 
-import java.io.InputStream;
 
 import org.junit.Test;
 
@@ -29,12 +28,11 @@ import edu.stanford.hivdb.testutils.TestSequencesFiles;
 import edu.stanford.hivdb.testutils.TestVirus;
 import edu.stanford.hivdb.testutils.TwoStrainVirus;
 import edu.stanford.hivdb.mutations.MutationSet;
-import edu.stanford.hivdb.utilities.FastaUtils;
 
 public class PostAlignAlignerTest {
 
-	private final static TestVirus hiv = TestVirus.getInstance();
-	private final static TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
+	private static final TestVirus hiv = TestVirus.getInstance();
+	private static final TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
 
 
 	@Test
@@ -59,7 +57,7 @@ public class PostAlignAlignerTest {
 			seqPR.getAlignedAAs()
 		);
 		AlignedGeneSeq<TestVirus> seqRT = alignedSeq.getAlignedGeneSequence(hiv.getGene("HIV1RT"));
-		
+
 		assertEquals(1, seqRT.getFirstAA());
 		assertEquals(298, seqRT.getFirstNA());
 		assertEquals(230, seqRT.getLastAA());
@@ -80,7 +78,7 @@ public class PostAlignAlignerTest {
 			seqRT.getAlignedAAs()
 		);
 	}
-	
+
 	@Test
 	public void testHIV2ASequence() {
 		Sequence testSeq = TestSequencesFiles.readSequence("Z48731");

@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 package edu.stanford.hivdb.seqreads;
 
@@ -34,10 +34,10 @@ import edu.stanford.hivdb.mutations.PositionCodonReads;
 import edu.stanford.hivdb.viruses.Virus;
 
 public class CutoffCalculator<VirusT extends Virus<VirusT>> {
-	
+
 	public static final Double minKeyPointMixtureRateFoldDiff = 1.1;
 	public static final Double minKeyPointMinPrevalenceRateFoldDiff = 1.1;
-	
+
 	public static class CutoffKeyPoint {
 		private final Double mixtureRate;
 		private final Double minPrevalence;
@@ -55,26 +55,26 @@ public class CutoffCalculator<VirusT extends Virus<VirusT>> {
 			this.aboveMixtureRateThreshold = aboveMixtureRateThreshold;
 			this.belowMinPrevalenceThreshold = belowMinPrevalenceThreshold;
 		}
-		
+
 		public Double getMixtureRate() {
 			return mixtureRate;
 		}
-		
+
 		public Double getMinPrevalence() {
 			return minPrevalence;
 		}
-		
+
 		public Boolean isAboveMixtureRateThreshold() {
 			return aboveMixtureRateThreshold;
 		}
-		
+
 		public Boolean isBelowMinPrevalenceThreshold() {
 			return belowMinPrevalenceThreshold;
 		}
-		
+
 	}
 
-	private static final int EMPTY = 0; 
+	private static final int EMPTY = 0;
 	private static final int MIXTURE = -1;
 	private final Double maxMixtureRate;
 	private final Double minPrevalence;
@@ -82,7 +82,7 @@ public class CutoffCalculator<VirusT extends Virus<VirusT>> {
 	private final Long minPositionReads;
 	private final CutoffKeyPoint selectedCutoff;
 	private final List<CutoffKeyPoint> cutoffKeyPoints;
-	
+
 	protected static List<Integer> mergeCodon(List<Integer> codonA, List<Integer> codonB) {
 		if (codonA == null) {
 			return codonB;
@@ -108,7 +108,7 @@ public class CutoffCalculator<VirusT extends Virus<VirusT>> {
 		}
 		return newCodon;
 	}
-	
+
 	protected static
 	<VirusT extends Virus<VirusT>> List<CutoffKeyPoint>
 	calcCutoffKeyPoints(
@@ -200,7 +200,7 @@ public class CutoffCalculator<VirusT extends Virus<VirusT>> {
 		));
 		return Collections.unmodifiableList(cutoffKeyPoints);
 	}
-	
+
 	public CutoffCalculator(
 		List<PositionCodonReads<VirusT>> allReads,
 		Double maxMixtureRate,
@@ -245,10 +245,10 @@ public class CutoffCalculator<VirusT extends Virus<VirusT>> {
 	public Double getMinPrevalence() { return minPrevalence; }
 	public Long getMinCodonReads() { return minCodonReads; }
 	public Long getMinPositionReads() { return minPositionReads; }
-	
+
 	public Double getActualMixtureRate() { return selectedCutoff.getMixtureRate(); }
 	public Double getActualMinPrevalence() { return selectedCutoff.getMinPrevalence(); }
-	
+
 	public List<CutoffKeyPoint> getCutoffKeyPoints() { return cutoffKeyPoints; }
-	
+
 }

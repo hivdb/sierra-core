@@ -10,153 +10,153 @@ import edu.stanford.hivdb.testutils.TestVirus;
 import static org.junit.Assert.*;
 
 public class DrugTest {
-    final static TestVirus hiv = TestVirus.getInstance();
+	static final TestVirus hiv = TestVirus.getInstance();
 
-    @Rule
-    public ExpectedException thrown = ExpectedException.none();
+	@Rule
+	public ExpectedException thrown = ExpectedException.none();
 
-    @Test
-    public void testLoadJSON() {
-    	// WARNING: This test would fail each time new drug is added.
-    	assertEquals(hiv.getDrugs().size(), 28);
-    }
+	@Test
+	public void testLoadJSON() {
+		// WARNING: This test would fail each time new drug is added.
+		assertEquals(hiv.getDrugs().size(), 28);
+	}
 
-    @Test
-    public void testDrug() {
-    	// WARNING: Drug private Constructor is for GSON
-    }
+	@Test
+	public void testDrug() {
+		// WARNING: Drug private Constructor is for GSON
+	}
 
-    @Test
-    public void testSetVirusInstance() {
-    	Drug<TestVirus> drug = hiv.getDrug("ABC");
+	@Test
+	public void testSetVirusInstance() {
+		Drug<TestVirus> drug = hiv.getDrug("ABC");
 
-    	drug.setVirusInstance(hiv);
-    }
+		drug.setVirusInstance(hiv);
+	}
 
-    @Test
-    public void testGetDrugClassWithCheckVirusInstance() {
-    	Drug<TestVirus> drug = hiv.getDrug("ABC");
-    	assertTrue(drug.getDrugClass() instanceof DrugClass);
+	@Test
+	public void testGetDrugClassWithCheckVirusInstance() {
+		Drug<TestVirus> drug = hiv.getDrug("ABC");
+		assertTrue(drug.getDrugClass() instanceof DrugClass);
 
-    	drug.setVirusInstance(null);
+		drug.setVirusInstance(null);
 
-    	thrown.expect(ExceptionInInitializerError.class);
-    	thrown.expectMessage("Object not properly initialzed: virusInstance is empty");
-    	drug.getDrugClass();
-    }
+		thrown.expect(ExceptionInInitializerError.class);
+		thrown.expectMessage("Object not properly initialzed: virusInstance is empty");
+		drug.getDrugClass();
+	}
 
-    @Test
-    public void testName() {
-    	assertEquals(hiv.getDrug("ABC").name(), "ABC");
-    }
+	@Test
+	public void testName() {
+		assertEquals(hiv.getDrug("ABC").name(), "ABC");
+	}
 
-    @Test
-    public void testGetName() {
-    	assertEquals(hiv.getDrug("ABC").getName(), "ABC");
-    }
+	@Test
+	public void testGetName() {
+		assertEquals(hiv.getDrug("ABC").getName(), "ABC");
+	}
 
-    @Test
-    public void testGetFullName() {
-    	assertEquals(hiv.getDrug("ABC").getFullName(), "abacavir");
-    }
+	@Test
+	public void testGetFullName() {
+		assertEquals(hiv.getDrug("ABC").getFullName(), "abacavir");
+	}
 
-    @Test
-    public void testGetSynonyms() {
-    	assertEquals(hiv.getDrug("ABC").getSynonyms().size(), 0);
-    	assertEquals(hiv.getDrug("DRV").getSynonyms().size(), 1);
-    }
+	@Test
+	public void testGetSynonyms() {
+		assertEquals(hiv.getDrug("ABC").getSynonyms().size(), 0);
+		assertEquals(hiv.getDrug("DRV").getSynonyms().size(), 1);
+	}
 
-    @Test
-    public void testGetDisplayAbbr() {
-    	assertEquals(hiv.getDrug("ABC").getDisplayAbbr(), "ABC");
-    }
+	@Test
+	public void testGetDisplayAbbr() {
+		assertEquals(hiv.getDrug("ABC").getDisplayAbbr(), "ABC");
+	}
 
-    @Test
-    public void testToString() {
-    	assertEquals(hiv.getDrug("ABC").toString(), hiv.getDrug("ABC").name());
-    }
+	@Test
+	public void testToString() {
+		assertEquals(hiv.getDrug("ABC").toString(), hiv.getDrug("ABC").name());
+	}
 
-    @Test
-    public void testEquals() {
-    	assertTrue(hiv.getDrug("ABC").equals(hiv.getDrug("ABC")));
-    	assertFalse(hiv.getDrug("ABC").equals(hiv.getDrug("DRV")));
-    	
-    	assertFalse(hiv.getDrug("ABC").equals(null));
-    }
+	@Test
+	public void testEquals() {
+		assertTrue(hiv.getDrug("ABC").equals(hiv.getDrug("ABC")));
+		assertFalse(hiv.getDrug("ABC").equals(hiv.getDrug("DRV")));
 
-    @Test
-    public void testEqualsWithException() {
-    	thrown.expect(NullPointerException.class);
-    	assertFalse(hiv.getDrug("ABC").equals(hiv.getDrug(null)));
-    }
+		assertFalse(hiv.getDrug("ABC").equals(null));
+	}
 
-    @Test
-    public void testHashCode() {
-    	assertEquals(hiv.getDrug("ABC").hashCode(), hiv.getDrug("ABC").hashCode());
-    	assertEquals(hiv.getDrug("ABC").hashCode(), hiv.getDrug("ABC").hashCode());
+	@Test
+	public void testEqualsWithException() {
+		thrown.expect(NullPointerException.class);
+		assertFalse(hiv.getDrug("ABC").equals(hiv.getDrug(null)));
+	}
 
-    	assertFalse(hiv.getDrug("ABC").hashCode() == hiv.getDrug("DRV").hashCode());
-    	assertFalse(hiv.getDrug("ABC").hashCode() == hiv.getDrug("DRV").hashCode());
-    }
+	@Test
+	public void testHashCode() {
+		assertEquals(hiv.getDrug("ABC").hashCode(), hiv.getDrug("ABC").hashCode());
+		assertEquals(hiv.getDrug("ABC").hashCode(), hiv.getDrug("ABC").hashCode());
 
-    @Test
-    public void testCompareTo() {
-    	assertEquals(hiv.getDrug("ABC").compareTo(hiv.getDrug("DRV")), -3);
+		assertFalse(hiv.getDrug("ABC").hashCode() == hiv.getDrug("DRV").hashCode());
+		assertFalse(hiv.getDrug("ABC").hashCode() == hiv.getDrug("DRV").hashCode());
+	}
 
-    	assertEquals(hiv.getDrug("ABC").compareTo(hiv.getDrug("ABC")), 0);
-    }
+	@Test
+	public void testCompareTo() {
+		assertEquals(hiv.getDrug("ABC").compareTo(hiv.getDrug("DRV")), -3);
 
-    // INFO: Start of Full Drug Test
-    @Test
-    public void testFullDrugs() {
+		assertEquals(hiv.getDrug("ABC").compareTo(hiv.getDrug("ABC")), 0);
+	}
+
+	// INFO: Start of Full Drug Test
+	@Test
+	public void testFullDrugs() {
 		// WARNING: This test would fail every time a drug is added.
-    	// INFO: You should update all the fullDrugs test below adding new drug and also update this test.
-  		assertEquals(hiv.getDrugs().size(), 28);
+		// INFO: You should update all the fullDrugs test below adding new drug and also update this test.
+		assertEquals(hiv.getDrugs().size(), 28);
 
-    }
+	}
 
-    @Test
-    public void testGetDrugClassFullDrugs() {
+	@Test
+	public void testGetDrugClassFullDrugs() {
 
-    	final DrugClass<TestVirus> PI = hiv.getDrugClass("PI");
-    	final DrugClass<TestVirus> NRTI = hiv.getDrugClass("NRTI");
-    	final DrugClass<TestVirus> NNRTI = hiv.getDrugClass("NNRTI");
-    	final DrugClass<TestVirus> INSTI = hiv.getDrugClass("INSTI");
+		final DrugClass<TestVirus> PI = hiv.getDrugClass("PI");
+		final DrugClass<TestVirus> NRTI = hiv.getDrugClass("NRTI");
+		final DrugClass<TestVirus> NNRTI = hiv.getDrugClass("NNRTI");
+		final DrugClass<TestVirus> INSTI = hiv.getDrugClass("INSTI");
 
-    	assertEquals(hiv.getDrug("ABC").getDrugClass(), NRTI);
-    	assertEquals(hiv.getDrug("AZT").getDrugClass(), NRTI);
-    	assertEquals(hiv.getDrug("D4T").getDrugClass(), NRTI);
-    	assertEquals(hiv.getDrug("DDI").getDrugClass(), NRTI);
-    	assertEquals(hiv.getDrug("FTC").getDrugClass(), NRTI);
-    	assertEquals(hiv.getDrug("LMV").getDrugClass(), NRTI);
-    	assertEquals(hiv.getDrug("TDF").getDrugClass(), NRTI);
+		assertEquals(hiv.getDrug("ABC").getDrugClass(), NRTI);
+		assertEquals(hiv.getDrug("AZT").getDrugClass(), NRTI);
+		assertEquals(hiv.getDrug("D4T").getDrugClass(), NRTI);
+		assertEquals(hiv.getDrug("DDI").getDrugClass(), NRTI);
+		assertEquals(hiv.getDrug("FTC").getDrugClass(), NRTI);
+		assertEquals(hiv.getDrug("LMV").getDrugClass(), NRTI);
+		assertEquals(hiv.getDrug("TDF").getDrugClass(), NRTI);
 
-    	assertEquals(hiv.getDrug("ATV").getDrugClass(), PI);
-    	assertEquals(hiv.getDrug("DRV").getDrugClass(), PI);
-    	assertEquals(hiv.getDrug("FPV").getDrugClass(), PI);
-    	assertEquals(hiv.getDrug("IDV").getDrugClass(), PI);
-    	assertEquals(hiv.getDrug("LPV").getDrugClass(), PI);
-    	assertEquals(hiv.getDrug("NFV").getDrugClass(), PI);
-    	assertEquals(hiv.getDrug("SQV").getDrugClass(), PI);
-    	assertEquals(hiv.getDrug("TPV").getDrugClass(), PI);
+		assertEquals(hiv.getDrug("ATV").getDrugClass(), PI);
+		assertEquals(hiv.getDrug("DRV").getDrugClass(), PI);
+		assertEquals(hiv.getDrug("FPV").getDrugClass(), PI);
+		assertEquals(hiv.getDrug("IDV").getDrugClass(), PI);
+		assertEquals(hiv.getDrug("LPV").getDrugClass(), PI);
+		assertEquals(hiv.getDrug("NFV").getDrugClass(), PI);
+		assertEquals(hiv.getDrug("SQV").getDrugClass(), PI);
+		assertEquals(hiv.getDrug("TPV").getDrugClass(), PI);
 
-    	assertEquals(hiv.getDrug("DOR").getDrugClass(), NNRTI);
-    	assertEquals(hiv.getDrug("EFV").getDrugClass(), NNRTI);
-    	assertEquals(hiv.getDrug("ETR").getDrugClass(), NNRTI);
-    	assertEquals(hiv.getDrug("NVP").getDrugClass(), NNRTI);
-    	assertEquals(hiv.getDrug("RPV").getDrugClass(), NNRTI);
+		assertEquals(hiv.getDrug("DOR").getDrugClass(), NNRTI);
+		assertEquals(hiv.getDrug("EFV").getDrugClass(), NNRTI);
+		assertEquals(hiv.getDrug("ETR").getDrugClass(), NNRTI);
+		assertEquals(hiv.getDrug("NVP").getDrugClass(), NNRTI);
+		assertEquals(hiv.getDrug("RPV").getDrugClass(), NNRTI);
 
-    	assertEquals(hiv.getDrug("BIC").getDrugClass(), INSTI);
-    	assertEquals(hiv.getDrug("CAB").getDrugClass(), INSTI);
-    	assertEquals(hiv.getDrug("DTG").getDrugClass(), INSTI);
-    	assertEquals(hiv.getDrug("EVG").getDrugClass(), INSTI);
-    	assertEquals(hiv.getDrug("RAL").getDrugClass(), INSTI);
+		assertEquals(hiv.getDrug("BIC").getDrugClass(), INSTI);
+		assertEquals(hiv.getDrug("CAB").getDrugClass(), INSTI);
+		assertEquals(hiv.getDrug("DTG").getDrugClass(), INSTI);
+		assertEquals(hiv.getDrug("EVG").getDrugClass(), INSTI);
+		assertEquals(hiv.getDrug("RAL").getDrugClass(), INSTI);
 
-    }
+	}
 
 
-    @Test
-    public void testGetFullNameFullDrugs() {
+	@Test
+	public void testGetFullNameFullDrugs() {
 
 		assertEquals(hiv.getDrug("ABC").getFullName(), "abacavir");
 		assertEquals(hiv.getDrug("AZT").getFullName(), "zidovudine");
@@ -186,10 +186,10 @@ public class DrugTest {
 		assertEquals(hiv.getDrug("DTG").getFullName(), "dolutegravir");
 		assertEquals(hiv.getDrug("EVG").getFullName(), "elvitegravir");
 		assertEquals(hiv.getDrug("RAL").getFullName(), "raltegravir");
-    }
+	}
 
-    @Test
-    public void testGetSynonymsFullDrugs() {
+	@Test
+	public void testGetSynonymsFullDrugs() {
 
 		assertEquals(StringUtils.joinWith(", ", hiv.getDrug("ABC").getSynonyms().toArray()), "");
 		assertEquals(StringUtils.joinWith(", ", hiv.getDrug("AZT").getSynonyms().toArray()), "");
@@ -219,7 +219,7 @@ public class DrugTest {
 		assertEquals(StringUtils.joinWith(", ", hiv.getDrug("DTG").getSynonyms().toArray()), "DTG_QD");
 		assertEquals(StringUtils.joinWith(", ", hiv.getDrug("EVG").getSynonyms().toArray()), "");
 		assertEquals(StringUtils.joinWith(", ", hiv.getDrug("RAL").getSynonyms().toArray()), "");
-    }
+	}
 
 	@Test
 	public void testGetDisplayAbbrFullDrugs() {

@@ -22,15 +22,15 @@ import edu.stanford.hivdb.testutils.TwoStrainVirus;
 import edu.stanford.hivdb.mutations.MutationSet;
 
 public class ASIResultHandlerTest {
-	
-	private final static TestVirus hiv = TestVirus.getInstance();
-	private final static TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
-	
+
+	private static final TestVirus hiv = TestVirus.getInstance();
+	private static final TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
+
 	@Rule
 	public ExpectedException thrown = ExpectedException.none();
-	
+
 	@Test
-	public void testExtractMutationCommets() {		
+	public void testExtractMutationCommets() {
 		// Mutation Type conditional comment
 		List<CommentDefinition> defs = new ArrayList<>();
 		CommentDefinition commentDef = new CommentDefinition(
@@ -45,28 +45,28 @@ public class ASIResultHandlerTest {
 				"RT184ACDEFGHKLNPQRSTWYid",
 				"184V/I cause high-level in vitro resistance to 3TC and FTC and low-level resistance to ddI and ABC.");
 		defs.add(commentDef);
-		
+
 		MutationSet<TestVirus> mutations = MutationSet.parseString(hiv.getGene("HIV1RT"), "RT184VA");
-		
+
 		assertEquals(ASIResultHandler.extractMutationComments(hiv, defs, mutations).size(), 2);
-		
+
 	}
-	
+
 	@Test
 	public void testExtractMutationCommentsDifferentGenePosition() {
-		
+
 		// Mutation Type conditional comment
 		CommentDefinition commentD = new CommentDefinition("RT184VI", "M184V/I cause high-level in vitro resistance to 3TC and FT");
 		List<CommentDefinition> defs = new ArrayList<>();
 		defs.add(commentD);
-		
-		
+
+
 		// Mutation RT181V & Comment RT184V
 		MutationSet<TestVirus> muts = MutationSet.parseString(hiv.getGene("HIV1RT"), "RT181V");
-		
+
 		assertEquals(ASIResultHandler.extractMutationComments(hiv, defs, muts).size(), 0);
 	}
-	
+
 	@Test
 	public void testExtractMutationCommentsWithException() {
 		List<CommentDefinition> defs = new ArrayList<>();
@@ -74,14 +74,14 @@ public class ASIResultHandlerTest {
 				"DRVHigh",
 				"There is evidence for high-level DRV resistance. If DRV is administered it should be used twice daily.");
 		defs.add(commentDef);
-		
+
 		MutationSet<TestVirus> mutations = MutationSet.parseString(hiv.getGene("HIV1RT"), "RT184V");
-		
+
 		thrown.expect(RuntimeException.class);
 		thrown.expectMessage("Invalid comment name: DRVHigh");
 		ASIResultHandler.extractMutationComments(hiv, defs, mutations);
 	}
-	
+
 	@Test
 	public void testUnknownCommentsAreLeftOut() {
 		// a comment of HIVDB 8.2, which the current comments don't include
@@ -96,7 +96,7 @@ public class ASIResultHandlerTest {
 		assertEquals(0, ASIResultHandler.extractDrugLevelComments(
 			hiv, getResultComments("ABC", unknown, true)).size());
 	}
-	
+
 	@Test
 	public void testExtractMutationCommentsForRangeDels() {
 		List<CommentDefinition> defs = new ArrayList<>();
@@ -104,69 +104,69 @@ public class ASIResultHandlerTest {
 			"RT67-70d",
 			"Amino acid deletions between codons 67 and 70 are rare and usually occur in combination with multiple TAMs, K65R, or the Q151M mutation complex. Deletions at position 67 are more often associated with multiple TAMs. Deletions at positions 69 and 70 are more often associated with K65R or the Q151M mutation complex. Deletions at codon 68 are extremely rare and less well characterized.");
 		defs.add(commentDef);
-		
+
 		MutationSet<TestVirus> mutations = MutationSet.parseString(hiv.getGene("HIV1RT"), "RT68d");
-		
+
 		List<BoundComment<TestVirus>> cmts = ASIResultHandler.extractMutationComments(hiv, defs, mutations);
 		assertEquals(1, cmts.size());
 	}
-	
+
 	@Test
 	public void testExtractMutationCommentsDifferentGenePositionForHIV2() {
-		
+
 		// HIV2B RT201A comment
 		CommentDefinition commentDef = new CommentDefinition("HIV2ART210ACDEFGHIKLMPQRSTVWY_-",
 				"210W is an HIV-1 associated TAM.");
 		List<CommentDefinition> defs = new ArrayList<>();
 		defs.add(commentDef);
-		
+
 		// HIV2B RT210A mutation
 		MutationSet<TwoStrainVirus> muts = MutationSet.parseString(hiv2.getGene("HIV2BRT"), "RT210A");
-		
+
 		List<BoundComment<TwoStrainVirus>> cmts = ASIResultHandler.extractMutationComments(hiv2, defs, muts);
 		assertEquals(1, cmts.size());
 	}
-	
+
 	private List<EvaluatedResultCommentRule> getResultComments(
 			String drugName, CommentDefinition commmentDefinition, boolean evaluationResult) {
-		
+
 		List<DrugLevelCondition> conditions = new ArrayList<>();
 		DrugLevelCondition condition = new DrugLevelCondition(drugName);
 		conditions.add(condition);
-		
+
 		List<CommentAction> actions = new ArrayList<>();
-		
+
 		CommentAction action = new CommentAction(commmentDefinition);
 		actions.add(action);
 		ResultCommentRule commentRule = new ResultCommentRule(conditions, actions);
-		
+
 		LevelDefinition level = new LevelDefinition(1, "Resistance", "I");
 
 		List<EvaluatedDrugLevelCondition> evalConditions = new ArrayList<>();
 		EvaluatedDrugLevelCondition evalDrugLevelCondition = new EvaluatedDrugLevelCondition(
 				condition, true, level, drugName);
 		evalConditions.add(evalDrugLevelCondition);
-		
-		
-		List<EvaluatedResultCommentRule> resultComments = new ArrayList<>();	
+
+
+		List<EvaluatedResultCommentRule> resultComments = new ArrayList<>();
 		EvaluatedResultCommentRule evalCommentRule = new EvaluatedResultCommentRule(
 				commentRule, evaluationResult, evalConditions);
 		evalCommentRule.addDefinition(commmentDefinition);
-		resultComments.add(evalCommentRule);		
-		
+		resultComments.add(evalCommentRule);
+
 		return resultComments;
 	}
-	
+
 	@Test
 	public void testExtractDrugLevelComments() {
-		
+
 		CommentDefinition commentDef = new CommentDefinition(
 				"DRVHigh",
 				"There is evidence for high-level DRV resistance. If DRV is administered it should be used twice daily.");
 
 		List<EvaluatedResultCommentRule> resultComments = getResultComments("ABC", commentDef, true);
 		assertEquals(1, ASIResultHandler.extractDrugLevelComments(hiv, resultComments).size());
-		
+
 		resultComments = getResultComments("ABC", commentDef, false);
 		assertEquals(0, ASIResultHandler.extractDrugLevelComments(hiv, resultComments).size());
 	}

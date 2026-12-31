@@ -16,7 +16,7 @@ public class SequenceReadsAssembler<VirusT extends Virus<VirusT>> extends Assemb
 	SequenceReadsAssemblyRegion<VirusT>,
 	SequenceReadsAssembler<VirusT>
 > {
-	
+
 	@SuppressWarnings("unchecked")
 	public static <VirusT extends Virus<VirusT>>
 	Map<Strain<VirusT>, SequenceReadsAssembler<VirusT>> loadJson(
@@ -29,7 +29,7 @@ public class SequenceReadsAssembler<VirusT extends Virus<VirusT>> extends Assemb
 	public SequenceReadsAssembler(Strain<VirusT> strain, List<SequenceReadsAssemblyRegion<VirusT>> regions) {
 		super(strain, regions);
 	}
-	
+
 	public String assemble(
 		final Map<Gene<VirusT>, GeneSequenceReads<VirusT>> allGeneSequenceReads,
 		final Map<String, UntranslatedRegion> utrLookup,

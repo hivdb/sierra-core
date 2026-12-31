@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -99,7 +99,7 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 			defaultGene, formattedMuts, null
 		);
 	}
-	
+
 	public static <VirusT extends Virus<VirusT>> MutationSet<VirusT> parseString(
 			Gene<VirusT> defaultGene,
 			String formattedMuts
@@ -285,7 +285,7 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 	public Mutation<VirusT> pollLast() {
 		throw new UnsupportedOperationException(MESSAGE_ON_WRITE);
 	}
-	
+
 	// End of all write methods
 
 	/**
@@ -309,7 +309,7 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 
 	/**
 	 * Just a shortcut to mergesWith(Collection).
-	 * 
+	 *
 	 * @param mutation 	Mutation
 	 * @return			Mutation set
 	 */
@@ -365,7 +365,7 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 
 	/**
 	 * Just a shortcut to intersectsWith(Collection).
-	 * 
+	 *
 	 * @param mutation 	Mutation
 	 * @return			Mutationset
 	 */
@@ -375,7 +375,7 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 
 	/**
 	 * New MutationSet with elements in this but not in another.
-	 * 
+	 *
 	 * @param another	Mutations
 	 * @return			Mutation set
 	 */
@@ -423,11 +423,11 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 			.collect(Collectors.toList())
 		);
 	}
-	
+
 	public Long count() {
 		return countIf(Predicates.alwaysTrue());
 	}
-	
+
 	public Long countIf(Predicate<Mutation<VirusT>> predicate) {
 		List<Mutation<VirusT>> muts = this
 			.getSplitted()
@@ -542,7 +542,7 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 	public MutationSet<VirusT> getGeneMutations(String geneName) {
 		return filterBy(mut -> mut.getAbstractGene().equals(geneName));
 	}
-	
+
 	/**
 	 * Returns only mutations of a specific gene.
 	 * @param gene	Gene
@@ -640,11 +640,11 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 		}
 		return r;
 	}
-	
+
 	public MutationSet<VirusT> getTSMs() {
 		return filterBy(mut -> mut.isTSM());
 	}
-	
+
 	public MutationSet<VirusT> getTSMs(DrugClass<VirusT> drugClass) {
 		return filterBy(mut -> mut.getTSMDrugClass() == drugClass);
 	}
@@ -660,7 +660,7 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 
 	/**
 	 * Returns only mutations which are DRMs.
-	 * 
+	 *
 	 * @param drugClass Drugclass
 	 * @return 			A new MutationSet instance
 	 */
@@ -674,18 +674,18 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 
 	/**
 	 * Returns only mutations which are SDRMs.
-	 * 
+	 *
 	 * @param drugClass	Drug class
 	 * @return			Drug class related SDRMs
 	 */
 	public MutationSet<VirusT> getSDRMs(DrugClass<VirusT> drugClass) {
 		return filterBy(mut -> mut.getSDRMDrugClass() == drugClass);
 	}
-	
+
 	public MutationSet<VirusT> getApobecMutations() {
 		return filterBy(mut -> mut.isApobecMutation());
 	}
-	
+
 	public MutationSet<VirusT> getApobecDRMs() {
 		return filterBy(mut -> mut.isApobecDRM());
 	}
@@ -761,7 +761,7 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 	public boolean hasSharedAAMutation(Mutation<VirusT> anotherMut) {
 		return hasSharedAAMutation(anotherMut, true);
 	}
-	
+
 	/**
 	 * Returns true if contains any mutation that its AAs shared with mutRef.
 	 *

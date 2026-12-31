@@ -28,7 +28,7 @@ public class SequenceAssembler<VirusT extends Virus<VirusT>> extends Assembler<
 	public SequenceAssembler(Strain<VirusT> strain, List<SequenceAssemblyRegion<VirusT>> regions) {
 		super(strain, regions);
 	}
-	
+
 	public String assemble(
 		final AlignedSequence<VirusT> alignedSeq,
 		final Map<String, UntranslatedRegion> utrLookup,
@@ -74,5 +74,5 @@ public class SequenceAssembler<VirusT extends Virus<VirusT>> extends Assembler<
 			return cons.toString().replace("-", "").replaceAll("^N+|N+$", "");
 		}
 	}
-	
+
 }

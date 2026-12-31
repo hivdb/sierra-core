@@ -1,21 +1,21 @@
 /*
 
-    Copyright (C) 2019-2020 Stanford HIVDB team
+	Copyright (C) 2019-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.mutations;
@@ -64,15 +64,15 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 
 	@Override
 	public Strain<VirusT> getStrain() { return gene.getStrain(); }
-	
+
 	@Override
 	public Gene<VirusT> getGene() { return gene; }
-	
+
 	@Override
 	public String getAbstractGene() { return gene.getAbstractGene(); }
 
 	public long getPosition() { return position; }
-	
+
 	public GenePosition<VirusT> getGenePosition() { return new GenePosition<VirusT>(gene, position); }
 	public long getTotalReads() { return totalReads; }
 	public List<CodonReads<VirusT>> getCodonReads() {
@@ -110,9 +110,9 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 			.filter(cdr -> cdr.getReads() >= minReads)
 			.collect(Collectors.toList())
 		);
-		
+
 	}
-	
+
 	public Map<String, Double> getCodonWithPrevalence(double minPrevalence, long minCodonReads) {
 		return (
 			getCodonReadsUsingThreshold(minPrevalence, minCodonReads)
@@ -124,11 +124,11 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 				LinkedHashMap::new))
 		);
 	}
-	
+
 	public static <VirusT extends Virus<VirusT>> String getCodonConsensusWithoutIns(List<CodonReads<VirusT>> codonReads) {
 		return (getCodonConsensusWithIns(codonReads) + "---").substring(0, 3);
 	}
-	
+
 	public static <VirusT extends Virus<VirusT>> String getCodonConsensusWithIns(List<CodonReads<VirusT>> codonReads) {
 		List<String> codons = (
 			codonReads
@@ -150,11 +150,11 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 		}
 		return codon;
 	}
-	
+
 	public static <VirusT extends Virus<VirusT>> String getMajorCodonWithoutIns(List<CodonReads<VirusT>> codonReads) {
 		return (getMajorCodonWithIns(codonReads) + "---").substring(0, 3);
 	}
-	
+
 	public static <VirusT extends Virus<VirusT>> String getMajorCodonWithIns(List<CodonReads<VirusT>> codonReads) {
 		if (codonReads.isEmpty()) {
 			// do not raise error
@@ -179,7 +179,7 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 			return codon;
 		}
 	}
-	
+
 	public String getCodonConsensusWithoutIns(double minPrevalence, long minCodonReads) {
 		return getCodonConsensusWithoutIns(
 			getCodonReadsUsingThreshold(minPrevalence, minCodonReads)
@@ -191,7 +191,7 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 			getCodonReadsUsingThreshold(minPrevalence, minCodonReads)
 		);
 	}
-	
+
 	public String getMajorCodonWithoutIns(long minCodonReads) {
 		return getMajorCodonWithoutIns(getCodonReadsUsingThreshold(0., minCodonReads));
 	}
@@ -199,10 +199,10 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 	public String getMajorCodonWithIns(long minCodonReads) {
 		return getMajorCodonWithIns(getCodonReadsUsingThreshold(0., minCodonReads));
 	}
-	
+
 	/**
 	 * Get Extended map
-	 * 
+	 *
 	 * @param mutationOnly	Only mutations
 	 * @param maxProp		Maximum proportion
 	 * @param minProp		Minimum proportion

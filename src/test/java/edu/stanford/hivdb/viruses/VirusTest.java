@@ -12,39 +12,39 @@ import edu.stanford.hivdb.testutils.TestVirus;
 
 
 public class VirusTest {
-	
+
 	final TestVirus hiv = TestVirus.getInstance();
-	
+
 	@Test
 	public void testGetInstance() {
 		assertNotNull(Virus.getInstance("HIV1"));
 	}
-	
+
 	@Test
 	public void testGetInstance2() {
 		assertNotNull(Virus.getInstance(TestVirus.class));
 	}
-	
+
 	@Test
 	public void testGetAbstractGenes() {
 		assertNotNull(hiv.getAbstractGenes());
 	}
-	
+
 	@Test
 	public void testGetDrugs() {
 		assertNotNull(hiv.getDrugs(hiv.getDrugClass("PI")));
 	}
-	
+
 	@Test
 	public void testGetDrug() {
 		assertNotNull(hiv.getDrug("3TC"));
 	}
-	
+
 	@Test
 	public void testExtractMutationGenesInvaid() {
 		assertEquals(Collections.emptySet(), hiv.extractMutationGenes(Lists.newArrayList("RT:69B")));
 	}
-	
+
 	@Test
 	public void testGetLatestDrugResistAlgorithm() {
 		assertEquals("10.2", hiv.getLatestDrugResistAlgorithm("HIVDB").getVersion());

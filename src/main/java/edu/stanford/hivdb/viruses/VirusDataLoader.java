@@ -1,19 +1,19 @@
 /*
 
-    Copyright (C) 2020 Stanford HIVDB team
+	Copyright (C) 2020 Stanford HIVDB team
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.viruses;
@@ -79,12 +79,12 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 				HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 				conn.setRequestProperty("Accept-Encoding", "gzip, deflate");
 				InputStream stream;
-    	  if ("gzip".equals(conn.getContentEncoding())) {
-    	     stream = new GZIPInputStream(conn.getInputStream());
-    	  }
-    	  else {
-    	     stream = conn.getInputStream();
-    	  }
+		if ("gzip".equals(conn.getContentEncoding())) {
+			stream = new GZIPInputStream(conn.getInputStream());
+		}
+		else {
+			stream = conn.getInputStream();
+		}
 				return IOUtils.toString(stream, StandardCharsets.UTF_8);
 			} catch (IOException e) {
 				throw new RuntimeException(e);

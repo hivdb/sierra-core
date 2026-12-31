@@ -2,20 +2,20 @@
 
 	Copyright (C) 2017-2020 Stanford HIVDB team
 
-    This file is part of Sierra.
+	This file is part of Sierra.
 
-    Sierra is free software: you can redistribute it and/or modify
-    it under the terms of the GNU General Public License as published by
-    the Free Software Foundation, either version 3 of the License, or
-    (at your option) any later version.
+	Sierra is free software: you can redistribute it and/or modify
+	it under the terms of the GNU General Public License as published by
+	the Free Software Foundation, either version 3 of the License, or
+	(at your option) any later version.
 
-    Sierra is distributed in the hope that it will be useful,
-    but WITHOUT ANY WARRANTY; without even the implied warranty of
-    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-    GNU General Public License for more details.
+	Sierra is distributed in the hope that it will be useful,
+	but WITHOUT ANY WARRANTY; without even the implied warranty of
+	MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+	GNU General Public License for more details.
 
-    You should have received a copy of the GNU General Public License
-    along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
+	You should have received a copy of the GNU General Public License
+	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
 package edu.stanford.hivdb.seqreads;
@@ -63,7 +63,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 	private transient DescriptiveStatistics readDepthStatsDRP;
 	private transient List<ValidationResult> validationResults;
 	private transient Map<String, UntranslatedRegion> utrLookup;
-	
+
 	public static <VirusT extends Virus<VirusT>> SequenceReads<VirusT> fromCodonReadsTable(
 			final String name,
 			final Strain<VirusT> strain, List<PositionCodonReads<VirusT>> allReads,
@@ -81,10 +81,10 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 			minCodonReads,
 			minPositionReads
 		);
-		
+
 		// sort by genePosition first
 		allReads.sort((o1, o2) -> o1.getGenePosition().compareTo(o2.getGenePosition()));
-		
+
 		List<PositionCodonReads<VirusT>> filteredAllReads = allReads.stream()
 			// remove all codons with their read depth < minPositionReads
 			.filter(read -> read.getTotalReads() >= cutoffObj.getMinPositionReads())
@@ -139,13 +139,13 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		this.codonReadsCoverage = Collections.unmodifiableList(codonReadsCoverage);
 		this.proportionTrimmedPositions = proportionTrimmedPositions;
 	}
-	
+
 	public List<OneCodonReadsCoverage<VirusT>> getCodonReadsCoverage(Collection<String> includeGenes) {
 		return codonReadsCoverage.stream()
 			.filter(crc -> includeGenes.contains(crc.getAbstractGene()))
 			.collect(Collectors.toList());
 	}
-	
+
 	public Map<String, UntranslatedRegion> getUntranslatedRegionLookup() {
 		if (utrLookup == null) {
 			utrLookup = (
@@ -156,7 +156,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		}
 		return utrLookup;
 	}
-	
+
 	public String getAssembledUnambiguousConsensus(boolean strictAlign) {
 		return (
 			strain
@@ -169,7 +169,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 			)
 		);
 	}
-	
+
 	public String getAssembledConsensus(boolean strictAlign) {
 		return (
 			strain
@@ -182,15 +182,15 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 			)
 		);
 	}
-	
+
 	public String getAssembledUnambiguousConsensus() {
 		return getAssembledUnambiguousConsensus(false).replaceAll("(^N+|N+$)",  "");
 	}
-	
+
 	public String getAssembledConsensus() {
 		return getAssembledConsensus(false).replaceAll("(^N+|N+$)", "");
 	}
-	
+
 	public Integer getSize() {
 		int totalSize = 0;
 		for (Gene<VirusT> gene : allGeneSequenceReads.keySet()) {
@@ -201,27 +201,27 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 	}
 
 	public Double getProportionTrimmedPositions() { return proportionTrimmedPositions; }
-	
+
 	public String getName() { return name; }
-	
+
 	public Strain<VirusT> getStrain() { return strain; }
 
 	public boolean isEmpty() { return allGeneSequenceReads.isEmpty(); }
 
 	public Double getMaxMixtureRate() { return cutoffObj.getMaxMixtureRate(); }
-	
+
 	public Double getMixtureRate() { return cutoffObj.getActualMixtureRate(); }
 
 	public Double getMinPrevalence() { return cutoffObj.getMinPrevalence(); }
 
 	public Double getActualMinPrevalence() { return cutoffObj.getActualMinPrevalence(); }
-	
+
 	public Long getMinCodonReads() { return cutoffObj.getMinCodonReads(); }
 
 	public Long getMinPositionReads() { return cutoffObj.getMinPositionReads(); }
-	
+
 	public List<CutoffKeyPoint> getCutoffKeyPoints() { return cutoffObj.getCutoffKeyPoints(); }
-	
+
 	public List<ValidationResult> getValidationResults(Collection<String> includeGenes) {
 		return (
 			strain.getVirusInstance()
@@ -253,7 +253,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		}
 		return readDepthStats;
 	}
-	
+
 	public DescriptiveStatistics getReadDepthStatsDRP() {
 		if (readDepthStatsDRP == null) {
 			readDepthStatsDRP = getReadDepthStats(pcr -> pcr.getGenePosition().isDrugResistancePosition());
@@ -298,7 +298,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 		}
 		return concatenatedSeq;
 	}
-	
+
 	@Override
 	public SequenceReadsHistogram<VirusT> getHistogram(
 		final Double pcntLowerLimit,
