@@ -38,6 +38,7 @@ import net.sf.jfasta.FASTAElement;
 
 /** An input sequence: its header and bases. */
 public class Sequence {
+	private static final String VALID_CHARS = "ACGTRYMWSKBDHVN";
 	private static Map<Character, Character> COMPLEMENT_CODES;
 
 	static {
@@ -66,6 +67,7 @@ public class Sequence {
 	private int removedLeadingNs;
 	private int removedTrailingNs;
 	private Boolean isReversed;
+	private transient int hash;
 
 	/**
 	 * Initializes a sequence with given header and sequence string.
@@ -126,15 +128,31 @@ public class Sequence {
 	 */
 	private String sanitizeSequence(String sequenceText) {
 		sequenceText = sequenceText.toUpperCase(Locale.ROOT);
-		this.removedInvalidChars += sequenceText
-			.replaceAll("[ACGTRYMWSKBDHVN]", "");
+		StringBuilder valid = new StringBuilder(sequenceText.length());
+		StringBuilder invalid = new StringBuilder();
+		for (int i = 0; i < sequenceText.length(); i ++) {
+			char na = sequenceText.charAt(i);
+			if (VALID_CHARS.indexOf(na) > -1) {
+				valid.append(na);
+			}
+			else {
+				invalid.append(na);
+			}
+		}
+		this.removedInvalidChars += invalid;
 		int seqLen = sequenceText.length();
-		sequenceText = sequenceText.replaceAll("^N+", "");
-		this.removedLeadingNs = seqLen - sequenceText.length();
-		sequenceText = sequenceText.replaceAll("N+$", "");
-		this.removedTrailingNs = seqLen - this.removedLeadingNs - sequenceText.length();
-		return sequenceText
-			.replaceAll("[^ACGTRYMWSKBDHVN]", "");
+		int lead = 0;
+		while (lead < seqLen && sequenceText.charAt(lead) == 'N') {
+			lead ++;
+		}
+		int end = seqLen;
+		while (end > lead && sequenceText.charAt(end - 1) == 'N') {
+			end --;
+		}
+		this.removedLeadingNs = lead;
+		this.removedTrailingNs = seqLen - end;
+		// the N's which were trimmed are the first and the last ones of the valid characters
+		return valid.substring(removedLeadingNs, valid.length() - removedTrailingNs);
 	}
 
 	/**
@@ -243,14 +261,18 @@ public class Sequence {
 
 	@Override
 	public int hashCode() {
+		if (hash != 0) {
+			return hash;
+		}
 		Sequence s = this;
 		if (this.isReversed) {
 			s = reverseCompliment();
 		}
-		return new HashCodeBuilder(6945227, 231285)
+		hash = new HashCodeBuilder(6945227, 231285)
 			.append(s.header)
 			.append(s.sequence)
 			.toHashCode();
+		return hash;
 	}
 
 	@Override

@@ -57,6 +57,7 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 	private transient Map<String, StrainModifier> strainModifierMap;
 	private transient Set<MutationType<VirusT>> mutationTypeObjs;
 	private transient Set<DrugClass<VirusT>> drugClasses;
+	private transient int hash;
 
 	/** A position outside of the gene. */
 	public static class GenePositionOutOfBoundsException extends StringIndexOutOfBoundsException {
@@ -362,9 +363,13 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 
 	@Override
 	public int hashCode() {
-		return new HashCodeBuilder(46548647, 769543361)
+		if (hash != 0) {
+			return hash;
+		}
+		hash = new HashCodeBuilder(46548647, 769543361)
 			.append(name)
 			.toHashCode();
+		return hash;
 	}
 
 	@Override

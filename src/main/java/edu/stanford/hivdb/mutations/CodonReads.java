@@ -43,9 +43,20 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 	private transient Double codonPcnt;
 
 
+	/**
+	 * Removes spaces, commas, colons and semicolons.
+	 *
+	 * @param codon the codon as it was submitted
+	 * @return the bases of the codon
+	 */
 	public static String normalizeCodon(String codon) {
 		// Tolerant spaces, commas, colons and semicolons
-		return codon.replaceAll("[ ,:;]", "");
+		for (int i = 0; i < codon.length(); i ++) {
+			if (" ,:;".indexOf(codon.charAt(i)) > -1) {
+				return codon.replaceAll("[ ,:;]", "");
+			}
+		}
+		return codon;
 	}
 
 	/**
@@ -99,8 +110,14 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 		return codon.length() == 0 || codon.equals("---");
 	}
 
+	/** Returns whether the codon has other characters than A, C, G, T and gaps. */
 	public boolean isAmbiguous() {
-		return !codon.matches("^[ACGT-]*$");
+		for (int i = 0; i < codon.length(); i ++) {
+			if ("ACGT-".indexOf(codon.charAt(i)) < 0) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

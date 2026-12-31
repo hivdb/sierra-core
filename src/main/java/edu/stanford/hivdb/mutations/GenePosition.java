@@ -26,8 +26,6 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.apache.commons.lang3.builder.EqualsBuilder;
-import org.apache.commons.lang3.builder.HashCodeBuilder;
 
 import edu.stanford.hivdb.viruses.Gene;
 import edu.stanford.hivdb.viruses.Strain;
@@ -42,6 +40,9 @@ import edu.stanford.hivdb.viruses.WithGene;
  * value gene and pos.
  */
 public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<GenePosition<VirusT>>, WithGene<VirusT> {
+
+	private static final int HASH_SEED = -1914412789;
+	private static final int HASH_MULTIPLIER = 362788935;
 
 	private final Gene<VirusT> gene;
 	private final Integer position;
@@ -199,16 +200,12 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 		if (obj == this) { return true; }
 		if (obj.getClass() != getClass()) { return false; }
 		GenePosition<?> gp = (GenePosition<?>) obj;
-		return new EqualsBuilder()
-			.append(getGene(), gp.getGene())
-			.append(getPosition(), gp.getPosition())
-			.isEquals();
+		return position.equals(gp.position) && gene.equals(gp.gene);
 	}
 
 	@Override
 	public int hashCode() {
-		return new HashCodeBuilder(63261, 362788935)
-			.append(gene).append(position).toHashCode();
+		return (HASH_SEED + gene.hashCode()) * HASH_MULTIPLIER + position;
 	}
 
 	@Override

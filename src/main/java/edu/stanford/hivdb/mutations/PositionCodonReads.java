@@ -43,6 +43,7 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 	private final int position;
 	private final long totalReads;
 	private final Map<String, Long> allCodonReads;
+	private transient volatile List<CodonReads<VirusT>> codonReads;
 
 	/**
 	 * Creates the reads of a position. Spaces and separators in the codons are removed.
@@ -100,9 +101,13 @@ public class PositionCodonReads<VirusT extends Virus<VirusT>> implements WithGen
 		double maxProportion,
 		double minProportion
 	) {
-		return allCodonReads.entrySet().stream()
-			.map(e -> new CodonReads<>(gene, position, e.getKey(), e.getValue(), totalReads))
-			.filter(cr -> !cr.isAmbiguous())  // Illumina, ONT nor Ion Torrent would report ambiguous NAs
+		if (codonReads == null) {
+			codonReads = allCodonReads.entrySet().stream()
+				.map(e -> new CodonReads<>(gene, position, e.getKey(), e.getValue(), totalReads))
+				.filter(cr -> !cr.isAmbiguous())  // Illumina, ONT nor Ion Torrent would report ambiguous NAs
+				.toList();
+		}
+		return codonReads.stream()
 			.filter(cr -> mutationOnly ? !cr.isReference() : true)
 			.filter(cr -> {
 				double prop = cr.getProportion();
