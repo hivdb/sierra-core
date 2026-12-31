@@ -102,8 +102,7 @@ public class Genotype<VirusT extends Virus<VirusT>> {
 
 	public static <VirusT extends Virus<VirusT>> Map<String, Genotype<VirusT>> loadJson(String raw, VirusT virusIns) {
 		// InputStream json = HIVGenotype.class.getClassLoader().getResourceAsStream("HIVGenotypes.json");
-		Map<String, Genotype<VirusT>> genotypes = new LinkedHashMap<>();
-		genotypes = Json.loadMap(raw, Genotype.class);
+		Map<String, Genotype<VirusT>> genotypes = Json.loadMap(raw, Genotype.class);
 		for (Genotype<VirusT> genotype : genotypes.values()) {
 			genotype.virusInstance = virusIns;
 		}

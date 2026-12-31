@@ -20,6 +20,7 @@
 
 package edu.stanford.hivdb.mutations;
 
+import java.util.Locale;
 import java.util.Map;
 
 import org.apache.commons.lang3.StringUtils;
@@ -85,7 +86,7 @@ public class CodonMutation<VirusT extends Virus<VirusT>> extends AAMutation<Viru
 	) {
 		super(gene, position, calcAACharArray(aas), maxDisplayAAs);
 		this.aas = AAUtils.normalizeAAs(aas);
-		this.triplet = triplet.toUpperCase();
+		this.triplet = triplet.toUpperCase(Locale.ROOT);
 		this.insertedNAs = insertedNAs;
 	}
 

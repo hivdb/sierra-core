@@ -45,6 +45,7 @@ public class OneCodonReadsCoverage<VirusT extends Virus<VirusT>> implements With
 		this.isTrimmed = isTrimmed;
 	}
 
+	@Override
 	public Gene<VirusT> getGene() {
 		return gene;
 	}

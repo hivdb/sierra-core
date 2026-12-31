@@ -62,7 +62,7 @@ public abstract class Assembler<
 						}
 					}
 				}
-				regions.add(RegionT.of(
+				regions.add(AssemblyRegion.of(
 					regionClass,
 					(String) rawRegion.get("name"),
 					AssemblyRegionType.valueOf((String) rawRegion.get("type")),
@@ -72,7 +72,7 @@ public abstract class Assembler<
 					trim == null ? null : trimLong
 				));
 			}
-			T assembler = T.of(myClass, strain, regions);
+			T assembler = Assembler.of(myClass, strain, regions);
 			results.put(strain, assembler);
 		}
 		return results;

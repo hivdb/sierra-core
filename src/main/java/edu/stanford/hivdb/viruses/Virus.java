@@ -18,11 +18,6 @@
 	along with Sierra.  If not, see <https://www.gnu.org/licenses/>.
 */
 
-/**
- * @version 3.0
- *
- */
-
 package edu.stanford.hivdb.viruses;
 
 import java.util.ArrayList;
@@ -73,7 +68,7 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 	public static final Map<String, Virus<?>> singletons = new HashMap<>();
 	public static final Map<String, Virus<?>> singletonByClassName = new HashMap<>();
 	public static final Map<String, SequenceValidator<?>> sequenceValidators = new HashMap<>();
-	public static final Map<String, MutationsValidator<?>> mutationsValidators = new HashMap<>();;
+	public static final Map<String, MutationsValidator<?>> mutationsValidators = new HashMap<>();
 	public static final Map<String, SequenceReadsValidator<?>> sequenceReadsValidators = new HashMap<>();
 
 	public static void registerInstance(Virus<?> singleton) {
@@ -461,7 +456,8 @@ public interface Virus<VirusT extends Virus<VirusT>> {
 		String className = this.getClass().getName();
 		if (sequenceReadsValidators.containsKey(className)) {
 			@SuppressWarnings("unchecked")
-			SequenceReadsValidator<VirusT> validator = (SequenceReadsValidator<VirusT>) sequenceReadsValidators.get(this.getClass().getName());
+			SequenceReadsValidator<VirusT> validator =
+				(SequenceReadsValidator<VirusT>) sequenceReadsValidators.get(this.getClass().getName());
 			return validator.validate(seqReads, includeGenes);
 		}
 		else {

@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -67,7 +68,7 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		}
 		for (int refIdx = 0; refIdx < numRefs; refIdx ++) {
 			GenotypeReference<VirusT> ref = references.get(refIdx);
-			String sequence = ref.getSequence().toUpperCase();
+			String sequence = ref.getSequence().toUpperCase(Locale.ROOT);
 			int refOffset = ref.getFirstNA() - firstNA;
 			int refLen = sequence.length();
 			// build tree for each position

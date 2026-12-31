@@ -25,6 +25,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -71,11 +72,11 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		for (Gene<VirusT> gene : geneList) {
 			gene.virusInstance = virusIns;
 			genes.put(gene.getName(), gene);
-			genes.put(gene.getName().toUpperCase(), gene);
+			genes.put(gene.getName().toUpperCase(Locale.ROOT), gene);
 			if (gene.synonyms != null) {
 				for (String synonym : gene.synonyms) {
 					genes.put(synonym, gene);
-					genes.put(synonym.toUpperCase(), gene);
+					genes.put(synonym.toUpperCase(Locale.ROOT), gene);
 				}
 			}
 		}
@@ -86,6 +87,8 @@ public class Gene<VirusT extends Virus<VirusT>> implements Comparable<Gene<Virus
 		return virusInstance;
 	}
 
+	// lists the fields; the objects are created by Gson
+	@SuppressWarnings("unused")
 	private Gene(
 		String name,
 		Integer ordinal,

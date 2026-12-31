@@ -156,10 +156,10 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 			for (PositionCodonReads<VirusT> pcr : geneSeqReads.getAllPositionCodonReads()) {
 				Set<Pair<Integer, String>> aggregatedSites = new HashSet<>();
 				long total = pcr.getTotalReads();
-				double log10Total = Math.log10(total);
+				double log10Total = Math.log10((double) total);
 				for (CodonReads<VirusT> cr : pcr.getCodonReads()) {
 					long reads = cr.getReads();
-					double log10Reads = Math.log10(reads);
+					double log10Reads = Math.log10((double) reads);
 					double log10Pcnt = log10Reads - log10Total;
 					if (cr.isReference()) {
 						continue;

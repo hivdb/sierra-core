@@ -162,7 +162,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 			strain
 			.getSequenceReadsAssembler()
 			.assemble(
-				/* allGeneSeqReads = */allGeneSequenceReads,
+				/* allGeneSequenceReads = */allGeneSequenceReads,
 				/* utrLookup = */getUntranslatedRegionLookup(),
 				strictAlign,
 				/* includeAmbiguousNA = */false
@@ -175,7 +175,7 @@ implements WithSequenceReadsHistogram<VirusT>, WithSequenceReadsHistogramByCodon
 			strain
 			.getSequenceReadsAssembler()
 			.assemble(
-				/* allGeneSeqReads = */allGeneSequenceReads,
+				/* allGeneSequenceReads = */allGeneSequenceReads,
 				/* utrLookup = */getUntranslatedRegionLookup(),
 				strictAlign,
 				/* includeAmbiguousNA = */true

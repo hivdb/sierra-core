@@ -151,7 +151,7 @@ public class ASIResultHandler {
 				// level rules available
 				Boolean tmpTriggered = (Boolean) evaluatedResult;
 				if (highestTotalScore > Double.NEGATIVE_INFINITY) {
-					/**
+					/*
 					 * don't save level rules for a drug already with scores
 					 *
 					 * The rationale:

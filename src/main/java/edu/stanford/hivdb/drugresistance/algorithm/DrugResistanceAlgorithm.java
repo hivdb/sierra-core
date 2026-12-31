@@ -22,6 +22,7 @@ package edu.stanford.hivdb.drugresistance.algorithm;
 import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
@@ -82,7 +83,7 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 	private static <VirusT extends Virus<VirusT>> Map<String, org.fstrf.stanfordAsiInterpreter.resistance.definition.Gene> initGeneMap(
 		String name, String xmlText, VirusT virus
 	) {
-		InputStream resource = new ByteArrayInputStream(xmlText.getBytes());
+		InputStream resource = new ByteArrayInputStream(xmlText.getBytes(StandardCharsets.UTF_8));
 		Map<?, ?> geneMap;
 		XmlAsiTransformer transformer = new XmlAsiTransformer(true);
 		try {
@@ -106,7 +107,7 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 	private static Map<?, ?> getAlgorithmInfo(String name, String xmlText) {
 		XmlAsiTransformer transformer = new XmlAsiTransformer(true);
 		try {
-			InputStream resource = new ByteArrayInputStream(xmlText.getBytes());
+			InputStream resource = new ByteArrayInputStream(xmlText.getBytes(StandardCharsets.UTF_8));
 			return transformer.getAlgorithmInfo(resource);
 		} catch (Exception e) {
 			throw new InvalidAlgorithmException(name, e);

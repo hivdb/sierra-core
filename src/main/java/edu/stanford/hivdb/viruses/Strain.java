@@ -57,6 +57,8 @@ public class Strain<VirusT extends Virus<VirusT>> implements Comparable<Strain<V
 		return Collections.unmodifiableMap(strains);
 	}
 
+	// lists the fields; the objects are created by Gson
+	@SuppressWarnings("unused")
 	private Strain(
 		String name, Integer ordinal, String displayText,
 		Integer offsetNA

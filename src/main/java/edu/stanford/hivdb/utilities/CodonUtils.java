@@ -42,7 +42,7 @@ import com.google.common.base.Splitter;
  * The first time it is called, the tripletsTable Map is created.
  */
 public class CodonUtils {
-	private CodonUtils() {};
+	private CodonUtils() {}
 
 	private static final String [] nas = {
 		"A", "C", "G", "T", "R", "Y", "M", "W",
@@ -218,7 +218,7 @@ public class CodonUtils {
 		generateTable();
 	}
 
-	/*
+	/**
 	 * Translates a triplet into its corresponding amino acid or amino acids (if the triplet encodes > 1 amino acid)
 	 * The amino acid "X" is returned if there is no entry for the codon in the tripletsTable
 	 * (occurs when triplet contains one or two '-' consistent with an edited frame-shift deletion).
@@ -284,9 +284,8 @@ public class CodonUtils {
 			int matched = 0;
 			String controlStr = "";
 			for(int i = 0; i < 3; i++) {
-				Character na1 = null, na2 = null;
-				na1 = nas.charAt(i);
-				na2 = cmp.charAt(i);
+				char na1 = nas.charAt(i);
+				char na2 = cmp.charAt(i);
 				if (na1 == na2) {
 					controlStr += ".";
 					matched ++;

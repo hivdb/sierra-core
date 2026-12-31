@@ -231,7 +231,7 @@ public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements S
 				totalIndels ++;
 			}
 			else if (mut.isInsertion()) {
-				totalIndels += Math.round(mut.getInsertedNAs().length() / 3);
+				totalIndels += mut.getInsertedNAs().length() / 3;
 			}
 			else {
 				totalIndels = 0;

@@ -42,6 +42,7 @@ import edu.stanford.hivdb.utilities.ValidationResult;
 
 public class DefaultSequenceReadsValidator<VirusT extends Virus<VirusT>> implements SequenceReadsValidator<VirusT> {
 
+	@Override
 	public List<ValidationResult> validate(SequenceReads<VirusT> seqReads, Collection<String> includeGenes) {
 		List<ValidationResult> results = new ArrayList<>();
 		results.addAll(validateNotEmpty(seqReads, includeGenes));

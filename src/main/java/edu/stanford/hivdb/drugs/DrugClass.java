@@ -79,6 +79,8 @@ public class DrugClass<VirusT extends Virus<VirusT>> implements Comparable<DrugC
 		this.strainObjs = Collections.unmodifiableSet(strainObjs);
 	}
 
+	// lists the fields; the objects are created by Gson
+	@SuppressWarnings("unused")
 	private DrugClass(
 		String name, Integer ordinal, String fullName,
 		String abstractGene, List<String> strains,

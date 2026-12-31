@@ -454,7 +454,6 @@ public class MutationSet<VirusT extends Virus<VirusT>> extends TreeSet<Mutation<
 			}
 			if (prevMut.getPosition() + 1 < mut.getPosition()) {
 				counter += 1;
-				continue;
 			}
 		}
 		return counter;

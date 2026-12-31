@@ -21,6 +21,7 @@ package edu.stanford.hivdb.viruses;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -31,6 +32,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -73,9 +75,9 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	);
 
 	protected static String loadResource(String resPath, ClassLoader classLoader, String absentDefault) {
-		if (resPath != null && resPath.toLowerCase().startsWith("https://")) {
+		if (resPath != null && resPath.toLowerCase(Locale.ROOT).startsWith("https://")) {
 			try {
-				URL url = new URL(resPath);
+				URL url = URI.create(resPath).toURL();
 				HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 				conn.setRequestProperty("Accept-Encoding", "gzip, deflate");
 				InputStream stream;
@@ -535,7 +537,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 		Matcher m = mutationPattern.matcher(mutText);
 		if (m.matches()) {
 			try {
-				gene = getGene(mainStrainText + m.group(2).toUpperCase());
+				gene = getGene(mainStrainText + m.group(2).toUpperCase(Locale.ROOT));
 			} catch (NullPointerException e) {
 				throw new Mutation.InvalidMutationException(
 					"Gene is not specified and also not found in the " +
@@ -561,7 +563,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 			Gene<T> gene;
 			boolean isASI = m.group(1) == null ? false : m.group(1).equals("__ASI__");
 			try {
-				gene = getGene(mainStrainText + m.group(2).toUpperCase());
+				gene = getGene(mainStrainText + m.group(2).toUpperCase(Locale.ROOT));
 			} catch (NullPointerException e) {
 				if (defaultGene == null) {
 					throw new Mutation.InvalidMutationException(
@@ -861,7 +863,7 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	public Boolean purgeCache() {
 		// check if purging cache is allowed
 		try {
-			URL url = new URL(URL_ALLOW_PURGING_CACHE);
+			URL url = URI.create(URL_ALLOW_PURGING_CACHE).toURL();
 			HttpURLConnection conn = (HttpURLConnection) url.openConnection();
 			conn.connect();
 			int code = conn.getResponseCode();

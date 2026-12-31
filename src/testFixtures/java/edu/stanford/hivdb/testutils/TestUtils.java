@@ -65,13 +65,10 @@ public class TestUtils {
 		}
 
 		writeFile(filePath, fileContent.toString());
-
-		return;
 	}
 
 	public static void writeJSONFile(String filePath, Object object) {
 		writeFile(filePath, Json.dumps(object));
-		return;
 	}
 
 	public static boolean isTravisBuild() {

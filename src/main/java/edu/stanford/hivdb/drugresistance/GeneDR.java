@@ -127,6 +127,7 @@ public class GeneDR<VirusT extends Virus<VirusT>> implements WithGene<VirusT>  {
 		drugSuscs = ASIResultHandler.extractDrugSuscs(gene, evalGene, algorithm);
 	}
 
+	@Override
 	public final Gene<VirusT> getGene() { return gene; }
 
 	public DrugResistanceAlgorithm<VirusT> getAlgorithm() {

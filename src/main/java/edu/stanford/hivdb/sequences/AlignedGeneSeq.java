@@ -257,16 +257,11 @@ public class AlignedGeneSeq<VirusT extends Virus<VirusT>> implements WithGene<Vi
 
 	protected int getNumDiscordantNAs() {
 		int numDiscordantNAs = 0;
-			GeneRegions<VirusT> unseqRegions = getUnsequencedRegions();
+		GeneRegions<VirusT> unseqRegions = getUnsequencedRegions();
 		for (Mutation<VirusT> mut : mutations) {
-			if (mut.isUnsequenced(unseqRegions)) {
-				// NNN doesn't count
-				continue;
-			}
-			else if (mut.isDeletion()) {
+			// NNN doesn't count; a deletion or another mutation counts as three
+			if (!mut.isUnsequenced(unseqRegions)) {
 				numDiscordantNAs += 3;
-			} else {
-				numDiscordantNAs += 3; //CodonTranslation.getMinimalNAChanges(mut.getTriplet(), mut.getConsensus());
 			}
 		}
 		return numDiscordantNAs;

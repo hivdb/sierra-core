@@ -48,7 +48,8 @@ public class AlignmentConfig<VirusT extends Virus<VirusT>> {
 								if (left < 1) {
 									throw new IllegalArgumentException(
 										String.format(
-											"Parameter `refRanges` contains start position < 1 (fragment %s)",
+											"Parameter `refRanges` contains start position < 1 " +
+											"(fragment %s)",
 											fragmentName
 										)
 									);
@@ -56,7 +57,8 @@ public class AlignmentConfig<VirusT extends Virus<VirusT>> {
 								if (right - 2 < left) {
 									throw new IllegalArgumentException(
 										String.format(
-											"Parameter `refRanges` contains a range %d-%d is too short to include at least one codon (fragment %s)",
+											"Parameter `refRanges` contains a range %d-%d is too short " +
+											"to include at least one codon (fragment %s)",
 											left, right, fragmentName
 										)
 									);

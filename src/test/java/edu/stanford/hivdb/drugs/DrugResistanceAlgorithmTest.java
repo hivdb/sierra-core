@@ -12,6 +12,7 @@ import static org.junit.Assert.*;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 
 import edu.stanford.hivdb.testutils.TestUtils;
@@ -126,8 +127,7 @@ public class DrugResistanceAlgorithmTest {
 		try {
 			initInstance();
 		} catch (IOException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+			throw new UncheckedIOException(e);
 		}
 	}
 

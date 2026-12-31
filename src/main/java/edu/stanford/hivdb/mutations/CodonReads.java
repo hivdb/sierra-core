@@ -182,7 +182,7 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 	}
 
 	public boolean isReference() {
-		return getAminoAcid() == gene.getRefChar(position);
+		return getAminoAcid().equals(gene.getRefChar(position));
 	}
 
 	public boolean isApobecMutation() {

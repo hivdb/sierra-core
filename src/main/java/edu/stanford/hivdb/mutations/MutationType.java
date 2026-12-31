@@ -23,6 +23,7 @@ package edu.stanford.hivdb.mutations;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
@@ -49,6 +50,8 @@ public class MutationType<VirusT extends Virus<VirusT>> implements Comparable<Mu
 	}
 
 
+	// lists the fields; the objects are created by Gson
+	@SuppressWarnings("unused")
 	private MutationType(String name, Integer ordinal) {
 		this.name = name;
 		this.ordinal = ordinal;
@@ -63,7 +66,7 @@ public class MutationType<VirusT extends Virus<VirusT>> implements Comparable<Mu
 	}
 
 	public boolean isOther() {
-		return name.toLowerCase().equals("other");
+		return name.toLowerCase(Locale.ROOT).equals("other");
 	}
 
 	public String getFullName(DrugClass<VirusT> drugClass) {

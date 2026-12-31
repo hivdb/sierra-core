@@ -56,6 +56,8 @@ public class Drug<VirusT extends Virus<VirusT>> implements Comparable<Drug<Virus
 		return Collections.unmodifiableMap(drugMap);
 	}
 
+	// lists the fields; the objects are created by Gson
+	@SuppressWarnings("unused")
 	private Drug(
 		String name, String fullName,
 		String displayAbbr, List<String>synonyms,

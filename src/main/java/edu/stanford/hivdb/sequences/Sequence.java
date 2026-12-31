@@ -24,6 +24,7 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -123,7 +124,7 @@ public class Sequence {
 	 * @return the sanitized sequence string
 	 */
 	private String sanitizeSequence(String sequenceText) {
-		sequenceText = sequenceText.toUpperCase();
+		sequenceText = sequenceText.toUpperCase(Locale.ROOT);
 		this.removedInvalidChars += sequenceText
 			.replaceAll("[ACGTRYMWSKBDHVN]", "");
 		int seqLen = sequenceText.length();
@@ -229,7 +230,7 @@ public class Sequence {
 		if (o == null) { return false; }
 		if (!(o instanceof Sequence)) { return false;}
 		Sequence s = (Sequence) o;
-		if (s.isReversed != this.isReversed) {
+		if (!s.isReversed.equals(this.isReversed)) {
 			s = s.reverseCompliment();
 		}
 

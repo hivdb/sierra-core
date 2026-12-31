@@ -56,6 +56,8 @@ public class MutationTypePair<VirusT extends Virus<VirusT>> implements WithGene<
 		return Collections.unmodifiableList(mutTypePairs);
 	}
 
+	// lists the fields; the objects are created by Gson
+	@SuppressWarnings("unused")
 	private MutationTypePair(
 		final String strain,
 		final String gene,

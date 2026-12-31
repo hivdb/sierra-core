@@ -92,7 +92,7 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 	 */
 	public String getSequence() {
 		return sequence;
-	};
+	}
 
 	/** get first compared NA position
 	 *

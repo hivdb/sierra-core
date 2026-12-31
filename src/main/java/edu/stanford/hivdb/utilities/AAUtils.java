@@ -21,6 +21,7 @@
 package edu.stanford.hivdb.utilities;
 
 import java.util.Arrays;
+import java.util.Locale;
 
 public class AAUtils {
 
@@ -64,12 +65,12 @@ public class AAUtils {
 				.replaceAll("[.Z]", "*");
 
 		if (aas.length() > 1 && !aas.contains("_")) {
-			char[] aaChars = aas.toUpperCase().toCharArray();
+			char[] aaChars = aas.toUpperCase(Locale.ROOT).toCharArray();
 			Arrays.sort(aaChars);
 			return new String(aaChars);
 		}
 
-		return aas.toUpperCase();
+		return aas.toUpperCase(Locale.ROOT);
 	}
 
 	public static String toHIVDBFormat(String input) {

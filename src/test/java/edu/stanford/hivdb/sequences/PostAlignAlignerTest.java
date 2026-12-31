@@ -24,7 +24,6 @@ import static org.junit.Assert.*;
 import org.junit.Test;
 
 import edu.stanford.hivdb.testutils.TestSequencesFiles;
-import edu.stanford.hivdb.testutils.TestSequencesFiles;
 import edu.stanford.hivdb.testutils.TestVirus;
 import edu.stanford.hivdb.testutils.TwoStrainVirus;
 import edu.stanford.hivdb.mutations.MutationSet;

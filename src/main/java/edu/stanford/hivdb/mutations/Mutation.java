@@ -188,6 +188,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 *
 	 * @return A Gene
 	 */
+	@Override
 	public Gene<VirusT> getGene();
 
 	/**
@@ -195,6 +196,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 *
 	 * @return String
 	 */
+	@Override
 	public String getAbstractGene();
 
 	/**
@@ -456,8 +458,10 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 */
 	public List<MutationType<VirusT>> getTypes();
 
+	@Override
 	public boolean equals(Object o);
 
+	@Override
 	public int hashCode();
 
 	/**
@@ -465,6 +469,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 *
 	 * @return a String to represent this mutation.
 	 */
+	@Override
 	public String toString();
 
 	/**
@@ -482,6 +487,7 @@ public interface Mutation<VirusT extends Virus<VirusT>> extends Comparable<Mutat
 	 *   SELECT * FROM mutations ORDER BY gene, pos, aas;
 	 *
 	 */
+	@Override
 	public int compareTo (Mutation<VirusT> mut);
 
 	/**

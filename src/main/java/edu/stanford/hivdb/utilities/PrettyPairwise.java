@@ -51,7 +51,7 @@ public class PrettyPairwise<VirusT extends Virus<VirusT>> {
 	public PrettyPairwise(
 			final Gene<VirusT> gene, final String alignedNAs, final int firstAA,
 			final MutationSet<VirusT> mutations, Collection<FrameShift<VirusT>> frameShifts) {
-		int numAAs = (int) alignedNAs.length()/3;
+		int numAAs = alignedNAs.length() / 3;
 		Map<Integer, FrameShift<VirusT>> fsInsMap = (
 			frameShifts.stream()
 			.filter(fs -> fs.isInsertion())

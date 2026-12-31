@@ -33,7 +33,7 @@ import edu.stanford.hivdb.viruses.WithGene;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 
 public class FrameShift<VirusT extends Virus<VirusT>> implements Comparable<FrameShift<VirusT>>, WithGene<VirusT> {
-	public static enum Type {INSERTION, DELETION};
+	public static enum Type {INSERTION, DELETION}
 	private Gene<VirusT> gene;
 	private int position;
 	private int size;
@@ -61,6 +61,7 @@ public class FrameShift<VirusT extends Virus<VirusT>> implements Comparable<Fram
 		this.size = Math.abs(size);
 	}
 
+	@Override
 	public int compareTo (FrameShift<VirusT> fs) {
 		return Integer.valueOf(position).compareTo(Integer.valueOf(fs.position));
 	}

@@ -22,18 +22,13 @@ import static org.junit.Assert.*;
 
 import java.util.List;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
 import org.junit.Test;
 
 
-import edu.stanford.hivdb.testutils.TestVirus;
 import edu.stanford.hivdb.testutils.TwoStrainVirus;
 import edu.stanford.hivdb.testutils.TestSequencesFiles;
 
 public class AlignerTest {
-	private static final Logger LOGGER = LogManager.getLogger();
-	private static final TestVirus hiv = TestVirus.getInstance();
 	private static final TwoStrainVirus hiv2 = TwoStrainVirus.getInstance();
 
 	@Test

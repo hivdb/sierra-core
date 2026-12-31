@@ -1,5 +1,7 @@
 package edu.stanford.hivdb.testutils;
 
+import java.util.Locale;
+
 import edu.stanford.hivdb.viruses.Virus;
 import edu.stanford.hivdb.viruses.VirusDataLoader;
 
@@ -42,7 +44,7 @@ public class TestVirusDataLoader<T extends Virus<T>> extends VirusDataLoader<T> 
 	protected String getGenePattern() { return SETTINGS.get().getGeneNames(); }
 
 	@Override
-	protected String getVirusName() { return SETTINGS.get().getFolder().toUpperCase(); }
+	protected String getVirusName() { return SETTINGS.get().getFolder().toUpperCase(Locale.ROOT); }
 
 	@Override
 	protected String getMainStrainText() { return SETTINGS.get().getMainStrainName(); }

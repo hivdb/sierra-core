@@ -25,6 +25,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -136,7 +137,7 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 		File referenceFasta;
 		try {
 			referenceFasta = File.createTempFile("postalign-ref-" + fragmentName, ".fas");
-			BufferedWriter bw = new BufferedWriter(new FileWriter(referenceFasta));
+			BufferedWriter bw = new BufferedWriter(new FileWriter(referenceFasta, StandardCharsets.UTF_8));
 			bw.write(">Ref_" + fragmentName + "\n" + refSeq + "\n");
 			bw.close();
 			referenceFasta.setReadOnly();

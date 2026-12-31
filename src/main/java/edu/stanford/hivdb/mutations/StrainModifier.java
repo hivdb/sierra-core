@@ -48,7 +48,7 @@ public class StrainModifier {
 		D("Deletion");
 		// S, H, =, X, and N are not supported
 
-		private String fullName;
+		private final String fullName;
 
 		CIGARFlag(String fullName) {
 			this.fullName = fullName;

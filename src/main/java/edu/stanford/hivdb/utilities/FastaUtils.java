@@ -30,6 +30,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.URI;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -62,7 +63,7 @@ public class FastaUtils {
 	 * @return InputStream
 	 */
 	private static InputStream cleanup(final InputStream stream) {
-		final BufferedReader reader = new BufferedReader(new InputStreamReader(stream));
+		final BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8));
 		List<String> result = new ArrayList<>();
 		boolean isPrevIdentLine = false;
 
@@ -81,7 +82,7 @@ public class FastaUtils {
 		if (!(resultStr.startsWith(">") || resultStr.isEmpty())) {
 			resultStr = ">UnnamedSequence\n" + resultStr;
 		}
-		return new ByteArrayInputStream(resultStr.getBytes());
+		return new ByteArrayInputStream(resultStr.getBytes(StandardCharsets.UTF_8));
 	}
 
 	/**
@@ -162,7 +163,7 @@ public class FastaUtils {
 	}
 
 	public static List<Sequence> readString(String inputString) {
-		InputStream stream = new ByteArrayInputStream(inputString.getBytes());
+		InputStream stream = new ByteArrayInputStream(inputString.getBytes(StandardCharsets.UTF_8));
 		return readStream(stream);
 	}
 

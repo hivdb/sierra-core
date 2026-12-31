@@ -60,7 +60,7 @@ public class SequenceReadsAssemblyRegion<VirusT extends Virus<VirusT>> extends A
 			for (int pos = 1; pos < firstAA; pos ++) {
 				seq.add("NNN");
 			}
-			long prevPos = firstAA - 1;
+			long prevPos = firstAA - 1L;
 			for (PositionCodonReads<VirusT> pcr : posCodonReads) {
 				long curPos = pcr.getPosition();
 				for (long pos = prevPos + 1; pos < curPos; pos ++) {

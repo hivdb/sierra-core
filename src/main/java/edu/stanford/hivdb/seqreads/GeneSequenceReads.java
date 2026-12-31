@@ -105,7 +105,7 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 			mutations == null
 		) {
 			List<Mutation<VirusT>> myMutations = new ArrayList<>();
-			long prevPos = firstAA - 1;
+			long prevPos = firstAA - 1L;
 			for (PositionCodonReads<VirusT> pcr : posCodonReads) {
 				long curPos = pcr.getPosition();
 				for (Long pos = prevPos + 1; pos < curPos; pos ++) {
@@ -234,7 +234,7 @@ public class GeneSequenceReads<VirusT extends Virus<VirusT>> implements WithSequ
 		if (autoComplete) {
 			seq.append(StringUtils.repeat("...", firstAA - 1));
 		}
-		long prevPos = firstAA - 1;
+		long prevPos = firstAA - 1L;
 		for (PositionCodonReads<VirusT> pcr : posCodonReads) {
 			long curPos = pcr.getPosition();
 			if (curPos - prevPos > 1) {

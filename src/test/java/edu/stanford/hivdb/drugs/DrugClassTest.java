@@ -82,10 +82,10 @@ public class DrugClassTest {
 	@Test
 	public void testGetMutationTypes() {
 		DrugClass<TestVirus> drugClass = hiv.getDrugClass("NNRTI");
-		assertEquals(drugClass.getMutationTypes().size(), 2);
+		assertEquals(2, drugClass.getMutationTypes().size());
 
-		// INFO: mutationTypeObjects is cached
-		assertEquals(drugClass.getMutationTypes().size(), 2);
+		// mutationTypeObjects is cached: the second call returns the same list
+		assertSame(drugClass.getMutationTypes(), drugClass.getMutationTypes());
 	}
 
 	@Test

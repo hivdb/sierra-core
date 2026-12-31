@@ -435,7 +435,7 @@ public class AAMutationTest {
 	public void testGetDisplayAAChars() {
 		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F'});
-		Character aaChars[] = {'A', 'C', 'D', 'E', 'F'};
+		Character[] aaChars = {'A', 'C', 'D', 'E', 'F'};
 		Set<Character> chars = new HashSet<Character>(Arrays.asList(aaChars));
 		assertEquals(mutation.getDisplayAAChars(), chars);
 
@@ -459,7 +459,7 @@ public class AAMutationTest {
 		AAMutation<TestVirus> mutation = new AAMutation<TestVirus>(hiv.getGene("HIV1PR"), 10,
 				new char[] {'A', 'C', 'D', 'E', 'F'});
 
-		Character aaChars[] = {'A', 'C', 'D', 'E', 'F'};
+		Character[] aaChars = {'A', 'C', 'D', 'E', 'F'};
 		Set<Character> chars = new HashSet<Character>(Arrays.asList(aaChars));
 
 		assertEquals(mutation.getAAChars(), chars);

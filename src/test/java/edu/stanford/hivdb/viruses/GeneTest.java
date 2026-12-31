@@ -32,7 +32,6 @@ import com.google.common.base.Strings;
 
 import edu.stanford.hivdb.testutils.TestVirus;
 import edu.stanford.hivdb.testutils.TwoStrainVirus;
-import edu.stanford.hivdb.drugs.DrugClass;
 import edu.stanford.hivdb.mutations.StrainModifier;
 
 public class GeneTest {
@@ -123,7 +122,7 @@ public class GeneTest {
 
 	@Test
 	public void testGetDrugClasses() {
-		assertArrayEquals(hiv.getGene("HIV1PR").getDrugClasses().toArray(), new DrugClass[] {hiv.getDrugClass("PI")});
+		assertArrayEquals(hiv.getGene("HIV1PR").getDrugClasses().toArray(), new Object[] {hiv.getDrugClass("PI")});
 	}
 
 	@Test

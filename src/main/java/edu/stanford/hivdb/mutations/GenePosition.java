@@ -167,6 +167,7 @@ public class GenePosition<VirusT extends Virus<VirusT>> implements Comparable<Ge
 	}
 
 	@Override
+	@SuppressWarnings("EqualsGetClass")
 	public boolean equals(Object obj) {
 		if (obj == null) { return false; }
 		if (obj == this) { return true; }
