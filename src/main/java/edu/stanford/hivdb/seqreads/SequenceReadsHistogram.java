@@ -25,11 +25,11 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 
-import org.apache.commons.lang3.NotImplementedException;
 import org.apache.commons.lang3.tuple.Pair;
 
 import edu.stanford.hivdb.mutations.CodonReads;
 import edu.stanford.hivdb.mutations.PositionCodonReads;
+import edu.stanford.hivdb.viruses.Strain;
 import edu.stanford.hivdb.viruses.Virus;
 
 /**
@@ -244,18 +244,46 @@ public class SequenceReadsHistogram<VirusT extends Virus<VirusT>> {
 	 * @param treatment the treatment of the patients of the prevalence data
 	 * @param subtype the subtype of the prevalence data
 	 * @return the histogram
+	 * @throws IllegalArgumentException if there is no prevalence data for them
 	 */
 	public List<HistogramBin> getUsualSites(String treatment, String subtype) {
+		if ("all".equals(treatment) && "all".equals(subtype)) {
+			// the main prevalence data of the virus, also for viruses without a file
+			// for each treatment and subtype
+			return getUsualSites();
+		}
+		checkPrevalenceData(treatment, subtype);
 		switch (aggregatesBy) {
 			case Position:
-				return getSites(cr -> !cr.isUnusual(treatment, subtype));
 			case AminoAcid:
 				return getSites(cr -> !cr.isUnusual(treatment, subtype));
 			default:  // case Codon:
-				throw new NotImplementedException("Unsupport aggregate by codon");
-				// return getSites(cr -> !cr.isUnusualByCodon());
+				return getSites(cr -> !cr.isUnusualByCodon(treatment, subtype));
 		}
+	}
 
+	private void checkPrevalenceData(String treatment, String subtype) {
+		for (GeneSequenceReads<VirusT> geneSeqReads : allGeneSequenceReads) {
+			Strain<VirusT> strain = geneSeqReads.getGene().getStrain();
+			VirusT virus = strain.getVirusInstance();
+			boolean hasData;
+			if (aggregatesBy == AggregationOption.Codon) {
+				try {
+					virus.getCodonPercents(strain, treatment, subtype);
+					hasData = true;
+				}
+				catch (ExceptionInInitializerError e) {
+					hasData = false;
+				}
+			}
+			else {
+				hasData = !virus.getAminoAcidPercents(strain, treatment, subtype).isEmpty();
+			}
+			if (!hasData) {
+				throw new IllegalArgumentException(String.format(
+					"There is no prevalence data for treatment \"%s\" and subtype \"%s\".", treatment, subtype));
+			}
+		}
 	}
 
 	/** Returns the histogram of the unusual sites. */

@@ -105,6 +105,38 @@ public class SequenceReadsHistogramTest {
 	}
 
 	@Test
+	public void testGetUsualSitesByTreatmentAndSubtype() {
+		List<GeneSequenceReads<TestVirus>> allGeneSequenceReads = List.of(createTestGeneSeqReads());
+		for (SequenceReadsHistogram.AggregationOption option : SequenceReadsHistogram.AggregationOption.values()) {
+			SequenceReadsHistogram<TestVirus> histogram = new SequenceReadsHistogram<>(
+				allGeneSequenceReads, 0.01, 0.5, 2, false, option);
+			// the main prevalence data, also for viruses without a file named "all"
+			assertEquals(counts(histogram.getUsualSites()), counts(histogram.getUsualSites("all", "all")));
+		}
+
+		SequenceReadsHistogram<TestVirus> byAA = new SequenceReadsHistogram<>(
+			allGeneSequenceReads, 0.01, 0.5, 2, false, SequenceReadsHistogram.AggregationOption.AminoAcid);
+		assertEquals(List.of(1, 0), counts(byAA.getUsualSites("naive", "B")));
+
+		// AGT and ACA are usual in the main data; the made-up data of art_subtype-B has only ACC
+		SequenceReadsHistogram<TestVirus> byCodon = new SequenceReadsHistogram<>(
+			allGeneSequenceReads, 0.01, 0.5, 2, false, SequenceReadsHistogram.AggregationOption.Codon);
+		assertEquals(List.of(1, 0), counts(byCodon.getUsualSites()));
+		assertEquals(List.of(0, 0), counts(byCodon.getUsualSites("art", "B")));
+
+		// no data for these: before, every site was counted as unusual
+		IllegalArgumentException e = assertThrows(
+			IllegalArgumentException.class, () -> byCodon.getUsualSites("naive", "B"));
+		assertEquals("There is no prevalence data for treatment \"naive\" and subtype \"B\".", e.getMessage());
+		e = assertThrows(IllegalArgumentException.class, () -> byAA.getUsualSites("naive", "C"));
+		assertEquals("There is no prevalence data for treatment \"naive\" and subtype \"C\".", e.getMessage());
+	}
+
+	private static List<Integer> counts(List<HistogramBin> bins) {
+		return bins.stream().map(bin -> bin.count).toList();
+	}
+
+	@Test
 	public void testGetUnusualSites() {
 		GeneSequenceReads<TestVirus> seqReads = createTestGeneSeqReads();
 		List<GeneSequenceReads<TestVirus>> allGeneSequenceReads = new ArrayList<>();

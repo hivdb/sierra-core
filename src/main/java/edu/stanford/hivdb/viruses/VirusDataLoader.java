@@ -778,6 +778,10 @@ public abstract class VirusDataLoader<T extends Virus<T>> {
 	 */
 
 	public AminoAcidPercents<T> getAminoAcidPercents(Strain<T> strain, String treatment, String subtype) {
+		if (aaPcntsResPath == null) {
+			// a virus without prevalence data
+			return AminoAcidPercents.newEmptyInstance();
+		}
 		String resourceName = String.format(aaPcntsResPath, treatment, subtype);
 		String resourceKey = String.format("%s::%s", resourceName, strain.getName());
 		if (!aminoAcidPcnts.containsKey(resourceKey)) {

@@ -149,34 +149,27 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 	/** Returns how often the codon is found at this position in the main strain. */
 	public Double getCodonPercent() {
 		if (this.codonPcnt == null) {
-			Double codonPcntNumber;
-			CodonPercent<VirusT> codonPcnt;
-			String cleanedCodon = codon;
-			if (codon.length() > 5) {
-				cleanedCodon = "ins";
-			}
-			else if (codon.length() < 3) {
-				cleanedCodon = "del";
-			}
-			try {
-				codonPcnt = (
-					gene.getVirusInstance()
-					.getMainCodonPercents(gene.getStrain())
-					.get(gene, position, cleanedCodon)
-				);
-				if (codonPcnt == null) {
-					codonPcntNumber = .0;
-				}
-				else {
-					codonPcntNumber = codonPcnt.getPercent();
-				}
-			}
-			catch (IllegalArgumentException e) {
-				codonPcntNumber = .0;
-			}
-			this.codonPcnt = codonPcntNumber;
+			this.codonPcnt = getCodonPercent(
+				gene.getVirusInstance().getMainCodonPercents(gene.getStrain()));
 		}
 		return this.codonPcnt;
+	}
+
+	private Double getCodonPercent(CodonPercents<VirusT> codonPcnts) {
+		String cleanedCodon = codon;
+		if (codon.length() > 5) {
+			cleanedCodon = "ins";
+		}
+		else if (codon.length() < 3) {
+			cleanedCodon = "del";
+		}
+		try {
+			CodonPercent<VirusT> codonPcnt = codonPcnts.get(gene, position, cleanedCodon);
+			return codonPcnt == null ? .0 : codonPcnt.getPercent();
+		}
+		catch (IllegalArgumentException e) {
+			return .0;
+		}
 	}
 
 	/** Returns how often the amino acid is found at this position in the main strain. */
@@ -223,6 +216,18 @@ public class CodonReads<VirusT extends Virus<VirusT>> implements WithGene<VirusT
 
 	public boolean isUnusualByCodon() {
 		return getCodonPercent() < 0.0001;
+	}
+
+	/**
+	 * Checks if the codon is unusual in the prevalence data of a group of patients.
+	 *
+	 * @param treatment the treatment of the patients, such as "naive"
+	 * @param subtype the subtype of the patients, such as "B"
+	 * @return true if the codon is unusual
+	 */
+	public boolean isUnusualByCodon(String treatment, String subtype) {
+		return getCodonPercent(
+			gene.getVirusInstance().getCodonPercents(gene.getStrain(), treatment, subtype)) < 0.0001;
 	}
 
 	public boolean isDRM() {
