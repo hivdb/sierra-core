@@ -581,6 +581,15 @@ public class AAMutation<VirusT extends Virus<VirusT>> implements Mutation<VirusT
 	}
 
 	@Override
+	public boolean isUnusual(String treatment, String subtype) {
+		AminoAcidPercents<VirusT> aaPcnts = (
+			gene.getVirusInstance()
+			.getAminoAcidPercents(gene.getStrain(), treatment, subtype)
+		);
+		return isUnusual(aaPcnts);
+	}
+
+	@Override
 	public boolean isSDRM() {
 		if (isUnsequenced()) {
 			return false;
