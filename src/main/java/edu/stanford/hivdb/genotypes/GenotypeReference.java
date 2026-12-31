@@ -40,6 +40,7 @@ public class GenotypeReference<VirusT extends Virus<VirusT>> {
 	private Integer lastNA;
 	private String sequence;
 	private transient VirusT virusInstance;
+	private transient volatile Boolean hasWildcards;
 
 	/**
 	 * Reads the genotype references of a virus from their JSON file.
@@ -71,11 +72,26 @@ public class GenotypeReference<VirusT extends Virus<VirusT>> {
 	public BoundGenotype<VirusT> getBoundGenotype(
 			String sequence, int firstNA, int lastNA,
 			List<Integer> discordanceList) {
-		int numUncovered = countUncovered(sequence, firstNA);
+		return getBoundGenotype(
+			sequence, firstNA, lastNA, discordanceList, BoundGenotype.countBases(sequence));
+	}
+
+	/** The same for a caller which has counted the bases of the sequence. */
+	BoundGenotype<VirusT> getBoundGenotype(
+			String sequence, int firstNA, int lastNA,
+			List<Integer> discordanceList, int numBases) {
+		int numUncovered = hasWildcards() ? countUncovered(sequence, firstNA) : 0;
 		firstNA = Math.max(firstNA, getFirstNA());
 		lastNA = Math.min(lastNA, getLastNA());
 		return new BoundGenotype<VirusT>(
-			this, sequence, firstNA, lastNA, discordanceList, numUncovered, virusInstance);
+			this, sequence, firstNA, lastNA, discordanceList, numUncovered, numBases, virusInstance);
+	}
+
+	private boolean hasWildcards() {
+		if (hasWildcards == null) {
+			hasWildcards = sequence.indexOf(StrainModifier.WILDCARD) > -1;
+		}
+		return hasWildcards;
 	}
 
 	/** Counts the bases of a sequence for which this reference has no data */
