@@ -64,18 +64,20 @@ public class MutationTest {
 			.mergesWith(new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 68, 'C'));
 	}
 
+	@Test
 	@SuppressWarnings("deprecation")
 	public void testMergesWithIndel() {
 		assertEquals(
-			new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 69, new char[] {'A', '-'}),
+			new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 67, new char[] {'A', '-'}),
 			new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 67, 'A')
 				.mergesWith(new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 67, '-')));
 	}
 
+	@Test
 	@SuppressWarnings("deprecation")
 	public void testIndelMergesWith() {
 		assertEquals(
-			new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 69, new char[] {'A', '-'}),
+			new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 67, new char[] {'A', '-'}),
 			new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 67, '-')
 				.mergesWith(new AAMutation<TestVirus>(hiv.getGene("HIV1RT"), 67, 'A')));
 	}

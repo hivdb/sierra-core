@@ -85,7 +85,7 @@ public class PostAlignAligner<VirusT extends Virus<VirusT>> implements Aligner<V
 	protected PostAlignAligner(VirusT virusIns) {
 		this.virusInstance = virusIns;
 		String executable = System.getenv("POSTALIGN_PROGRAM");
-		if (executable == null || executable == "") {
+		if (executable == null || executable.isEmpty()) {
 			// use "postalign" as default program path
 			executable = "postalign";
 		}

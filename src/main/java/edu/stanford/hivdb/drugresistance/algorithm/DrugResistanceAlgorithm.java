@@ -209,4 +209,10 @@ public class DrugResistanceAlgorithm<VirusT extends Virus<VirusT>> implements Co
 		return false;
 	}
 
+	@Override
+	public int hashCode() {
+		// equal only to itself, see equals()
+		return System.identityHashCode(this);
+	}
+
 }

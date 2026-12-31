@@ -272,6 +272,12 @@ public abstract class DefaultVirus<VirusT extends DefaultVirus<VirusT>> implemen
 	}
 
 	@Override
+	public int hashCode() {
+		// equal only to itself, see equals()
+		return System.identityHashCode(this);
+	}
+
+	@Override
 	public AlignmentConfig<VirusT> getAlignmentConfig() {
 		return dataLoader.getAlignmentConfig();
 	}

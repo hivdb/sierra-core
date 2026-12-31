@@ -10,12 +10,14 @@ public class CodonReadsTest {
 
 	private static final TestVirus hiv = TestVirus.getInstance();
 
+	@Test
 	public void testNormalizeCodon() {
 		assertEquals(CodonReads.normalizeCodon("ADK O"), "ADKO");
 		assertEquals(CodonReads.normalizeCodon("ADK,O"), "ADKO");
 		assertEquals(CodonReads.normalizeCodon("ADK;O"), "ADKO");
 		assertEquals(CodonReads.normalizeCodon("ADK:O"), "ADKO");
-		assertEquals(CodonReads.normalizeCodon("ADK-O"), "ADKO");
+		// a dash is a deleted base, not a separator
+		assertEquals("ADK-O", CodonReads.normalizeCodon("ADK-O"));
 	}
 
 	@Test
