@@ -3,6 +3,9 @@ plugins {
     id "org.gradle.java-test-fixtures"
     id "org.gradle.jacoco"
     id "org.gradle.eclipse"
+    id "org.gradle.checkstyle"
+    id "com.diffplug.spotless" version "8.12.0"
+    id "net.ltgt.errorprone" version "5.2.0"
 }
 
 group = 'edu.stanford.hivdb'
@@ -34,6 +37,7 @@ dependencies {
     implementation 'com.graphql-java:graphql-java:26.2'
     implementation project(':asi_interpreter')
     testImplementation 'junit:junit:4.13.2'
+    errorprone 'com.google.errorprone:error_prone_core:2.54.0'
 }
 
 test {
@@ -61,4 +65,61 @@ jacocoTestCoverageVerification {
     }
 }
 
-check.dependsOn jacocoTestReport, jacocoTestCoverageVerification
+check.dependsOn jacocoTestReport, jacocoTestCoverageVerification, javadoc
+
+// Lint. `gradle check` fails on a finding; `gradle spotlessApply` fixes the
+// whitespace and the imports.
+spotless {
+    java {
+        target 'src/*/java/**/*.java'
+        removeUnusedImports()
+        leadingSpacesToTabs(4)
+        trimTrailingWhitespace()
+        endWithNewline()
+    }
+}
+
+checkstyle {
+    toolVersion = '14.6.0'
+    maxWarnings = 0
+}
+
+// The Javadoc comments must be valid; a missing comment is found by Checkstyle
+javadoc {
+    options.addStringOption('Xdoclint:all,-missing', '-quiet')
+    options.addBooleanOption('Werror', true)
+}
+
+// Error Prone checks for bugs when the code is compiled. It only runs when
+// this repository is built alone (as in its CI), not when a service
+// includes it as a submodule.
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.errorprone.enabled = project == rootProject
+    if (project == rootProject) {
+        options.compilerArgs += ['-Xlint:all', '-Xlint:-serial', '-Xlint:-processing', '-Xlint:-this-escape', '-Xlint:-varargs', '-Xmaxwarns', '10000', '-Werror']
+    }
+    options.errorprone {
+        disableWarningsInGeneratedCode = true
+        // matters of style which are left as they are
+        disable 'UnnecessaryParentheses', 'StatementSwitchToExpressionSwitch',
+            'PatternMatchingInstanceof', 'LoopOverCharArray', 'JdkObsolete',
+            'MixedMutabilityReturnType', 'InlineMeSuggester', 'MissingSummary',
+            'TypeParameterUnusedInFormals', 'AnnotateFormatMethod'
+        // genes, viruses, strains and other objects of the data are singletons
+        // which are meant to be compared by reference
+        disable 'ReferenceEquality'
+    }
+}
+
+// The tests also check deprecated methods, that objects equal themselves
+// and not objects of other types, and that values are not null
+[compileTestJava, compileTestFixturesJava].each { task ->
+    task.configure {
+        options.compilerArgs += ['-Xlint:-deprecation']
+        options.errorprone.disable 'BadInstanceof', 'SelfComparison', 'SelfAssertion',
+            'AssertThrowsMinimizer', 'ModifiedButNotUsed', 'JUnitIncompatibleType',
+            'ImpossibleNullComparison', 'UndefinedEquals'
+    }
+}
+

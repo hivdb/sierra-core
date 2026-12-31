@@ -57,8 +57,19 @@ one, or `ASI_INTERPRETER_DIR` set to its path:
 gradle check
 ```
 
-This fails when the tests cover less than 90% of the lines. The report is in
-`build/reports/jacoco/test/html`.
+This fails when the tests cover less than 90% of the lines (the report is in
+`build/reports/jacoco/test/html`), or when a linter finds something:
+
+- [Spotless](https://github.com/diffplug/spotless) checks the whitespace (the
+  code is indented with tabs) and the imports. `gradle spotlessApply` fixes
+  them.
+- [Checkstyle](https://checkstyle.org) checks for some mistakes and for
+  missing Javadoc on public classes and methods; its rules are in
+  [config/checkstyle/checkstyle.xml](config/checkstyle/checkstyle.xml).
+- [Error Prone](https://errorprone.info) and `javac -Xlint:all` check for bugs
+  when the code is compiled. Warnings fail the build. Error Prone only runs
+  when this repository is built alone, not as a submodule of a service.
+- `javadoc` checks that the Javadoc comments are valid.
 
 - The tests don't depend on hivfacts. They use two
   [test viruses](src/testFixtures/resources/testvirus/README.md) with fixed data.
