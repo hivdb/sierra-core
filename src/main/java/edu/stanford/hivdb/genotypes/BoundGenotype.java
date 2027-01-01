@@ -24,7 +24,6 @@ import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.google.common.base.CharMatcher;
 
 import edu.stanford.hivdb.genotypes.Genotype.RegionalGenotype;
 import edu.stanford.hivdb.mutations.StrainModifier;
@@ -44,32 +43,43 @@ public class BoundGenotype<VirusT extends Virus<VirusT>> {
 	private double distance;
 	private final transient VirusT virusInstance;
 
+	/** Counts the bases of a sequence, without the positions which have no data. */
+	static int countBases(String sequence) {
+		int count = 0;
+		for (int i = 0; i < sequence.length(); i ++) {
+			char na = sequence.charAt(i);
+			if (na != StrainModifier.WILDCARD && na != 'N') {
+				count ++;
+			}
+		}
+		return count;
+	}
+
 	protected BoundGenotype(
 		GenotypeReference<VirusT> reference,
 		String sequence, int firstNA, int lastNA,
 		List<Integer> discordanceList, VirusT virusIns
 	) {
-		this(reference, sequence, firstNA, lastNA, discordanceList, 0, virusIns);
+		this(reference, sequence, firstNA, lastNA, discordanceList, 0, countBases(sequence), virusIns);
 	}
 
 	/**
 	 * @param numUncovered number of bases which were not compared, because the
 	 * reference has no data for them; see {@link Virus#getGenotypeMinOverlap}
+	 * @param numBases number of bases of the sequence, see {@link #countBases}
 	 */
 	protected BoundGenotype(
 		GenotypeReference<VirusT> reference,
 		String sequence, int firstNA, int lastNA,
-		List<Integer> discordanceList, int numUncovered, VirusT virusIns
+		List<Integer> discordanceList, int numUncovered, int numBases, VirusT virusIns
 	) {
 		this.reference = reference;
 		this.sequence = sequence;
 		this.firstNA = firstNA;
 		this.lastNA = lastNA;
 		this.discordanceList = discordanceList;
-		int numWildcards = CharMatcher.is(StrainModifier.WILDCARD).countIn(sequence);
-		int numNs = CharMatcher.is('N').countIn(sequence);
 		int seqLen = Math.min(
-			sequence.length() - numWildcards - numNs,
+			numBases,
 			Math.max(lastNA - firstNA + 1, 0)
 		) - numUncovered;
 		distance = (double) discordanceList.size() / seqLen;

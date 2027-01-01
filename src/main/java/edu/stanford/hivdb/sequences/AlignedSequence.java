@@ -147,6 +147,12 @@ public class AlignedSequence<VirusT extends Virus<VirusT>> implements WithSequen
 			new ArrayList<>(alignedGeneSequenceMap.values()));
 	}
 
+	/**
+	 * Returns the input sequence to which the positions of the aligned genes
+	 * refer: turned around if it was a reverse complement, or repaired if parts
+	 * of it were joined incorrectly (see {@link Sequence#getRepairedParts()}).
+	 * Its text and hashes then differ from the submitted sequence.
+	 */
 	public Sequence getInputSequence() {
 		return inputSequence;
 	}

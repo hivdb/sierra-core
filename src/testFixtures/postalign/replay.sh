@@ -8,6 +8,8 @@
 #
 #   src/testFixtures/resources/postalign/<name of the reference>/<start of the hash>.json
 #
+# Output with the option --fix-misassembly is in the subfolder fix-misassembly.
+#
 # To record the output of new test sequences, set RECORD_POSTALIGN to the path
 # of the real program and run the tests. This also needs minimap2 and python3.
 # Existing records are kept; delete them to record them again.
@@ -17,12 +19,14 @@ set -eu
 records=$(dirname "$0")/../resources/postalign
 ref=
 prev=
+subfolder=
 for arg in "$@"; do
+    [ "$arg" = "--fix-misassembly" ] && subfolder=/fix-misassembly
     [ "$prev" = "-r" ] && ref=$arg
     prev=$arg
 done
 IFS= read -r name < "$ref"
-folder=$records/${name#>Ref_}
+folder=$records/${name#>Ref_}$subfolder
 
 input=$(mktemp)
 trap 'rm -f "$input"' EXIT

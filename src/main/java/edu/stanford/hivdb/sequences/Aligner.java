@@ -3,11 +3,11 @@ package edu.stanford.hivdb.sequences;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 import edu.stanford.hivdb.mutations.FrameShift;
@@ -20,7 +20,7 @@ import edu.stanford.hivdb.viruses.Virus;
 /** Aligns sequences to the reference of a virus. */
 public interface Aligner<VirusT extends Virus<VirusT>> {
 
-	public static final Map<String, Aligner<?>> singletons = new HashMap<>();
+	public static final Map<String, Aligner<?>> singletons = new ConcurrentHashMap<>();
 
 	/** A sequence which could not be aligned. */
 	public static class MisAlignedException extends IllegalArgumentException {
@@ -50,17 +50,15 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 	@SuppressWarnings("unchecked")
 	public static <AlignerT extends Aligner<VirusT>, VirusT extends Virus<VirusT>> AlignerT getInstance(VirusT virusIns) {
 		String className = virusIns.getClass().getName();
-		if (!singletons.containsKey(className)) {
+		return (AlignerT) singletons.computeIfAbsent(className, name -> {
 			AlignmentConfig<VirusT> alignConfig = virusIns.getAlignmentConfig();
 			switch(alignConfig.getMethod()) {
 			case PostAlign:
-				singletons.put(className, new PostAlignAligner<>(virusIns));
-				break;
+				return new PostAlignAligner<>(virusIns);
 			default:
 				throw new NullPointerException("alignmentConfig.method can not be null");
 			}
-		}
-		return (AlignerT) singletons.get(className);
+		});
 	}
 
 	/**
@@ -82,6 +80,14 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 			return null;
 		}
 		return result.get(0);
+	}
+
+	/**
+	 * Returns whether the aligner itself turns around sequences, and parts of
+	 * them, which are reverse complements.
+	 */
+	public default boolean isRepairingSequences() {
+		return false;
 	}
 
 	/**
@@ -115,12 +121,15 @@ public interface Aligner<VirusT extends Virus<VirusT>> {
 		Map<Sequence, AlignedSequence<VirusT>> results = commandParallelAlign(preparedSeqs, reversingSequence, errors);
 
 		if (!reversingSequence && !errors.isEmpty()) {
-			// a second run for reverse complement
+			// a second run for reverse complement; an aligner which repairs
+			// sequences needs it only if nothing was aligned
 
+			final Map<Sequence, AlignedSequence<VirusT>> forward = results;
 			int numStrains = getVirusInstance().getStrains().size();
 			List<Sequence> errorSeqs = errors
 				.entrySet().stream()
 				.filter(e -> e.getValue().size() == numStrains)
+				.filter(e -> !isRepairingSequences() || forward.get(e.getKey()).isEmpty())
 				.map(e -> e.getKey())
 				.collect(Collectors.toList());
 			if (!errorSeqs.isEmpty()) {

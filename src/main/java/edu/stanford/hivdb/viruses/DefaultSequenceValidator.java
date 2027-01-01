@@ -21,6 +21,7 @@ package edu.stanford.hivdb.viruses;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -38,6 +39,8 @@ import edu.stanford.hivdb.sequences.AlignedGeneSeq;
 import edu.stanford.hivdb.sequences.AlignedSequence;
 import edu.stanford.hivdb.sequences.SequenceValidator;
 import edu.stanford.hivdb.sequences.GeneRegions;
+import edu.stanford.hivdb.sequences.Sequence;
+import edu.stanford.hivdb.sequences.SequencePart;
 import edu.stanford.hivdb.utilities.Json;
 import edu.stanford.hivdb.utilities.MyStringUtils;
 import edu.stanford.hivdb.utilities.ValidationLevel;
@@ -59,6 +62,7 @@ public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements S
 			return results;
 		}
 		results.addAll(validateReverseComplement(alignedSequence));
+		results.addAll(validateMisassembly(alignedSequence));
 		results.addAll(validateNoMissingPositions(alignedSequence, includeGenes));
 		results.addAll(validateLongGap(alignedSequence, includeGenes));
 		results.addAll(validateNAs(alignedSequence));
@@ -92,6 +96,45 @@ public class DefaultSequenceValidator<VirusT extends Virus<VirusT>> implements S
 			return Lists.newArrayList(DefaultValidationMessage.FASTAReverseComplement.format());
 		}
 		return Collections.emptyList();
+	}
+
+	/**
+	 * Reports a sequence which was repaired, because some of its parts were
+	 * reverse complements or in the wrong order.
+	 *
+	 * @param alignedSequence the aligned sequence
+	 * @return the warning, or nothing
+	 */
+	public static List<ValidationResult> validateMisassembly(AlignedSequence<?> alignedSequence) {
+		Sequence sequence = alignedSequence.getInputSequence();
+		// the positions which the submitter knows include the N's in front
+		int offset = sequence.getRemovedLeadingNs();
+		List<SequencePart> parts = sequence.getRepairedParts().stream()
+			.map(part -> new SequencePart(part.start() + offset, part.end() + offset, part.reverse()))
+			.toList();
+		if (parts.isEmpty()) {
+			return Collections.emptyList();
+		}
+		List<SequencePart> submitted = parts.stream()
+			.sorted(Comparator.comparingInt(SequencePart::start))
+			.toList();
+		List<String> problems = new ArrayList<>();
+		List<String> reversed = submitted.stream()
+			.filter(part -> part.reverse())
+			.map(part -> part.toString())
+			.toList();
+		if (reversed.size() == 1) {
+			problems.add(String.format("bases %s are a reverse complement", reversed.get(0)));
+		}
+		else if (reversed.size() > 1) {
+			problems.add(String.format("bases %s are reverse complements", MyStringUtils.andListFormat(reversed)));
+		}
+		if (!parts.equals(submitted)) {
+			problems.add(String.format("the correct order is %s", StringUtils.join(parts, ", ")));
+		}
+		return Lists.newArrayList(
+			DefaultValidationMessage.MisassembledSequence.format(StringUtils.join(problems, "; "))
+		);
 	}
 
 	protected static <VirusT extends Virus<VirusT>> List<ValidationResult> validateNoMissingPositions(

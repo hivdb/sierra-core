@@ -2,6 +2,12 @@ package edu.stanford.hivdb.genotypes;
 
 import static org.junit.Assert.*;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+
 import org.junit.Test;
 
 import edu.stanford.hivdb.testutils.TestSequencesFiles;
@@ -10,6 +16,7 @@ import edu.stanford.hivdb.testutils.TwoStrainVirus;
 import edu.stanford.hivdb.sequences.AlignedSequence;
 import edu.stanford.hivdb.sequences.Aligner;
 import edu.stanford.hivdb.sequences.Sequence;
+import edu.stanford.hivdb.utilities.CodonUtils;
 
 public class GenotyperTest {
 
@@ -125,6 +132,40 @@ public class GenotyperTest {
 		assertEquals(0, getDistanceToPartialReference(100), 1e-10);
 		// too few bases left to compare
 		assertEquals(1, getDistanceToPartialReference(99), 1e-10);
+	}
+
+	/** The search tree must find the same as comparing each base with each reference */
+	@Test
+	public void testDiscordanceOfEachReference() {
+		Random random = new Random(11);
+		String bases = "ACGTACGTACGTRYMWSKBDHVN.-";
+		List<GenotypeReference<TestVirus>> refs = hiv.getGenotypeReferences();
+		// no surveillance drug resistance mutation is within these positions of IN
+		int offset = refs.get(0).getSequence().length() - 60;
+		StringBuilder seq = new StringBuilder();
+		for (int i = 0; i < 60; i ++) {
+			seq.append(bases.charAt(random.nextInt(bases.length())));
+		}
+		int seqFirstNA = refs.get(0).getFirstNA() + offset;
+		Map<Integer, List<Integer>> found = hiv.getGenotyper()
+			.compareWithSearchTree(seq.toString(), seqFirstNA, seqFirstNA + 59);
+		for (int refIdx = 0; refIdx < refs.size(); refIdx ++) {
+			GenotypeReference<TestVirus> ref = refs.get(refIdx);
+			List<Integer> expected = new ArrayList<>();
+			for (int i = 0; i < 60; i ++) {
+				int refOffset = seqFirstNA + i - ref.getFirstNA();
+				char na = seq.charAt(i);
+				if ("N.-".indexOf(na) > -1 || refOffset < 0 || refOffset >= ref.getSequence().length()) {
+					continue;
+				}
+				char refNA = ref.getSequence().toUpperCase(Locale.ROOT).charAt(refOffset);
+				String shared = CodonUtils.expandAmbiguityNA(refNA);
+				if (refNA != '.' && CodonUtils.expandAmbiguityNA(na).chars().allMatch(c -> shared.indexOf(c) < 0)) {
+					expected.add(seqFirstNA + i);
+				}
+			}
+			assertEquals(expected, found.getOrDefault(refIdx, List.of()));
+		}
 	}
 
 }

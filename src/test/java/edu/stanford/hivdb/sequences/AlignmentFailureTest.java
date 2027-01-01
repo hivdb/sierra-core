@@ -26,8 +26,8 @@ public class AlignmentFailureTest {
 	private static AlignedSequence<TestVirus> align(Consumer<Map<String, Object>> change) {
 		return new PostAlignAligner<>(virus) {
 			@Override
-			protected Map<String, List<Map<String, ?>>> execute(Collection<Sequence> sequences) {
-				Map<String, List<Map<String, ?>>> output = new TreeMap<>(super.execute(sequences));
+			protected Map<String, List<Map<String, ?>>> execute(Collection<Sequence> sequences, boolean reversingSequence) {
+				Map<String, List<Map<String, ?>>> output = new TreeMap<>(super.execute(sequences, reversingSequence));
 				output.values().forEach(results -> results.forEach(result -> {
 					@SuppressWarnings("unchecked")
 					Map<String, Object> changeable = (Map<String, Object>) result;

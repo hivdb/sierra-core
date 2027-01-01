@@ -20,6 +20,7 @@
 package edu.stanford.hivdb.genotypes;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -45,6 +46,14 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 
 	private static final Pattern LEFT_SKIP_N = Pattern.compile("^(N*)");
 	private static final Pattern RIGHT_SKIP_N = Pattern.compile("(N*)$");
+	private static final int[][] NA_INDICE = new int[128][];
+
+	static {
+		// other characters, such as gaps, have no bases
+		for (char na = 0; na < NA_INDICE.length; na ++) {
+			NA_INDICE[na] = getNAIndice(na);
+		}
+	}
 
 	private final Integer treeFirstNA;
 	private final Integer treeLastNA;
@@ -141,21 +150,6 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		return -1;
 	}
 
-	private static void appendDiscordance(
-		Map<Integer, List<Integer>> discordanceListPerRef,
-		Map<Integer, List<Integer>> curCodonDiscordancePerRef
-	) {
-		for (Map.Entry<Integer, List<Integer>> entry :
-				curCodonDiscordancePerRef.entrySet()) {
-			int refIdx = entry.getKey();
-			if (!discordanceListPerRef.containsKey(refIdx)) {
-				discordanceListPerRef.put(refIdx, new ArrayList<>());
-			}
-			List<Integer> discordanceList = discordanceListPerRef.get(refIdx);
-			discordanceList.addAll(entry.getValue());
-		}
-	}
-
 	/**
 	 * Prepares the genotype references of a virus for comparison.
 	 *
@@ -242,56 +236,73 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		int seqOffset = maxFirstNA - seqFirstNA;
 		int compareLength = minLastNA - maxFirstNA + 1;
 		Map<Integer, Set<String>> ignoredCodons = getSDRMCodonMap();
-		Map<Integer, List<Integer>> discordanceListPerRef = new HashMap<>();
-		Map<Integer, List<Integer>> curCodonDiscordancePerRef = new HashMap<>();
-		StringBuffer codonBuffer = new StringBuffer();
+		int numRefs = virusInstance.getGenotypeReferences().size();
+		// the discordant positions of each reference; "sizes" includes those of
+		// the current SDRM codon, "kept" does not
+		int[][] lists = new int[numRefs][64];
+		int[] sizes = new int[numRefs];
+		int[] kept = new int[numRefs];
+		// how many bases of an ambiguous code don't match each reference
+		int[] counts = new int[numRefs];
+		boolean inCodon = false;
+		StringBuilder codonBuffer = new StringBuilder();
 		for (int i = 0; i < compareLength; i ++) {
 			int[][] treeNAs = referenceMismatchTree[treeOffset + i];
 			char seqNA = sequence.charAt(seqOffset + i);
+			int naPos = maxFirstNA + i;
 			if (seqNA != '.' && seqNA != 'N') {
-				int[] naIndice = getNAIndice(seqNA);
-				Map<Integer, Integer> mismatchRefs = new HashMap<>();
+				int[] naIndice = NA_INDICE[seqNA];
+				boolean ambiguous = naIndice.length > 1;
 				for (int naIdx : naIndice) {
-					for (int mismatchRef : treeNAs[naIdx]) {
-						if (mismatchRef < 0) {
+					for (int ref : treeNAs[naIdx]) {
+						if (ref < 0) {
 							// the end
 							break;
 						}
-						int mismatchCount = mismatchRefs.getOrDefault(mismatchRef, 0) + 1;
-						mismatchRefs.put(mismatchRef, mismatchCount);
+						if (ambiguous && ++ counts[ref] < naIndice.length) {
+							// only get counted as discordance when no unambiguous NA was matched
+							continue;
+						}
+						int size = sizes[ref] ++;
+						if (size == lists[ref].length) {
+							lists[ref] = Arrays.copyOf(lists[ref], size * 2);
+						}
+						lists[ref][size] = naPos;
 					}
 				}
-				for (Map.Entry<Integer, Integer> e : mismatchRefs.entrySet()) {
-					if (e.getValue() < naIndice.length) {
-						// only get counted as discordance when no unambiguous NA was matched
-						continue;
-					}
-					int mismatchRef = e.getKey();
-					if (!curCodonDiscordancePerRef.containsKey(mismatchRef)) {
-						curCodonDiscordancePerRef.put(mismatchRef, new ArrayList<>());
-					}
-					curCodonDiscordancePerRef.get(mismatchRef).add(maxFirstNA + i);
+				if (ambiguous) {
+					Arrays.fill(counts, 0);
 				}
 			}
-
-			int bp = hasIgnoredCodons(maxFirstNA + i, ignoredCodons);
+			int bp = hasIgnoredCodons(naPos, ignoredCodons);
 			if (bp > -1) {
 				codonBuffer.append(seqNA);
+				inCodon = true;
 				if (bp == 2) {
-					Set<String> codons = ignoredCodons.get(maxFirstNA + i - 2);
-					if (!codons.contains(codonBuffer.toString())) {
-						appendDiscordance(discordanceListPerRef, curCodonDiscordancePerRef);
+					if (ignoredCodons.get(naPos - 2).contains(codonBuffer.toString())) {
+						System.arraycopy(kept, 0, sizes, 0, numRefs);
+					}
+					else {
+						System.arraycopy(sizes, 0, kept, 0, numRefs);
 					}
 					codonBuffer.setLength(0);
-					curCodonDiscordancePerRef.clear();
+					inCodon = false;
 				}
 			}
 			else {
-				appendDiscordance(discordanceListPerRef, curCodonDiscordancePerRef);
-				curCodonDiscordancePerRef.clear();
+				inCodon = false;
+				System.arraycopy(sizes, 0, kept, 0, numRefs);
 			}
 		}
-		return discordanceListPerRef;
+		// a codon which the sequence does not complete is not counted
+		int[] end = inCodon ? kept : sizes;
+		Map<Integer, List<Integer>> result = new HashMap<>();
+		for (int ref = 0; ref < numRefs; ref ++) {
+			if (end[ref] > 0) {
+				result.put(ref, Ints.asList(Arrays.copyOf(lists[ref], end[ref])));
+			}
+		}
+		return result;
 	}
 
 	/**
@@ -324,13 +335,15 @@ public class Genotyper<VirusT extends Virus<VirusT>> {
 		List<GenotypeReference<VirusT>> references = virusInstance.getGenotypeReferences();
 		Map<Integer, List<Integer>> discordanceListPerRef = compareWithSearchTree(
 			sequence, firstNA, lastNA);
+		int numBases = BoundGenotype.countBases(sequence);
 		int numRefs = references.size();
 		List<BoundGenotype<VirusT>> results = new ArrayList<>();
 		for (int refIdx = 0; refIdx < numRefs; refIdx ++) {
 			GenotypeReference<VirusT> ref = references.get(refIdx);
 			results.add(ref.getBoundGenotype(
 				sequence, firstNA, lastNA,
-				discordanceListPerRef.getOrDefault(refIdx, new ArrayList<>())
+				discordanceListPerRef.getOrDefault(refIdx, new ArrayList<>()),
+				numBases
 			));
 		}
 		return new GenotypeResult<>(results);

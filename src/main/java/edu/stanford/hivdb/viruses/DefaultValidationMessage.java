@@ -83,6 +83,11 @@ public enum DefaultValidationMessage implements ValidationMessage {
 		ValidationLevel.WARNING,
 		"This report was derived from the reverse complement of input sequence."
 	),
+	MisassembledSequence(
+		ValidationLevel.WARNING,
+		"Parts of the input sequence were not joined correctly: %s. " +
+		"This report was derived from the repaired sequence."
+	),
 	NGSMixtureRateTooHigh(
 		ValidationLevel.SEVERE_WARNING,
 		"The nuecleotide mixture rate of this sequence at current threshold set " +
